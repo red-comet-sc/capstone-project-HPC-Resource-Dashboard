@@ -1,14 +1,20 @@
 import os
+from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.ext.declarative import declarative_base
 
+
+load_dotenv()
+
 # --- Database Connection Configuration ---
 
 # The connection string for your PostgreSQL database.
-DATABASE_URL = os.getenv(
-    "DATABASE_URL", "postgresql://postgres:password@localhost:5432/mydatabase"
-)
+DATABASE_URL = os.getenv("DATABASE_URL")
+
+if not DATABASE_URL:
+    raise ValueError("FATAL ERROR: DATABASE_URL environment variable is not set. Please create a .env file.")
+
 
 # --- SQLAlchemy Engine Setup ---
 

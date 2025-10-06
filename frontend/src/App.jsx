@@ -1,35 +1,41 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useState } from "react";
+import reactLogo from "./assets/react.svg";
+import viteLogo from "/vite.svg";
+import "./App.css";
+
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+
+import ExportPage from "./pages/ExportPage";
+import HeatmapsPage from "./pages/HeatmapsPage";
+import JobComparsionPage from "./pages/JobComparsionPage";
+import JobExplorerPage from "./pages/JobExplorerPage";
+import SettingsPage from "./pages/SettingsPage";
+import HomePage from "./pages/HomePage";
+import Navbar from "./components/Navbar";
 
 function App() {
-  const [count, setCount] = useState(0)
+	return (
+		<BrowserRouter>
+			<div className="app flex h-screen w-screen bg-gray-50">
+				{/* persistent */}
+				<Navbar />
 
-  return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+				{/* changing content */}
+				<div className="content flex-1 overflow-auto">
+					<Routes>
+						<Route path="/" element={<HomePage />} />
+						<Route path="/export" element={<ExportPage />} />
+						<Route path="/heatmaps" element={<HeatmapsPage />} />
+						<Route path="/job-comparison" element={<JobComparsionPage />} />
+						<Route path="/job-explorer" element={<JobExplorerPage />} />
+						<Route path="/settings" element={<SettingsPage />} />
+						{/* safety guard */}
+						<Route path="*" element={<Navigate to="/" replace />} />
+					</Routes>
+				</div>
+			</div>
+		</BrowserRouter>
+	);
 }
 
-export default App
+export default App;

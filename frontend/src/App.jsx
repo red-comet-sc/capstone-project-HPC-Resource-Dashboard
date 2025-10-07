@@ -1,31 +1,41 @@
-// App.jsx
-import { useState } from 'react';
-import Navbar from './components/Navbar';
+import { useState } from "react";
+import reactLogo from "./assets/react.svg";
+import viteLogo from "/vite.svg";
+import "./App.css";
 
-const App = () => {
-  const [currentPage, setCurrentPage] = useState('home');
-  const user = { name: 'User123', email: 'user@ad.unsw.edu.au' };
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
-  const renderPage = () => {
-    switch (currentPage) {
-      case 'home': return <div className="p-8"><h1 className="text-2xl font-bold">Home</h1></div>;
-      case 'explorer': return <div className="p-8"><h1 className="text-2xl font-bold">Job Explorer</h1></div>;
-      case 'heatmap': return <div className="p-8"><h1 className="text-2xl font-bold">Resource Heatmaps</h1></div>;
-      case 'comparison': return <div className="p-8"><h1 className="text-2xl font-bold">Project Comparison</h1></div>;
-      case 'export': return <div className="p-8"><h1 className="text-2xl font-bold">Export Reports</h1></div>;
-      case 'settings': return <div className="p-8"><h1 className="text-2xl font-bold">Settings</h1></div>;
-      default: return null;
-    }
-  };
+import ExportPage from "./pages/ExportPage";
+import HeatmapsPage from "./pages/HeatmapsPage";
+import JobComparsionPage from "./pages/JobComparsionPage";
+import JobExplorerPage from "./pages/JobExplorerPage";
+import SettingsPage from "./pages/SettingsPage";
+import HomePage from "./pages/HomePage";
+import Navbar from "./components/Navbar";
 
-  return (
-    <div className="flex h-screen bg-gray-50">
-      <Navbar currentPage={currentPage} onNavigate={setCurrentPage} user={user} />
-      <div className="flex-1 overflow-auto">
-        {renderPage()}
-      </div>
-    </div>
-  );
-};
+function App() {
+	return (
+		<BrowserRouter>
+			<div className="app flex h-screen w-screen bg-gray-50">
+				{/* persistent */}
+				<Navbar />
+
+				{/* changing content */}
+				<div className="content flex-1 overflow-auto">
+					<Routes>
+						<Route path="/" element={<HomePage />} />
+						<Route path="/export" element={<ExportPage />} />
+						<Route path="/heatmaps" element={<HeatmapsPage />} />
+						<Route path="/job-comparison" element={<JobComparsionPage />} />
+						<Route path="/job-explorer" element={<JobExplorerPage />} />
+						<Route path="/settings" element={<SettingsPage />} />
+						{/* safety guard */}
+						<Route path="*" element={<Navigate to="/" replace />} />
+					</Routes>
+				</div>
+			</div>
+		</BrowserRouter>
+	);
+}
 
 export default App;

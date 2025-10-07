@@ -1,0 +1,29 @@
+# --- Environment ---
+# Ignore local environment variables file
+.env
+
+# Ignore virtual environment folders
+venv/
+.venv/
+env/
+.env/
+
+# --- Python Cache ---
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# --- IDE / Editor Files ---
+.vscode/
+.idea/
+*.swp
+
+# --- Build & Distribution ---
+build/
+dist/
+*.egg-info/
+
+# --- Test Artifacts ---
+.pytest_cache/
+.coverage

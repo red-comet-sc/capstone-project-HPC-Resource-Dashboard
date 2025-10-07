@@ -1,0 +1,11 @@
+# --- Web Framework ---
+fastapi
+uvicorn[standard]
+
+# --- Database (SQLAlchemy ORM) ---
+sqlalchemy
+psycopg2-binary
+alembic
+
+# --- Configuration ---
+python-dotenv

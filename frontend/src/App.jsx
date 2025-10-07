@@ -1,35 +1,31 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+// App.jsx
+import { useState } from 'react';
+import Navbar from './components/Navbar';
 
-function App() {
-  const [count, setCount] = useState(0)
+const App = () => {
+  const [currentPage, setCurrentPage] = useState('home');
+  const user = { name: 'User123', email: 'user@ad.unsw.edu.au' };
+
+  const renderPage = () => {
+    switch (currentPage) {
+      case 'home': return <div className="p-8"><h1 className="text-2xl font-bold">Home</h1></div>;
+      case 'explorer': return <div className="p-8"><h1 className="text-2xl font-bold">Job Explorer</h1></div>;
+      case 'heatmap': return <div className="p-8"><h1 className="text-2xl font-bold">Resource Heatmaps</h1></div>;
+      case 'comparison': return <div className="p-8"><h1 className="text-2xl font-bold">Project Comparison</h1></div>;
+      case 'export': return <div className="p-8"><h1 className="text-2xl font-bold">Export Reports</h1></div>;
+      case 'settings': return <div className="p-8"><h1 className="text-2xl font-bold">Settings</h1></div>;
+      default: return null;
+    }
+  };
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
+    <div className="flex h-screen bg-gray-50">
+      <Navbar currentPage={currentPage} onNavigate={setCurrentPage} user={user} />
+      <div className="flex-1 overflow-auto">
+        {renderPage()}
       </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
-}
+    </div>
+  );
+};
 
-export default App
+export default App;

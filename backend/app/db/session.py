@@ -2,7 +2,6 @@ import os
 from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.engine import URL
 
 
@@ -38,6 +37,3 @@ engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 # A Session is the primary interface for all database operations (CRUD).
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
-# --- Base for Declarative Models ---
-
-Base = declarative_base()

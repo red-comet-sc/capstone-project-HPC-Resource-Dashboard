@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { NavLink } from 'react-router-dom';
 import { TrendingUp, TrendingDown, AlertCircle, Info } from 'lucide-react';
 
 /**
@@ -16,6 +17,7 @@ import { TrendingUp, TrendingDown, AlertCircle, Info } from 'lucide-react';
 * @param {string} props.footer.value - Footer value
 * @param {string} props.footer.description - Footer description
 * @param {Function} props.onViewDetails - View details callback
+* @param {string} props.detailsLink - details page route (used when onViewDetails is not provided)
 * @param {string} props.className - Additional CSS class name
 */
 const ChartCard = ({
@@ -26,6 +28,7 @@ const ChartCard = ({
   chartType = 'bar',
   footer = null,
   onViewDetails = null,
+  detailsLink = null,
   className = ''
 }) => {
   const canvasRef = useRef(null);

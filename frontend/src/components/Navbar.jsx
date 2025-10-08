@@ -1,5 +1,5 @@
 import React from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import {
 	Home,
 	BarChart3,
@@ -11,58 +11,69 @@ import {
 } from "lucide-react";
 
 const Navbar = () => {
+	const location = useLocation();
 	const navItems = [
-		{ name: "Home", icon: <Home className="w-5 h-5 inline-block mr-2" />, path: "/" },
+		{ name: "Home", icon: <Home className="nav-icon" />, path: "/" },
 
 		{
 			name: "Job Explorer",
-			icon: <Activity className="w-5 h-5 inline-block mr-2" />,
+			icon: <Activity />,
 			path: "/job-explorer",
 		},
 		{
 			name: "Job Comparison",
-			icon: <GitCompare className="w-5 h-5 inline-block mr-2" />,
+			icon: <GitCompare />,
 			path: "/job-comparison",
 		},
 		{
 			name: "Heatmaps",
-			icon: <BarChart3 className="w-5 h-5 inline-block mr-2" />,
+			icon: <BarChart3 />,
 			path: "/heatmaps",
 		},
 		{
 			name: "Export",
-			icon: <Download className="w-5 h-5 inline-block mr-2" />,
+			icon: <Download />,
 			path: "/export",
-		},
-		{
-			name: "Settings",
-			icon: <Settings className="w-5 h-5 inline-block mr-2" />,
-			path: "/settings",
 		},
 	];
 
+	const settingsItem = {
+		name: "Settings",
+		icon: <Settings />,
+		path: "/settings",
+	};
+
+	const renderNavItem = (item) => {
+		const isActive = location.pathname === item.path;
+
+		return (
+			<NavLink
+				key={item.name}
+				to={item.path}
+				className={`nav-div ${isActive ? "active" : ""} `}
+			>
+				<div className="flex items-center gap-3">
+					<span className="w-5 h-5">{item.icon}</span>
+					<span className="font-medium">{item.name}</span>
+				</div>
+				<ChevronRight className="w-4 h-4" />
+			</NavLink>
+		);
+	};
+
 	return (
-		<div className="nav-bar w-64 border border-gray-200 h-screen flex flex-col">
-			<div className="logo">
-				<Activity className="w-6 h-6 text-indigo-600 inline-block" />
-				<span className="text-xl font-bold text-gray-900">PBSPulse</span>
-				<span className="text-xs text-gray-500 ml-1">v.01</span>
+		<div className="nav-bar">
+			<div className="logo-div">
+				<Activity className="logo-icon" />
+				<span className="logo-name">PBSPulse</span>
+				<span className="logo-ver">v.01</span>
 			</div>
-			<nav className="menu">
-				{navItems.map((item) => (
-					<NavLink
-						key={item.name}
-						to={item.path}
-						className={({ isActive }) =>
-							`block px-4 py-2 rounded hover:bg-gray-100 transition-colors ${
-								isActive ? "bg-gray-200 font-semibold" : "text-gray-700"
-							}`
-						}
-					>
-						{item.icon}
-						{item.name}
-					</NavLink>
-				))}
+			<nav className="menus">
+				{/* main navs */}
+				{navItems.map(renderNavItem)}
+				<hr className="my-4 border-gray-200" />
+				{/* settings nav */}
+				{renderNavItem(settingsItem)}
 			</nav>
 		</div>
 	);

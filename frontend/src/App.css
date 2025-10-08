@@ -87,3 +87,10 @@
 .p-info {
 	@apply text-base leading-relaxed text-left;
 }
+.header-text-container {
+	@apply flex gap-4;
+}
+.status-icon {
+	@apply px-3 py-1 rounded-full text-sm font-semibold
+		   flex items-center justify-center;
+}

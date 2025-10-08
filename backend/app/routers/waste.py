@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-from ..deps import get_db
-from .. import crud
+from app.deps import get_db
+from app import crud
 
 router = APIRouter(prefix="/jobs", tags=["waste"])
 

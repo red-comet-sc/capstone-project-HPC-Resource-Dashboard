@@ -16,12 +16,12 @@ import Navbar from "./components/Navbar";
 function App() {
 	return (
 		<BrowserRouter>
-			<div className="app flex h-screen w-screen bg-gray-50">
+			<div className="app">
 				{/* persistent */}
 				<Navbar />
 
 				{/* changing content */}
-				<div className="content flex-1 overflow-auto">
+				<div className="content">
 					<Routes>
 						<Route path="/" element={<HomePage />} />
 						<Route path="/export" element={<ExportPage />} />

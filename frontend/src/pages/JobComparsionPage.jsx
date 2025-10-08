@@ -4,7 +4,7 @@ const JobComparsionPage = () => {
 	return (
 		<div className="header-container">
 			<div className="header-text">Job Comparisons</div>
-			<div className="headeer-info">
+			<div className="header-info">
 				<p className="p-info">
 					Compare multiple jobs side by side to understand performance differences and
 					identify optimization opportunities.

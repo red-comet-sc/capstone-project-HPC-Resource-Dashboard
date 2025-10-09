@@ -219,10 +219,11 @@ const FileUpload = ({
       return;
     }
 
-    if (outputFiles.length === 0) {
-      setErrors(prev => ({ ...prev, output: 'At least one output file is required' }));
-      return;
-    }
+    // Output Files is optional and does not require verification
+    // if (outputFiles.length === 0) {
+    //   setErrors(prev => ({ ...prev, output: 'At least one output file is required' }));
+    //   return;
+    // }
 
     setUploading(true);
     setUploadProgress(0);
@@ -400,7 +401,7 @@ const FileUpload = ({
           <div>
             <h3 className="file-upload-section-title">
               Output Files
-              <span className="text-red-500 ml-1">*</span>
+              <span className="text-gray-500 ml-2 text-sm font-normal">(Optional)</span>
             </h3>
             <p className="file-upload-section-subtitle">
               Accepted formats: <code>.log</code>, <code>.txt</code>, <code>.o&lt;jobid&gt;</code>
@@ -491,7 +492,7 @@ const FileUpload = ({
         <button
           onClick={handleUpload}
           className="btn btn-primary"
-          disabled={!jobScriptFile || outputFiles.length === 0}
+          disabled={!jobScriptFile}
         >
           <Upload size={18} />
           Parse Files

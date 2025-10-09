@@ -1,6 +1,6 @@
 import React from "react";
 import FileUpload from "../components/FileUpload";
-import RecentUploads from "../components/RecentUploads";
+// import RecentUploads from "../components/RecentUploads";
 import JobDetailsPage from "../components/JobDetailsPage";
 
 const HomePage = () => {
@@ -17,7 +17,7 @@ const HomePage = () => {
 				<FileUpload />
 			</div>
 			<div className="card recent-uploads-card">
-				<RecentUploads />
+				{/* <RecentUploads /> */}
 			</div>
 			<div className="card job-details-page">
 				<JobDetailsPage />

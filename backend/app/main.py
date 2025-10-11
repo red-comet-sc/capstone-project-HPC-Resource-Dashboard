@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from app.routers import waste, jobs
+from app.routers import waste, jobs, memory, optimization
 from app.routers.waste import memory_waste_pct
 
 app = FastAPI(title="HPC Dashboard API")

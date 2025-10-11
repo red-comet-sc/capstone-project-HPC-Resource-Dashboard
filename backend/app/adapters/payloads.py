@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Any, Dict, Optional
 
-from pydantic import ByteSize
+from pydantic import ByteSize, TypeAdapter
 
 from app.schemas.jobs import JobCreatePayload
 
@@ -99,7 +99,8 @@ def _to_bytes(v: Optional[Any]) -> Optional[int]:
         return None
     normalized = _normalize_unit(s)
     try:
-        return int(ByteSize(normalized))
+        adapter = TypeAdapter(ByteSize)
+        return int(adapter.validate_python(normalized))
     except Exception:
         return None
 

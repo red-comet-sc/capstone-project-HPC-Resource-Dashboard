@@ -54,7 +54,7 @@ def get_job_optimization(job_id: str, db: Session = Depends(get_db)):
     u = job.usage
 
     cpu = cpu_waste_pct(a.ncpus, u.walltime_seconds, u.cput_seconds)
-    mem = memory_waste_pct(a.mem_bytes, u.mem_kb)
+    mem = memory_waste_pct(a.mem_bytes, u.mem_bytes)
     wall = walltime_waste_pct(a.walltime_seconds, u.walltime_seconds)
 
     valid = [v for v in [cpu, mem, wall] if v is not None]

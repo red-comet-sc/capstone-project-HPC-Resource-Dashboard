@@ -17,10 +17,9 @@ def cpu_waste_pct(ncpus: int | None, walltime_s: int | None, cput_seconds: int |
     return round(max(0.0, (1 - eff) * 100), 1)
 
 
-def memory_waste_pct(mem_req_bytes: int | None, mem_peak_kb: int | None):
-    if not mem_req_bytes or not mem_peak_kb:
+def memory_waste_pct(mem_req_bytes: int | None, mem_peak_bytes: int | None):
+    if not mem_req_bytes or not mem_peak_bytes:
         return None
-    mem_peak_bytes = mem_peak_kb * 1024
     ratio = mem_peak_bytes / mem_req_bytes
     return round(max(0.0, (1 - ratio) * 100), 1)
 
@@ -78,7 +77,7 @@ def get_job_waste(job_id: str, db: Session = Depends(get_db)):
     u = job.usage
 
     cpu_pct = cpu_waste_pct(a.ncpus, u.walltime_seconds, u.cput_seconds)
-    mem_pct = memory_waste_pct(a.mem_bytes, u.mem_kb)
+    mem_pct = memory_waste_pct(a.mem_bytes, u.mem_bytes)
     wall_pct = walltime_waste_pct(a.walltime_seconds, u.walltime_seconds)
     su_pct = service_units_waste_pct(a.ncpus, u.walltime_seconds, u.cput_seconds)
 

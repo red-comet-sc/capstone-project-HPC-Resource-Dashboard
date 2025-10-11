@@ -34,8 +34,8 @@ class ResourceUsageIn(BaseModel):
     ncpus: int | None = None
     cpu_percent: int | None = None
     cput_seconds: int | None = None
-    mem_kb: int | None = None
-    vmem_kb: int | None = None
+    mem_bytes: int | None = None
+    vmem_bytes: int | None = None
     jobfs_bytes: int | None = None
     walltime_seconds: int | None = None
 
@@ -67,4 +67,3 @@ class JobRead(BaseModel):
     job: JobDetailOut
     allocation: ResourceAllocationOut | None = None
     usage: ResourceUsageOut | None = None
-

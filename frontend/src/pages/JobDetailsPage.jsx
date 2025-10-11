@@ -5,6 +5,7 @@ import "../styles/JobDetailsPage.css";
 
 import MetricsCards from "../components/MetricsCards";
 import LineChart from "../components/LineChart";
+import ResourceWasteAnalysisCard from "../components/ResourceWasteAnalysisCard";
 
 const JobDetailsPage = () => {
 	const jobData = {
@@ -195,22 +196,7 @@ const JobDetailsPage = () => {
 				</div>
 
 				{/* Resource Waste Analysis */}
-				<div className="card">
-					<div className="flex justify-between items-center mb-4">
-						<h3 className="text-lg font-semibold text-gray-900">
-							Resource Waste Analysis
-						</h3>
-						<span className="text-sm text-red-600 font-medium">High Waste!</span>
-					</div>
-					<div className="space-y-3">
-						{jobData.resourceWaste.map((item, index) => (
-							<div key={index} className="flex justify-between text-sm">
-								<span className="text-blue-600">{item.name}</span>
-								<span className="font-medium text-gray-900">{item.percentage}</span>
-							</div>
-						))}
-					</div>
-				</div>
+				<ResourceWasteAnalysisCard jobId="150844809.gadi-pbs" />
 			</div>
 
 			{/* Optimization Suggestions */}

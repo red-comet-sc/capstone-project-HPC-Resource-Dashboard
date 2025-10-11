@@ -20,3 +20,16 @@
 }
 
 /* ******* Metrics Cards */
+/* table */
+.table-header {
+	@apply flex justify-between;
+}
+.table-header-text {
+	@apply font-bold text-base;
+}
+.table-header-label {
+	@apply font-semibold;
+}
+.table-row {
+	@apply flex justify-between w-full;
+}

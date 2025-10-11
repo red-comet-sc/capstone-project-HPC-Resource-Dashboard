@@ -27,3 +27,6 @@ dist/
 # --- Test Artifacts ---
 .pytest_cache/
 .coverage
+
+# Thank you MacOS
+.DS_Store

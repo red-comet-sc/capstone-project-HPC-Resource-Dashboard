@@ -23,8 +23,8 @@ class ResourceUsage(Base):
     ncpus = Column(Integer, comment="Number of CPUs used")
     cpu_percent = Column(Integer, comment="CPU usage percentage")
     cput_seconds = Column(Integer, comment="Total CPU time consumed in seconds")
-    mem_kb = Column(BigInteger, comment="Memory used in kilobytes")
-    vmem_kb = Column(BigInteger, comment="Virtual memory used in kilobytes")
+    mem_bytes = Column(BigInteger, comment="Memory used in bytes")
+    vmem_bytes = Column(BigInteger, comment="Virtual memory used in bytes")
     jobfs_bytes = Column(BigInteger, comment="JobFS space used in bytes")
     walltime_seconds = Column(Integer, comment="Elapsed walltime in seconds")
 

@@ -35,7 +35,7 @@ def get_memory_usage(job_id: str, db: Session = Depends(get_db)):
     u = job.usage
 
     mem_req_gb = a.mem_bytes / (1024 ** 3) if a.mem_bytes else 0
-    mem_used_gb = u.mem_kb / (1024 ** 2) if u.mem_kb else 0
+    mem_used_gb = u.mem_bytes / (1024 ** 3) if u.mem_bytes else 0
     mem_unused_gb = max(mem_req_gb - mem_used_gb, 0)
     mem_used_pct = round((mem_used_gb / mem_req_gb) * 100, 1) if mem_req_gb > 0 else 0
 

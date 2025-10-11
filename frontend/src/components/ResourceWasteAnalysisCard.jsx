@@ -76,6 +76,7 @@ const ResourceWasteAnalysisCard = ({ jobId }) => {
 			<div className="table-header">
 				<div className="table-header-text">Resource Waste Analysis</div>
 				<span
+					// TODO: what r the categories?
 					className={`table-header-label ${
 						wasteData.overall_waste_level === "High" ? `text-red-600` : ""
 					}`}

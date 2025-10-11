@@ -6,6 +6,7 @@ import "../styles/JobDetailsPage.css";
 import MetricsCards from "../components/MetricsCards";
 import LineChart from "../components/LineChart";
 import ResourceWasteAnalysisCard from "../components/ResourceWasteAnalysisCard";
+import SuggestionCard from "../components/SuggestionCard";
 
 const JobDetailsPage = () => {
 	const jobData = {
@@ -200,37 +201,7 @@ const JobDetailsPage = () => {
 			</div>
 
 			{/* Optimization Suggestions */}
-			<div className="card">
-				<h3 className="text-lg font-semibold text-gray-900 mb-4">
-					Optimization Suggestions
-				</h3>
-				<div className="space-y-3">
-					{jobData.optimizationSuggestions.map((suggestion) => (
-						<div
-							key={suggestion.id}
-							className={`flex items-start gap-3 p-4 rounded-lg border-l-4 ${
-								suggestion.type === "error"
-									? "bg-red-50 border-red-500"
-									: suggestion.type === "success"
-									? "bg-green-50 border-green-500"
-									: suggestion.type === "warning"
-									? "bg-yellow-50 border-yellow-500"
-									: "bg-blue-50 border-blue-500"
-							}`}
-						>
-							<div className="flex-1">
-								<h4 className="font-medium text-gray-900 mb-1">
-									{suggestion.title}
-								</h4>
-								<p className="text-sm text-gray-600">{suggestion.description}</p>
-							</div>
-							<button className="text-gray-400 hover:text-gray-600">
-								<X className="w-5 h-5" />
-							</button>
-						</div>
-					))}
-				</div>
-			</div>
+			<SuggestionCard jobId="150844809.gadi-pbs" />
 		</>
 	);
 };

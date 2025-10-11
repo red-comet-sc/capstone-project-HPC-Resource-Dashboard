@@ -20,7 +20,14 @@
 }
 
 /* ******* Metrics Cards */
-/* table */
+.metric-header {
+	@apply text-xs text-gray-500 mb-1;
+}
+
+.metric-header-2 {
+	@apply text-sm text-gray-600;
+}
+/*** table *****/
 .table-header {
 	@apply flex justify-between;
 }
@@ -33,3 +40,5 @@
 .table-row {
 	@apply flex justify-between w-full;
 }
+
+/* ***** suggestion card */

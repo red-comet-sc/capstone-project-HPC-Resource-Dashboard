@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { Download, AlertTriangle, X, ChevronRight } from "lucide-react";
 import "../styles/JobDetailsPage.css";
@@ -9,7 +9,7 @@ import ResourceWasteAnalysisCard from "../components/ResourceWasteAnalysisCard";
 import SuggestionCard from "../components/SuggestionCard";
 
 const JobDetailsPage = () => {
-	const jobData = {
+	const jobSampleData = {
 		jobId: "H50844809",
 		jobName: "Climate_Simulation_v2.3",
 		jobScript: "job_tests.py",
@@ -109,6 +109,41 @@ const JobDetailsPage = () => {
 		],
 	};
 
+	const jobId = "150844809.gadi-pbs";
+	const [jobData, setJobData] = useState(null);
+	const [loading, setLoading] = useState(true);
+	const [error, setError] = useState(null);
+
+	// fetch data
+	useEffect(() => {
+		const fetchAllData = async () => {
+			try {
+				const [wasteRes, memoryRes, suggestionRes] = await Promise.all([
+					fetch(`http://localhost:8000/jobs/${jobId}/resource-waste-analysis`),
+					fetch(`http://localhost:8000/jobs/${jobId}/memory-usage`),
+					fetch(`http://localhost:8000/jobs/${jobId}/optimization-suggestions`),
+				]);
+				const [wasteData, memoryData, suggestionData] = await Promise.all([
+					wasteRes.json(),
+					memoryRes.json(),
+					suggestionRes.json(),
+				]);
+
+				setJobData({ wasteData, memoryData, suggestionData });
+			} catch (e) {
+				setError(e.message);
+			} finally {
+				setLoading(false);
+			}
+		};
+
+		if (jobId) {
+			fetchAllData();
+		}
+	}, [jobId]);
+
+	if (loading) return <div>Loading job details...</div>;
+
 	return (
 		<>
 			{/* nav bar above */}
@@ -122,7 +157,7 @@ const JobDetailsPage = () => {
 						File Upload
 					</Link>
 					<ChevronRight className="w-4 h-4" />
-					<span className="text-gray-400">{jobData.jobName}</span>
+					<span className="text-gray-400">{jobSampleData.jobName}</span>
 				</nav>
 				<hr className="text-gray-300" />
 			</div>
@@ -130,24 +165,25 @@ const JobDetailsPage = () => {
 			{/* header - job metadata */}
 			<div className="header-container">
 				<div className="header-text-container">
-					<div className="header-text">{jobData.jobName}</div>
-					<span className="status-badge" data-status={jobData.status.toLowerCase()}>
-						{jobData.status}
+					<div className="header-text">{jobSampleData.jobName}</div>
+					<span className="status-badge" data-status={jobSampleData.status.toLowerCase()}>
+						{jobSampleData.status}
 					</span>
 				</div>
 				<div className="header-info">
 					<p className="p-info">
-						Job Id: #{jobData.jobId} / Job Script: {jobData.jobScript}
+						Job Id: #{jobSampleData.jobId} / Job Script: {jobSampleData.jobScript}
 					</p>
 					<p className="p-info">
-						Project: {jobData.project} / Group: {jobData.group} / User: {jobData.user}
+						Project: {jobSampleData.project} / Group: {jobSampleData.group} / User:{" "}
+						{jobSampleData.user}
 					</p>
-					<p className="p-info">Completion Time: {jobData.completionTime}</p>
+					<p className="p-info">Completion Time: {jobSampleData.completionTime}</p>
 				</div>
 			</div>
 
 			{/* Metrics Cards */}
-			<MetricsCards jobData={jobData} />
+			<MetricsCards jobData={jobSampleData} />
 
 			{/* Charts Section */}
 			{/* <LineChart jobData={jobData} /> */}
@@ -159,49 +195,49 @@ const JobDetailsPage = () => {
 					<div className="flex justify-between items-center mb-4">
 						<h3 className="text-lg font-semibold text-gray-900">I/O Performance</h3>
 						<span className="text-sm text-gray-600">
-							{jobData.ioPerformance.rating}
+							{jobSampleData.ioPerformance.rating}
 						</span>
 					</div>
 					<div className="space-y-3">
 						<div className="flex justify-between text-sm">
 							<span className="text-blue-600">Total I/O</span>
 							<span className="font-medium text-gray-900">
-								{jobData.ioPerformance.totalIO}
+								{jobSampleData.ioPerformance.totalIO}
 							</span>
 						</div>
 						<div className="flex justify-between text-sm">
 							<span className="text-blue-600">• Read</span>
 							<span className="font-medium text-gray-900">
-								{jobData.ioPerformance.read}
+								{jobSampleData.ioPerformance.read}
 							</span>
 						</div>
 						<div className="flex justify-between text-sm">
 							<span className="text-blue-600">• Write</span>
 							<span className="font-medium text-gray-900">
-								{jobData.ioPerformance.write}
+								{jobSampleData.ioPerformance.write}
 							</span>
 						</div>
 						<div className="flex justify-between text-sm">
 							<span className="text-blue-600">Throughput</span>
 							<span className="font-medium text-gray-900">
-								{jobData.ioPerformance.throughput}
+								{jobSampleData.ioPerformance.throughput}
 							</span>
 						</div>
 						<div className="flex justify-between text-sm">
 							<span className="text-blue-600">Workload</span>
 							<span className="font-medium text-gray-900">
-								{jobData.ioPerformance.workload}
+								{jobSampleData.ioPerformance.workload}
 							</span>
 						</div>
 					</div>
 				</div>
 
 				{/* Resource Waste Analysis */}
-				<ResourceWasteAnalysisCard jobId="150844809.gadi-pbs" />
+				<ResourceWasteAnalysisCard data={jobData.wasteData} />
 			</div>
 
 			{/* Optimization Suggestions */}
-			<SuggestionCard jobId="150844809.gadi-pbs" />
+			<SuggestionCard data={jobData.suggestionData} />
 		</>
 	);
 };

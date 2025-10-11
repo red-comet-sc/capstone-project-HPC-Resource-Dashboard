@@ -23,7 +23,7 @@
 .nav-bar {
 	@apply w-64 bg-white border-r border-gray-200 h-screen 
 		   flex flex-col
-           fixed md:relative
+           fixed 
            transform transition-transform duration-300 ease-in-out;
 }
 
@@ -74,7 +74,7 @@
 .content {
 	@apply flex flex-col
 		   w-full max-w-7xl 
-		   py-8 px-6;
+		   py-8 pr-6 pl-70;
 }
 
 .header-container {
@@ -95,15 +95,11 @@
 }
 
 .card {
-	@apply bg-white rounded-3xl p-4
-		   shadow-xl;
+	@apply bg-white rounded-3xl p-4 w-full
+		   shadow-xl
+		   flex flex-col;
 	box-shadow: 0 4px 6px -1px rgba(226, 236, 249, 0.5);
 }
-
-.metric-header {
-	@apply text-xs text-gray-500 mb-1;
-}
-
-.metric-header-2 {
-	@apply text-sm text-gray-600;
+.card-header {
+	@apply text-xl font-semibold;
 }

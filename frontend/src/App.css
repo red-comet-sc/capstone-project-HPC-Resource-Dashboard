@@ -206,7 +206,154 @@
   color: #1e40af;
 }
 
+/* ChartCard Component Styles */
 
+.chart-card {
+  background: white;
+  border: 1px solid var(--color-gray-200);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  transition: all var(--transition-normal);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.chart-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+/* Card header */
+.chart-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: var(--spacing-lg);
+}
+
+.chart-card-header-content {
+  flex: 1;
+}
+
+.chart-card-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-gray-900);
+  margin: 0 0 var(--spacing-xs) 0;
+}
+
+.chart-card-subtitle {
+  font-size: 0.875rem;
+  font-weight: 500;
+  margin: 0;
+}
+
+.chart-card-status-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+}
+
+/* Chart body */
+.chart-card-body {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--spacing-lg);
+  min-height: 200px;
+  position: relative;
+}
+
+.chart-card-canvas {
+  width: 100%;
+  height: auto;
+  max-height: 200px;
+}
+
+.chart-card-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--color-gray-400);
+}
+
+/* Card footer */
+.chart-card-footer {
+  padding-top: var(--spacing-lg);
+  border-top: 1px solid var(--color-gray-200);
+}
+
+.chart-card-footer-content {
+  margin-bottom: var(--spacing-md);
+}
+
+.chart-card-footer-stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-sm);
+}
+
+.chart-card-footer-label {
+  font-size: 0.875rem;
+  color: var(--color-gray-600);
+}
+
+.chart-card-footer-value {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-gray-900);
+}
+
+.chart-card-footer-description {
+  font-size: 0.875rem;
+  color: var(--color-gray-600);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.chart-card-details-btn {
+  color: var(--color-info);
+  font-size: 0.875rem;
+  font-weight: 500;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: color var(--transition-fast);
+}
+
+.chart-card-details-btn:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .chart-card {
+    padding: var(--spacing-md);
+  }
+  
+  .chart-card-title {
+    font-size: 0.9375rem;
+  }
+  
+  .chart-card-body {
+    min-height: 150px;
+  }
+  
+  .chart-card-canvas {
+    max-height: 150px;
+  }
+}
 
 
 /* FileUpload Component Styles */

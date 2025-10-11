@@ -16,8 +16,8 @@ const FileUpload = ({
   maxFileSize = 200 * 1024 * 1024 // 200MB
 }) => {
   // State management
-  const [jobScriptFile, setJobScriptFile] = useState(null); // Job Script file
-  const [outputFiles, setOutputFiles] = useState([]); // Output Files file list
+  const [jobScriptFile, setJobScriptFile] = useState(null); // Job Metadata Snapshot
+  const [outputFiles, setOutputFiles] = useState([]); // Job Output & Performance Logs file list
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [errors, setErrors] = useState({ jobScript: '', output: '' });
@@ -28,7 +28,7 @@ const FileUpload = ({
   const outputInputRef = useRef(null);
 
   /**
-   * Validate Job Script file format (must be .txt)
+   * Validate Job Metadata Snapshot format (must be .txt)
    */
   const validateJobScriptFile = (file) => {
   // Check file extension
@@ -36,7 +36,7 @@ const FileUpload = ({
     if (!fileName.endsWith('.txt')) {
       return {
         valid: false,
-        error: 'Job Script file must be in .txt format'
+        error: 'Job Metadata Snapshot must be in .txt format'
       };
     }
 
@@ -95,7 +95,7 @@ const FileUpload = ({
   };
 
   /**
-   * Handle Job Script file selection
+   * Handle Job Metadata Snapshot (.txt) selection
    */
   const handleJobScriptSelect = (files) => {
     if (!files || files.length === 0) return;
@@ -161,7 +161,7 @@ const FileUpload = ({
   };
 
   /**
-   * Remove Job Script file
+   * Remove Job Metadata Snapshot
    */
   const removeJobScriptFile = () => {
     setJobScriptFile(null);
@@ -215,11 +215,11 @@ const FileUpload = ({
   const handleUpload = async () => {
   // Validate required files
     if (!jobScriptFile) {
-      setErrors(prev => ({ ...prev, jobScript: 'Job Script file is required' }));
+      setErrors(prev => ({ ...prev, jobScript: 'Job Metadata Snapshot is required' }));
       return;
     }
 
-    // Output Files is optional and does not require verification
+    // Job Output & Performance Logs is optional and does not require verification
     // if (outputFiles.length === 0) {
     //   setErrors(prev => ({ ...prev, output: 'At least one output file is required' }));
     //   return;
@@ -321,13 +321,13 @@ const FileUpload = ({
 
   return (
     <div className="file-upload-container">
-  {/* Job Script upload area */}
+  {/* Job Metadata Snapshot upload area */}
       <div className="file-upload-section">
         <div className="file-upload-section-header">
           <FileText size={20} className="text-purple-600" />
           <div>
             <h3 className="file-upload-section-title">
-              Job Script File
+              Job Metadata Snapshot
               <span className="text-red-500 ml-1">*</span>
             </h3>
             <p className="file-upload-section-subtitle">
@@ -394,13 +394,13 @@ const FileUpload = ({
         )}
       </div>
 
-  {/* Output Files upload area */}
+  {/* Job Output & Performance Logs upload area */}
       <div className="file-upload-section">
         <div className="file-upload-section-header">
           <File size={20} className="text-blue-600" />
           <div>
             <h3 className="file-upload-section-title">
-              Output Files
+              Job Output & Performance Logs
               <span className="text-gray-500 ml-2 text-sm font-normal">(Optional)</span>
             </h3>
             <p className="file-upload-section-subtitle">
@@ -505,12 +505,12 @@ const FileUpload = ({
         <ul className="file-upload-help-list">
           <li>
             <CheckCircle size={14} className="text-green-600" />
-            <span><strong>Job Script:</strong> Must be in <code>.txt</code> format</span>
+            <span><strong>Job Metadata Snapshot:</strong> Must be in <code>.txt</code> format</span>
           </li>
           <li>
             <CheckCircle size={14} className="text-green-600" />
             <span>
-              <strong>Output Files:</strong> Must be in <code>.log</code>, <code>.txt</code>, 
+              <strong>Job Output & Performance Logs:</strong> Must be in <code>.log</code>, <code>.txt</code>, 
               or <code>.o&lt;jobid&gt;</code> format (e.g., <code>job.sh.o150844809</code>)
             </span>
           </li>

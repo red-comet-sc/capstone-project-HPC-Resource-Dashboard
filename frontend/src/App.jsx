@@ -1,3 +1,4 @@
+// frontend/src/App.jsx
 import { useState } from "react";
 import reactLogo from "./assets/react.svg";
 import viteLogo from "/vite.svg";
@@ -16,12 +17,12 @@ import Navbar from "./components/Navbar";
 function App() {
 	return (
 		<BrowserRouter>
-			<div className="app">
+			<div className="app flex h-screen w-screen bg-gray-50">
 				{/* persistent */}
 				<Navbar />
 
 				{/* changing content */}
-				<div className="content">
+				<div className="content flex-1 overflow-auto">
 					<Routes>
 						<Route path="/" element={<HomePage />} />
 						<Route path="/export" element={<ExportPage />} />

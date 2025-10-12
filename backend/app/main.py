@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from app.routers import waste, jobs, memory, optimization
+from app.routers import waste, memory, optimization, upload, job
 from app.routers.waste import memory_waste_pct
 from app.db.base import Base
 from app.db.session import engine
@@ -27,9 +27,10 @@ app.add_middleware(
 )
 
 app.include_router(waste.router)
-app.include_router(jobs.router)
 app.include_router(memory.router)
 app.include_router(optimization.router)
+app.include_router(upload.router)
+app.include_router(job.router)
 
 
 # Test

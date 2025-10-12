@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { Upload, X, CheckCircle, AlertCircle, FileText, File } from 'lucide-react';
+import { jobsAPI } from '../api/client';
 
 /**
  * FileUpload Component
@@ -213,31 +214,17 @@ const FileUpload = ({
    * Handle upload
    */
   const handleUpload = async () => {
-  // Validate required files
+  // Validate required file
     if (!jobScriptFile) {
-      setErrors(prev => ({ ...prev, jobScript: 'Job Metadata Snapshot is required' }));
+      setErrors(prev => ({ ...prev, jobScript: 'Job Script file is required' }));
       return;
     }
-
-    // Job Output & Performance Logs is optional and does not require verification
-    // if (outputFiles.length === 0) {
-    //   setErrors(prev => ({ ...prev, output: 'At least one output file is required' }));
-    //   return;
-    // }
 
     setUploading(true);
     setUploadProgress(0);
 
     try {
-  // Prepare FormData
-      const formData = new FormData();
-      formData.append('job_script', jobScriptFile.file);
-      
-      outputFiles.forEach((fileItem, index) => {
-        formData.append('output_files', fileItem.file);
-      });
-
-  // Simulate upload progress (should use real upload progress in actual project)
+  // Simulate progress update
       const progressInterval = setInterval(() => {
         setUploadProgress(prev => {
           if (prev >= 90) {
@@ -246,16 +233,12 @@ const FileUpload = ({
           }
           return prev + 10;
         });
-      }, 200);
+      }, 300);
 
-  // Replace this with actual API call
-      // const response = await fetch('/api/imports', {
-      //   method: 'POST',
-      //   body: formData
-      // });
-
-  // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 2000));
+  // Call backend API to upload Job Script
+      console.log('📤 Uploading Job Script:', jobScriptFile.file.name);
+      const jobResult = await jobsAPI.uploadJob(jobScriptFile.file);
+      console.log('✅ Job uploaded successfully:', jobResult);
 
       clearInterval(progressInterval);
       setUploadProgress(100);
@@ -266,16 +249,33 @@ const FileUpload = ({
         if (onUploadComplete) {
           onUploadComplete({
             jobScript: jobScriptFile,
-            outputFiles: outputFiles
+            outputFiles: outputFiles,
+            jobResult: jobResult,
+            jobId: jobResult?.job_id || jobResult?.id
           });
         }
       }, 500);
 
     } catch (error) {
+      console.error('❌ Upload failed:', error);
       setUploading(false);
       setUploadProgress(0);
       
-  const errorMessage = error.message || 'Upload failed. Please try again.';
+      let errorMessage = 'Upload failed. Please try again.';
+      
+  // Handle different types of errors
+      if (error.name === 'APIError') {
+        if (error.status === 422) {
+          errorMessage = 'Invalid file format or content. Please check your file.';
+        } else if (error.status === 500) {
+          errorMessage = 'Server error. Please try again later.';
+        } else {
+          errorMessage = error.message || errorMessage;
+        }
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      
       setErrors(prev => ({ 
         ...prev, 
         jobScript: errorMessage 

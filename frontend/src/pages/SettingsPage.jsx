@@ -1,7 +1,11 @@
 import React from "react";
 
 const SettingsPage = () => {
-	return <h1>SettingsPage</h1>;
+	return (
+		<div className="header-container">
+			<div className="header-text">Settings</div>
+		</div>
+	);
 };
 
 export default SettingsPage;

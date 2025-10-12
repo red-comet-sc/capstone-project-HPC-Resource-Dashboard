@@ -12,12 +12,6 @@
 	@apply flex min-h-screen w-screen bg-gray-50;
 }
 
-.content {
-	@apply flex-1
-		   overflow-auto
-		   w-full md:w-auto;
-}
-
 /* **************************  Nav Bar  ***************************** */
 
 .nav-bar {
@@ -72,9 +66,16 @@
 
 /* **************************  Content  ***************************** */
 .content {
-	@apply flex flex-col
-		   w-full max-w-7xl 
-		   py-8 pr-6 pl-70;
+	@apply flex-1 flex flex-col
+		   overflow-auto
+		   py-8;
+
+	margin-left: 16rem; /* Sidebar width */
+	padding-left: 2rem;
+	padding-right: 2rem;
+}
+.content-inner {
+	@apply w-full max-w-7xl mx-auto;
 }
 
 .header-container {

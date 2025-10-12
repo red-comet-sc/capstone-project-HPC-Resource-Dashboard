@@ -7,6 +7,9 @@ import MetricsCards from "../components/MetricsCards";
 import LineChart from "../components/LineChart";
 import ResourceWasteAnalysisCard from "../components/ResourceWasteAnalysisCard";
 import SuggestionCard from "../components/SuggestionCard";
+import MemoryPieChart from "../components/MemoryPieChart";
+import ReusablePieChart from "../components/PieChart";
+import IOCard from "../components/IOCard";
 
 const JobDetailsPage = () => {
 	const jobSampleData = {
@@ -144,6 +147,20 @@ const JobDetailsPage = () => {
 
 	if (loading) return <div>Loading job details...</div>;
 
+	// handle memorydata for pie chart
+	const memoryPieData = [
+		{
+			name: "Used Memory",
+			value: parseFloat(jobData.memoryData.used_memory_gb),
+			color: "#10B981", // Green
+		},
+		{
+			name: "Requested Memory",
+			value: parseFloat(jobData.memoryData.requested_memory_gb),
+			color: "#EF4444", // Red
+		},
+	];
+
 	return (
 		<>
 			{/* nav bar above */}
@@ -182,62 +199,27 @@ const JobDetailsPage = () => {
 				</div>
 			</div>
 
-			{/* Metrics Cards */}
-			<MetricsCards jobData={jobSampleData} />
+			<div className="stats-content flex flex-col gap-6">
+				{/* Metrics Cards */}
+				<MetricsCards jobData={jobSampleData} />
 
-			{/* Charts Section */}
-			{/* <LineChart jobData={jobData} /> */}
+				{/* Charts Section */}
+				{/* <LineChart jobData={jobData} /> */}
+				{/* <MemoryPieChart data={jobData.memoryData} /> */}
+				<ReusablePieChart data={memoryPieData} title={`Memory Requested / Allocated`} />
 
-			{/* I/O Performance and Resource Waste */}
-			<div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-				{/* I/O Performance */}
-				<div className="card">
-					<div className="flex justify-between items-center mb-4">
-						<h3 className="text-lg font-semibold text-gray-900">I/O Performance</h3>
-						<span className="text-sm text-gray-600">
-							{jobSampleData.ioPerformance.rating}
-						</span>
-					</div>
-					<div className="space-y-3">
-						<div className="flex justify-between text-sm">
-							<span className="text-blue-600">Total I/O</span>
-							<span className="font-medium text-gray-900">
-								{jobSampleData.ioPerformance.totalIO}
-							</span>
-						</div>
-						<div className="flex justify-between text-sm">
-							<span className="text-blue-600">• Read</span>
-							<span className="font-medium text-gray-900">
-								{jobSampleData.ioPerformance.read}
-							</span>
-						</div>
-						<div className="flex justify-between text-sm">
-							<span className="text-blue-600">• Write</span>
-							<span className="font-medium text-gray-900">
-								{jobSampleData.ioPerformance.write}
-							</span>
-						</div>
-						<div className="flex justify-between text-sm">
-							<span className="text-blue-600">Throughput</span>
-							<span className="font-medium text-gray-900">
-								{jobSampleData.ioPerformance.throughput}
-							</span>
-						</div>
-						<div className="flex justify-between text-sm">
-							<span className="text-blue-600">Workload</span>
-							<span className="font-medium text-gray-900">
-								{jobSampleData.ioPerformance.workload}
-							</span>
-						</div>
-					</div>
+				{/* I/O Performance and Resource Waste */}
+				<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+					{/* I/O Performance */}
+					<IOCard jobSampleData={jobSampleData} />
+
+					{/* Resource Waste Analysis */}
+					<ResourceWasteAnalysisCard data={jobData.wasteData} />
 				</div>
 
-				{/* Resource Waste Analysis */}
-				<ResourceWasteAnalysisCard data={jobData.wasteData} />
+				{/* Optimization Suggestions */}
+				<SuggestionCard data={jobData.suggestionData} />
 			</div>
-
-			{/* Optimization Suggestions */}
-			<SuggestionCard data={jobData.suggestionData} />
 		</>
 	);
 };

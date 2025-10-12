@@ -2,7 +2,7 @@ import React from "react";
 
 const MetricsCards = ({ jobData }) => {
 	return (
-		<div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+		<div className="grid grid-cols-2 md:grid-cols-4 gap-4">
 			{/* CPU */}
 			<div className="card">
 				<p className="metric-header">CPU</p>

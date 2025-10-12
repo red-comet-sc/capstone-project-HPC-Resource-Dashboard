@@ -22,16 +22,18 @@ function App() {
 
 				{/* changing content */}
 				<div className="content">
-					<Routes>
-						<Route path="/" element={<HomePage />} />
-						<Route path="/export" element={<ExportPage />} />
-						<Route path="/heatmaps" element={<HeatmapsPage />} />
-						<Route path="/job-comparison" element={<JobComparsionPage />} />
-						<Route path="/job-explorer" element={<JobExplorerPage />} />
-						<Route path="/settings" element={<SettingsPage />} />
-						{/* safety guard */}
-						<Route path="*" element={<Navigate to="/" replace />} />
-					</Routes>
+					<div className="content-inner">
+						<Routes>
+							<Route path="/" element={<HomePage />} />
+							<Route path="/export" element={<ExportPage />} />
+							<Route path="/heatmaps" element={<HeatmapsPage />} />
+							<Route path="/job-comparison" element={<JobComparsionPage />} />
+							<Route path="/job-explorer" element={<JobExplorerPage />} />
+							<Route path="/settings" element={<SettingsPage />} />
+							{/* safety guard */}
+							<Route path="*" element={<Navigate to="/" replace />} />
+						</Routes>
+					</div>
 				</div>
 			</div>
 		</BrowserRouter>

@@ -121,18 +121,20 @@ const JobDetailsPage = () => {
 	useEffect(() => {
 		const fetchAllData = async () => {
 			try {
-				const [wasteRes, memoryRes, suggestionRes] = await Promise.all([
+				const [wasteRes, memoryRes, suggestionRes, metaRes] = await Promise.all([
 					fetch(`http://localhost:8000/jobs/${jobId}/resource-waste-analysis`),
 					fetch(`http://localhost:8000/jobs/${jobId}/memory-usage`),
 					fetch(`http://localhost:8000/jobs/${jobId}/optimization-suggestions`),
+					fetch(`http://localhost:8000/jobs/${jobId}/metadata?formatted=true`),
 				]);
-				const [wasteData, memoryData, suggestionData] = await Promise.all([
+				const [wasteData, memoryData, suggestionData, metaData] = await Promise.all([
 					wasteRes.json(),
 					memoryRes.json(),
 					suggestionRes.json(),
+					metaRes.json(),
 				]);
 
-				setJobData({ wasteData, memoryData, suggestionData });
+				setJobData({ wasteData, memoryData, suggestionData, metaData });
 			} catch (e) {
 				setError(e.message);
 			} finally {
@@ -152,12 +154,24 @@ const JobDetailsPage = () => {
 		{
 			name: "Used Memory",
 			value: parseFloat(jobData.memoryData.used_memory_gb),
-			color: "#10B981", // Green
+			color: "rgb(134, 114, 243)",
 		},
 		{
 			name: "Requested Memory",
 			value: parseFloat(jobData.memoryData.requested_memory_gb),
-			color: "#EF4444", // Red
+			color: "rgb(177, 169, 240)",
+		},
+	];
+	const CPUPieData = [
+		{
+			name: "Average Used CPU Cores",
+			value: parseFloat(jobData.metaData.cpu_stats.avg_active_cores),
+			color: "rgb(210, 150, 95)",
+		},
+		{
+			name: "Requested CPU",
+			value: parseFloat(jobData.metaData.cpu_stats.allocated_cores),
+			color: "rgb(241, 203, 110)",
 		},
 	];
 
@@ -182,36 +196,43 @@ const JobDetailsPage = () => {
 			{/* header - job metadata */}
 			<div className="header-container">
 				<div className="header-text-container">
-					<div className="header-text">{jobSampleData.jobName}</div>
-					<span className="status-badge" data-status={jobSampleData.status.toLowerCase()}>
+					{/* <div className="header-text">{jobData.metaData.jobName}</div> */}
+					<div className="header-text">Climate_Simulation_v2</div>
+					{/* <span className="status-badge" data-status={jobSampleData.status.toLowerCase()}>
 						{jobSampleData.status}
-					</span>
+					</span> */}
 				</div>
 				<div className="header-info">
 					<p className="p-info">
-						Job Id: #{jobSampleData.jobId} / Job Script: {jobSampleData.jobScript}
+						Job Id: #{jobData.metaData.job_id} / Job Script:{" "}
+						{jobData.metaData.job_script}
 					</p>
 					<p className="p-info">
-						Project: {jobSampleData.project} / Group: {jobSampleData.group} / User:{" "}
-						{jobSampleData.user}
+						Project: {jobData.metaData.project} / Group: {jobData.metaData.group} /
+						User: {jobData.metaData.job_owner}
 					</p>
-					<p className="p-info">Completion Time: {jobSampleData.completionTime}</p>
+					<p className="p-info">Start Time: {jobData.metaData.start_time}</p>
 				</div>
 			</div>
 
 			<div className="stats-content flex flex-col gap-6">
 				{/* Metrics Cards */}
-				<MetricsCards jobData={jobSampleData} />
+				<MetricsCards jobData={jobData.metaData} />
 
 				{/* Charts Section */}
-				{/* <LineChart jobData={jobData} /> */}
-				{/* <MemoryPieChart data={jobData.memoryData} /> */}
-				<ReusablePieChart data={memoryPieData} title={`Memory Requested / Allocated`} />
+				<div className="flex justify-between gap-6">
+					{/* <LineChart jobData={jobData} /> */}
+					{/* <CPUPieChart data={jobData.memoryData} /> */}
+					<ReusablePieChart data={CPUPieData} title={`CPU Requested / Allocated`} />
+					{/* <MemoryPieChart data={jobData.memoryData} /> */}
+					<ReusablePieChart data={memoryPieData} title={`Memory Requested / Allocated`} />
+				</div>
 
 				{/* I/O Performance and Resource Waste */}
-				<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+				{/* <div className="grid grid-cols-1 md:grid-cols-2 gap-6"> */}
+				<div className="grid grid-cols-1  gap-6">
 					{/* I/O Performance */}
-					<IOCard jobSampleData={jobSampleData} />
+					{/* <IOCard jobSampleData={jobSampleData} /> */}
 
 					{/* Resource Waste Analysis */}
 					<ResourceWasteAnalysisCard data={jobData.wasteData} />

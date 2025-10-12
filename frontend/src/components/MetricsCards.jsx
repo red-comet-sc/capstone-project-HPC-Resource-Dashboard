@@ -5,12 +5,12 @@ const MetricsCards = ({ jobData }) => {
 		<div className="grid grid-cols-2 md:grid-cols-4 gap-4">
 			{/* CPU */}
 			<div className="card">
-				<p className="metric-header">CPU</p>
+				<p className="metric-header">CPU Cores</p>
 				<p className="metric-header-2">Usage/Requested</p>
 				<p className="text-2xl font-bold text-red-600 mt-2">
-					~{jobData.metrics.cpu.usage}
+					~{jobData.cpu_stats.avg_active_cores}
 					<span className="text-base text-gray-400">
-						/{jobData.metrics.cpu.requested}
+						/{jobData.cpu_stats.allocated_cores}
 					</span>
 				</p>
 			</div>
@@ -20,9 +20,9 @@ const MetricsCards = ({ jobData }) => {
 				<p className="metric-header">Memory</p>
 				<p className="metric-header-2">Usage/Requested</p>
 				<p className="text-2xl font-bold text-red-600 mt-2">
-					{jobData.metrics.memory.usage}
+					{jobData.mem_stats.used_bytes}
 					<span className="text-base text-gray-400">
-						/{jobData.metrics.memory.requested}
+						/{jobData.mem_stats.allocated_bytes}
 					</span>
 				</p>
 			</div>
@@ -31,18 +31,24 @@ const MetricsCards = ({ jobData }) => {
 			<div className="card">
 				<p className="metric-header">WallTime</p>
 				<p className="metric-header-2">Usage/Requested</p>
-				<p className="text-2xl font-bold text-gray-900 mt-2">
-					{jobData.metrics.walltime.usage}
+				<p className="text-2xl font-bold text-red-600 mt-2">
+					{jobData.runtime_stats.used_seconds}
 					<span className="text-base text-gray-400">
-						/{jobData.metrics.walltime.requested}
+						/{jobData.runtime_stats.allocated_seconds}
 					</span>
 				</p>
 			</div>
 
-			{/* Cost */}
+			{/* FS */}
 			<div className="card">
-				<p className="metric-header">Cost</p>
-				<p className="text-2xl font-bold text-gray-900 mt-6">{jobData.metrics.cost}</p>
+				<p className="metric-header">Storage</p>
+				<p className="metric-header-2">Usage/Requested</p>
+				<p className="text-2xl font-bold text-red-600 mt-2">
+					{jobData.fs_stats.used_bytes}
+					<span className="text-base text-gray-400">
+						/{jobData.fs_stats.allocated_bytes}
+					</span>
+				</p>
 			</div>
 		</div>
 	);

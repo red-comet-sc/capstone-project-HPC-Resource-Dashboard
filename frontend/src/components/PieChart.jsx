@@ -49,7 +49,7 @@ const ReusablePieChart = ({ data, title, height = 300, showPercentage = true, cl
 	}
 
 	return (
-		<div className={`bg-white rounded-2xl shadow-md p-8 ${className}`}>
+		<div className={`bg-white w-full rounded-2xl shadow-md p-8 ${className}`}>
 			{title && <h3 className="text-2xl font-bold text-gray-900 mb-6">{title}</h3>}
 
 			<ResponsiveContainer width="100%" height={height}>

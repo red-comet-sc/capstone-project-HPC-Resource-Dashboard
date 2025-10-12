@@ -13,6 +13,7 @@ import JobExplorerPage from "./pages/JobExplorerPage";
 import SettingsPage from "./pages/SettingsPage";
 import HomePage from "./pages/HomePage";
 import Navbar from "./components/Navbar";
+import JobDetailsPage from "./pages/JobDetailsPage";
 
 function App() {
 	return (
@@ -30,6 +31,7 @@ function App() {
 						<Route path="/job-comparison" element={<JobComparsionPage />} />
 						<Route path="/job-explorer" element={<JobExplorerPage />} />
 						<Route path="/settings" element={<SettingsPage />} />
+						<Route path="/jobs/:jobId" element={<JobDetailsPage />} />
 						{/* safety guard */}
 						<Route path="*" element={<Navigate to="/" replace />} />
 					</Routes>

@@ -30,41 +30,7 @@ main/
 │   ├── Dockerfile            # Instructions for building the backend Docker image
 │   └── requirements.txt      # Python dependencies for the backend project
 │
-├── frontend/                 # Contains all frontend service code (React/Vue/etc.)\
-frontend/
-├── node_modules/              # npm dependencies
-├── public/                    # Static assets served directly
-│   └── (favicon, images, etc.)
-│
-├── src/
-│   ├── api/                   # API integration layer
-│   │   └── (API client, endpoints, etc.)
-│   │
-│   ├── assets/                # Static resources (images, fonts, icons)
-│   │   └── (logo, images, etc.)
-│   │
-│   ├── components/            # Reusable React components
-│   │   ├── FileUpload.jsx
-│   │   ├── RecentUploads.jsx
-│   │   └── (other shared components)
-│   │
-│   ├── pages/                 # Page-level components (route components)
-│   │   ├── ExportPage.jsx
-│   │   ├── HeatmapsPage.jsx
-│   │   ├── HomePage.jsx
-│   │   ├── JobComparsionPage.jsx
-│   │   ├── JobDetailsPage.jsx
-│   │   ├── JobExplorerPage.jsx
-│   │   └── SettingsPage.jsx
-│   │
-│   ├── styles/                # CSS/styling files
-│   │   ├── JobDetailsPage.css
-│   │   ├── App.css
-│   │   └── index.css
-│   │
-│   ├── App.jsx                # Main application component
-│   ├── main.jsx               # Application entry point
-│   └── (other config files)
+├── frontend/                 # Contains all frontend service code (React/Vue/etc.)
 │
 ├── .gitignore                # Specifies files and directories for Git to ignore
 ├── docker-compose.yml        # [Project Orchestrator] Defines and runs all services
@@ -72,3 +38,4 @@ frontend/
 ```
 
 ## Getting Started
+

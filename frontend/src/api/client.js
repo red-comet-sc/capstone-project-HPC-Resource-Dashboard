@@ -31,10 +31,26 @@ async function handleResponse(response) {
     if (isJson) {
       errorData = await response.json();
     } else {
-      errorData = { message: await response.text() };
+      const textData = await response.text();
+      errorData = { message: textData };
     }
 
-    const message = errorData.detail || errorData.message || `HTTP ${response.status}`;
+    // 提取错误信息
+    let message = 'Request failed';
+    
+    if (errorData.detail) {
+      if (typeof errorData.detail === 'string') {
+        message = errorData.detail;
+      } else if (Array.isArray(errorData.detail)) {
+        // FastAPI 验证错误格式
+        message = errorData.detail.map(e => e.msg).join(', ');
+      }
+    } else if (errorData.message) {
+      message = errorData.message;
+    } else {
+      message = `HTTP ${response.status}`;
+    }
+
     throw new APIError(message, response.status, errorData);
   }
 
@@ -53,11 +69,17 @@ export const jobsAPI = {
   /**
    * 上传 Job 文件
    * @param {File} file - PBS 日志文件
+   * @param {string} projectName - 项目名称（可选）
    * @returns {Promise<Object>} 上传结果
    */
-  async uploadJob(file) {
+  async uploadJob(file, projectName = null) {
     const formData = new FormData();
     formData.append('file', file);
+    
+    // 如果提供了项目名称，添加到 FormData
+    if (projectName) {
+      formData.append('project_name', projectName);
+    }
 
     const response = await fetch(`${API_BASE_URL}/jobs/upload`, {
       method: 'POST',

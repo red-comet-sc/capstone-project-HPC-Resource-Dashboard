@@ -1,6 +1,8 @@
 import React, { useState, useRef } from 'react';
 import { Upload, X, CheckCircle, AlertCircle, FileText, File } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { jobsAPI } from '../api/client';
+import Modal from './Modal';
 
 /**
  * FileUpload Component
@@ -23,10 +25,16 @@ const FileUpload = ({
   const [uploadProgress, setUploadProgress] = useState(0);
   const [errors, setErrors] = useState({ jobScript: '', output: '' });
   const [dragActive, setDragActive] = useState({ jobScript: false, output: false });
+  const navigate = useNavigate();
+
+  const [showProjectModal, setShowProjectModal] = useState(false);
+  const [projectName, setProjectName] = useState('');
+  const [projectNameError, setProjectNameError] = useState('');
 
   // Refs
   const jobScriptInputRef = useRef(null);
   const outputInputRef = useRef(null);
+  const projectNameInputRef = useRef(null);
 
   /**
    * Validate Job Metadata Snapshot format (must be .txt)
@@ -210,10 +218,96 @@ const FileUpload = ({
     }
   };
 
+  // ========================================
+  // Project name related functions
+  // ========================================
+
+  /**
+   * Handle Parse Files button click - display project name popup
+   */
+  const handleParseClick = () => {
+    // 验证必填文件
+    if (!jobScriptFile) {
+      setErrors(prev => ({ ...prev, jobScript: 'Job Script file is required' }));
+      return;
+    }
+
+    // Display project name popup
+    setShowProjectModal(true);
+    setProjectName('');
+    setProjectNameError('');
+    
+    // Focus on the input box
+    setTimeout(() => {
+      projectNameInputRef.current?.focus();
+    }, 100);
+  };
+
+  /**
+   * Verification Project Name
+   */
+  const validateProjectName = (name) => {
+    if (!name || name.trim() === '') {
+      return 'Project name is required';
+    }
+    
+    if (name.length < 2) {
+      return 'Project name must be at least 2 characters';
+    }
+    
+    if (name.length > 50) {
+      return 'Project name must not exceed 50 characters';
+    }
+    
+    // Only letters, numbers, underscores, hyphens, and spaces are allowed
+    const validPattern = /^[a-zA-Z0-9_\- ]+$/;
+    if (!validPattern.test(name)) {
+      return 'Project name can only contain letters, numbers, spaces, underscores and hyphens';
+    }
+    
+    return '';
+  };
+
+  /**
+   * Processing project name submission
+   */
+  const handleProjectNameSubmit = () => {
+    const trimmedName = projectName.trim();
+    const error = validateProjectName(trimmedName);
+    
+    if (error) {
+      setProjectNameError(error);
+      return;
+    }
+    
+    // Close the pop-up window and start uploading
+    setShowProjectModal(false);
+    handleUpload(trimmedName);
+  };
+
+  /**
+   * Handling pop-up window closing
+   */
+  const handleModalClose = () => {
+    setShowProjectModal(false);
+    setProjectName('');
+    setProjectNameError('');
+  };
+
+  /**
+   * Processing input box enter key
+   */
+  const handleProjectNameKeyPress = (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleProjectNameSubmit();
+    }
+  };
+
   /**
    * Handle upload
    */
-  const handleUpload = async () => {
+  const handleUpload = async (projectNameValue) => {
   // Validate required file
     if (!jobScriptFile) {
       setErrors(prev => ({ ...prev, jobScript: 'Job Script file is required' }));
@@ -237,6 +331,7 @@ const FileUpload = ({
 
   // Call backend API to upload Job Script
       console.log('📤 Uploading Job Script:', jobScriptFile.file.name);
+      console.log('📝 Project Name:', projectNameValue);
       const jobResult = await jobsAPI.uploadJob(jobScriptFile.file);
       console.log('✅ Job uploaded successfully:', jobResult);
 
@@ -251,9 +346,26 @@ const FileUpload = ({
             jobScript: jobScriptFile,
             outputFiles: outputFiles,
             jobResult: jobResult,
-            jobId: jobResult?.job_id || jobResult?.id
+            jobId: jobResult?.job_id || jobResult?.id,
+            projectName: projectNameValue
           });
         }
+
+        const id = jobResult?.job_id || jobResult?.id;
+        if (id) {
+          navigate(`/job-details/${id}` , {
+            state: {
+              jobResult,
+              projectName: projectNameValue
+            }
+          });
+        }
+        else {
+          navigate(`/jobs/details`, {
+            state: { jobResult, projectName: projectNameValue }
+          });
+        }
+
       }, 500);
 
     } catch (error) {
@@ -262,27 +374,72 @@ const FileUpload = ({
       setUploadProgress(0);
       
       let errorMessage = 'Upload failed. Please try again.';
+      let errorDetails = '';
       
   // Handle different types of errors
       if (error.name === 'APIError') {
         if (error.status === 422) {
-          errorMessage = 'Invalid file format or content. Please check your file.';
+          // Check if it is a duplicate Job ID error
+          const errorData = error.data;
+          if (errorData?.detail && typeof errorData.detail === 'string') {
+            if (errorData.detail.includes('duplicate key') || 
+                errorData.detail.includes('already exists')) {
+              errorMessage = 'This job has already been uploaded';
+              errorDetails = 'The job ID in this file already exists in the database. Each job can only be uploaded once.';
+            } else if (errorData.detail.includes('UniqueViolation')) {
+              errorMessage = 'Duplicate job detected';
+              errorDetails = 'This job file has already been processed. Please upload a different job.';
+            } else {
+              errorMessage = 'Invalid file format or content';
+              errorDetails = 'Please check that your file is a valid PBS job script.';
+            }
+          } else if (Array.isArray(errorData?.detail)) {
+            // FastAPI validation error format
+            const errors = errorData.detail.map(e => e.msg).join(', ');
+            errorMessage = 'Validation error';
+            errorDetails = errors;
+          } else {
+            errorMessage = 'Invalid file format or content';
+            errorDetails = 'Please check your file and try again.';
+          }
+        } else if (error.status === 409) {
+          // Conflict - duplicate resource
+          errorMessage = 'Job already exists';
+          errorDetails = 'This job has already been uploaded to the system.';
         } else if (error.status === 500) {
-          errorMessage = 'Server error. Please try again later.';
+          errorMessage = 'Server error';
+          errorDetails = 'The server encountered an error. Please try again later.';
+        } else if (error.status === 413) {
+          errorMessage = 'File too large';
+          errorDetails = `Maximum file size is ${(maxFileSize / 1024 / 1024).toFixed(0)}MB.`;
         } else {
           errorMessage = error.message || errorMessage;
         }
       } else if (error.message) {
-        errorMessage = error.message;
+        if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
+          errorMessage = 'Network error';
+          errorDetails = 'Cannot connect to server. Please check your connection.';
+        } else {
+          errorMessage = error.message;
+        }
       }
+      
+  // Show error (with details)
+      const fullErrorMessage = errorDetails 
+        ? `${errorMessage}\n${errorDetails}` 
+        : errorMessage;
       
       setErrors(prev => ({ 
         ...prev, 
-        jobScript: errorMessage 
+        jobScript: fullErrorMessage
       }));
       
       if (onUploadError) {
-        onUploadError(error);
+        onUploadError({
+          ...error,
+          userMessage: errorMessage,
+          details: errorDetails
+        });
       }
     }
   };
@@ -490,7 +647,7 @@ const FileUpload = ({
           Cancel
         </button>
         <button
-          onClick={handleUpload}
+          onClick={handleParseClick}
           className="btn btn-primary"
           disabled={!jobScriptFile}
         >
@@ -498,6 +655,70 @@ const FileUpload = ({
           Parse Files
         </button>
       </div>
+
+      {/* Project name pop-up */}
+      <Modal
+        isOpen={showProjectModal}
+        onClose={handleModalClose}
+        title="Enter Project Name"
+        size="sm"
+      >
+        <div className="project-name-modal-content">
+          <p className="project-name-modal-description">
+            Please enter a name for this project. This will help you organize and identify your jobs.
+          </p>
+
+          <div className="project-name-input-group">
+            <label htmlFor="project-name-input" className="project-name-label">
+              Project Name <span className="text-red-500">*</span>
+            </label>
+            <input
+              id="project-name-input"
+              ref={projectNameInputRef}
+              type="text"
+              value={projectName}
+              onChange={(e) => {
+                setProjectName(e.target.value);
+                if (projectNameError) {
+                  setProjectNameError('');
+                }
+              }}
+              onKeyPress={handleProjectNameKeyPress}
+              className={`project-name-input ${projectNameError ? 'project-name-input-error' : ''}`}
+              placeholder="e.g., HPC Analysis 2025"
+              maxLength={50}
+              autoComplete="off"
+            />
+            
+            {projectNameError && (
+              <div className="project-name-error">
+                <AlertCircle size={14} />
+                <span>{projectNameError}</span>
+              </div>
+            )}
+
+            <p className="project-name-hint">
+              Allowed: letters, numbers, spaces, underscores and hyphens (2-50 characters)
+            </p>
+          </div>
+
+          <div className="project-name-modal-actions">
+            <button
+              onClick={handleModalClose}
+              className="btn btn-secondary"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={handleProjectNameSubmit}
+              className="btn btn-primary"
+              disabled={!projectName.trim()}
+            >
+              Continue
+            </button>
+          </div>
+        </div>
+      </Modal>
 
   {/* File format instructions */}
       <div className="file-upload-help">

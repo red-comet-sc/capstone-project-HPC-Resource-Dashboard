@@ -665,7 +665,7 @@ const FileUpload = ({
       >
         <div className="project-name-modal-content">
           <p className="project-name-modal-description">
-            Please enter a name for this project. This will help you organize and identify your jobs.
+            Please enter a name for this project.
           </p>
 
           <div className="project-name-input-group">
@@ -697,7 +697,7 @@ const FileUpload = ({
               </div>
             )}
 
-            <p className="project-name-hint">
+            <p className="project-name-hint text-gray-500 text-sm mt-1 leading-snug">
               Allowed: letters, numbers, spaces, underscores and hyphens (2-50 characters)
             </p>
           </div>

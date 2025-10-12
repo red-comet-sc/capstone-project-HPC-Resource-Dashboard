@@ -11,7 +11,7 @@ import MemoryPieChart from "../components/MemoryPieChart";
 import ReusablePieChart from "../components/PieChart";
 import IOCard from "../components/IOCard";
 
-const JobDetailsPage = () => {
+const JobDetailsPage = ({ jobId }) => {
 	const jobSampleData = {
 		jobId: "H50844809",
 		jobName: "Climate_Simulation_v2.3",
@@ -112,7 +112,7 @@ const JobDetailsPage = () => {
 		],
 	};
 
-	const jobId = "150844809.gadi-pbs";
+	// const jobId = "150844809.gadi-pbs";
 	const [jobData, setJobData] = useState(null);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState(null);

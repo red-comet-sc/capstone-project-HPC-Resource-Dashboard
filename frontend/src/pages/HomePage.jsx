@@ -1,9 +1,25 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import FileUpload from "../components/FileUpload";
 import RecentUploads from "../components/RecentUploads";
 import JobDetailsPage from "../pages/JobDetailsPage";
 
 const HomePage = () => {
+	const [selectedJobId, setSelectedJobId] = useState(null);
+
+	const handleJobParsed = (jobId) => {
+		setSelectedJobId(jobId);
+	};
+
+	if (selectedJobId) {
+		return (
+			<>
+				<div className="card job-details-page">
+					<JobDetailsPage jobId={selectedJobId} />
+				</div>
+			</>
+		);
+	}
+
 	return (
 		<div>
 			<div className="header-container">
@@ -18,9 +34,6 @@ const HomePage = () => {
 			</div>
 			<div className="card recent-uploads-card">
 				<RecentUploads />
-			</div>
-			<div className="card job-details-page">
-				<JobDetailsPage />
 			</div>
 		</div>
 	);

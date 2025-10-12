@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import {
 	Home,
@@ -8,10 +8,13 @@ import {
 	Settings,
 	ChevronRight,
 	Activity,
+	Menu,
+	X,
 } from "lucide-react";
 
 const Navbar = () => {
 	const location = useLocation();
+	const [isOpen, setIsOpen] = useState(false);
 	const navItems = [
 		{ name: "Home", icon: <Home className="nav-icon" />, path: "/" },
 
@@ -62,20 +65,41 @@ const Navbar = () => {
 	};
 
 	return (
-		<div className="nav-bar">
-			<div className="logo-div">
-				<Activity className="logo-icon" />
-				<span className="logo-name">PBSPulse</span>
-				<span className="logo-ver">v.01</span>
+		<>
+			{/* Hamburger Button - Hidden on desktop (lg:hidden) */}
+			<button
+				onClick={() => {
+					console.log("clicked! isOpen:", isOpen);
+					setIsOpen(!isOpen);
+				}}
+				className="fixed top-4 left-4 z-[60] lg:hidden bg-white p-3 rounded-lg shadow-lg hover:bg-gray-50 transition-all"
+				aria-label="Toggle menu"
+			>
+				{isOpen ? (
+					<X className="w-6 h-6 text-gray-900" />
+				) : (
+					<Menu className="w-6 h-6 text-gray-900" />
+				)}
+			</button>
+			{/* Overlay - Only visible when menu is open, hidden on desktop */}
+			{isOpen && (
+				<div className="fixed inset-0 z-40 lg:hidden" onClick={() => setIsOpen(false)} />
+			)}
+			<div className={`nav-bar ${isOpen ? "translate-x-0" : "-translate-x-full"}`}>
+				<div className="logo-div">
+					<Activity className="logo-icon" />
+					<span className="logo-name">PBSPulse</span>
+					<span className="logo-ver">v.01</span>
+				</div>
+				<nav className="menus">
+					{/* main navs */}
+					{navItems.map(renderNavItem)}
+					<hr className="my-4 border-gray-200" />
+					{/* settings nav */}
+					{renderNavItem(settingsItem)}
+				</nav>
 			</div>
-			<nav className="menus">
-				{/* main navs */}
-				{navItems.map(renderNavItem)}
-				<hr className="my-4 border-gray-200" />
-				{/* settings nav */}
-				{renderNavItem(settingsItem)}
-			</nav>
-		</div>
+		</>
 	);
 };
 

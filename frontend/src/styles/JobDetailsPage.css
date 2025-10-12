@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+.nav-header-text {
+	@apply text-gray-400 hover:text-indigo-600;
+}
+
+.status-badge {
+	@apply px-3 rounded-2xl text-sm h-8 w-25 font-semibold
+		   flex items-center justify-center
+           shadow-md;
+}
+.status-badge[data-status="completed"] {
+	@apply text-teal-700 bg-teal-100;
+}
+.status-badge[data-status="failed"] {
+	@apply bg-red-100 text-red-700;
+}
+.status-badge[data-status="other"] {
+	@apply bg-yellow-100 text-yellow-700;
+}
+
+/* ******* Metrics Cards */
+.metric-header {
+	@apply text-xs text-gray-500 mb-1;
+}
+
+.metric-header-2 {
+	@apply text-sm text-gray-600;
+}
+/*** table *****/
+.table-header {
+	@apply flex justify-between;
+}
+.table-header-text {
+	@apply font-bold text-base;
+}
+.table-header-label {
+	@apply font-semibold;
+}
+.table-row {
+	@apply flex justify-between w-full;
+}

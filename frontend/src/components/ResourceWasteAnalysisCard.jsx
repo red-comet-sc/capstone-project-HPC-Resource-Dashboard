@@ -27,7 +27,13 @@ const ResourceWasteAnalysisCard = ({ data }) => {
 				<span
 					// TODO: what r the categories?
 					className={`table-header-label ${
-						data.overall_waste_level === "High" ? `text-red-600` : ""
+						data.overall_waste_level === "High"
+							? "text-red-600"
+							: data.overall_waste_level === "Medium"
+							? "text-yellow-600"
+							: data.overall_waste_level === "Low"
+							? "text-green-600"
+							: "text-gray-600"
 					}`}
 				>
 					{data.overall_waste_level} Waste

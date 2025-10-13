@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { use, useEffect, useState } from "react";
 import { useParams, useLocation, Link } from "react-router-dom";
 import { Download, AlertTriangle, X, ChevronRight, Home } from "lucide-react";
 import "../styles/JobDetailsPage.css";
@@ -95,11 +95,13 @@ const JobDetailsPage = () => {
 		{
 			name: "Average Used CPU Cores",
 			value: parseFloat(CPUData.used),
+			displayValue: CPUData.used,
 			color: "rgb(210, 150, 95)",
 		},
 		{
 			name: "Requested CPU",
 			value: parseFloat(CPUData.requested),
+			displayValue: CPUData.requested,
 			color: "rgb(241, 203, 110)",
 		},
 	];
@@ -107,11 +109,13 @@ const JobDetailsPage = () => {
 		{
 			name: "Actual Used Memory",
 			value: parseFloat(memoryData.used),
+			displayValue: memoryData.used,
 			color: "rgb(134, 114, 243)",
 		},
 		{
 			name: "Requested Memory",
 			value: parseFloat(memoryData.requested),
+			displayValue: memoryData.requested,
 			color: "rgb(177, 169, 240)",
 		},
 	];
@@ -119,11 +123,13 @@ const JobDetailsPage = () => {
 		{
 			name: "Actual Walltime",
 			value: parseFloat(timeData.used),
+			displayValue: timeData.used,
 			color: "#3B82F6",
 		},
 		{
 			name: "Requested Walltime",
 			value: parseFloat(timeData.requested),
+			displayValue: timeData.requested,
 			color: "#93C5FD",
 		},
 	];
@@ -131,11 +137,13 @@ const JobDetailsPage = () => {
 		{
 			name: "Actual File System Usage",
 			value: parseFloat(fsData.used),
+			displayValue: fsData.used,
 			color: "#10B981",
 		},
 		{
 			name: "Requested Storage",
 			value: parseFloat(fsData.requested),
+			displayValue: fsData.requested,
 			color: "#6EE7B7",
 		},
 	];

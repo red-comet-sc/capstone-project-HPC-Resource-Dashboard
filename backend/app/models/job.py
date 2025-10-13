@@ -3,6 +3,7 @@ from sqlalchemy import (
     String,
     DateTime,
     Text,
+    func,
 )
 from sqlalchemy.orm import relationship
 from app.db.base import Base
@@ -36,8 +37,16 @@ class Jobs(Base):
     etime = Column(DateTime, comment="End time of the job")
     mtime = Column(DateTime, comment="Last modification time of the job")
 
+    # Upload timestamp
+    record_inserted_time = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),  # use server time
+        nullable=False,
+        index=True,
+        comment="Insertion time in database",
+    )
+
     # Relationships
     allocation = relationship("ResourceAllocation", back_populates="job", uselist=False, cascade="all, delete-orphan")
     usage = relationship("ResourceUsage", back_populates="job", uselist=False, cascade="all, delete-orphan")
-
 

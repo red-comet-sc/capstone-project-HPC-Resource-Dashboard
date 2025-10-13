@@ -14,7 +14,7 @@ import SettingsPage from "./pages/SettingsPage";
 import HomePage from "./pages/HomePage";
 import Navbar from "./components/Navbar";
 import JobDetailsPage from "./pages/JobDetailsPage";
-import FileUpload from "./components/fileUpload/FileUploadRefactor";
+import FileUpload from "./components/fileUpload/FileUploadAll";
 
 function App() {
 	return (

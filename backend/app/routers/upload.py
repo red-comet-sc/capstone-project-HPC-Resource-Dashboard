@@ -78,7 +78,13 @@ def upload_job(
                 db, payload_model.model_dump(exclude_none=True)
             )
         except Exception:
-            raise HTTPException(status_code=422, detail="Duplicate job")
+            raise HTTPException(
+                status_code=422,
+                detail={
+                    "message": "Duplicate job",
+                    "job_id": payload_model.job_id,
+                },
+            )
 
         job_id = str(job.job_id)
 

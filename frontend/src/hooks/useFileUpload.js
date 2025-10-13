@@ -21,11 +21,17 @@ export const useFileUpload = ({
 	const [outputFiles, setOutputFiles] = useState([]);
 	const [uploading, setUploading] = useState(false);
 	const [uploadProgress, setUploadProgress] = useState(0);
+	// note: change error format for now [Sloan]
+	// const [errors, setErrors] = useState({
+	// 	jobScript: "",
+	// 	output: "",
+	// 	header: "",
+	// 	desc: "",
+	// });
 	const [errors, setErrors] = useState({
-		jobScript: "",
+		requiredFile: { errorTitle: "", errorMsg: "", errorSubmsg: "" },
+		// TODO: change output to otherFiles when dealing w other files errors
 		output: "",
-		header: "",
-		desc: "",
 	});
 	const [dragActive, setDragActive] = useState({
 		jobScript: false,
@@ -49,7 +55,14 @@ export const useFileUpload = ({
 		const validation = validateRequiredFile(file, maxFileSize);
 
 		if (!validation.valid) {
-			setErrors((prev) => ({ ...prev, jobScript: validation.error }));
+			setErrors((prev) => ({
+				...prev,
+				requiredFile: {
+					errorTitle: "Invalid File",
+					errorMsg: validation.error,
+					errorSubmsg: "",
+				},
+			}));
 			return;
 		}
 
@@ -60,7 +73,10 @@ export const useFileUpload = ({
 			size: file.size,
 			status: "ready",
 		});
-		setErrors((prev) => ({ ...prev, jobScript: "" }));
+		setErrors((prev) => ({
+			...prev,
+			requiredFile: { errorTitle: "", errorMsg: "", errorSubmsg: "" },
+		}));
 	};
 
 	/**
@@ -88,6 +104,7 @@ export const useFileUpload = ({
 					});
 				}
 			} else {
+				console.error("[output] file validation fails");
 				errorMessages.push(`${file.name}: ${validation.error}`);
 			}
 		});
@@ -110,7 +127,10 @@ export const useFileUpload = ({
 	 */
 	const removeJobScriptFile = () => {
 		setJobScriptFile(null);
-		setErrors((prev) => ({ ...prev, jobScript: "" }));
+		setErrors((prev) => ({
+			...prev,
+			requiredFile: { errorTitle: "", errorMsg: "", errorSubmsg: "" },
+		}));
 	};
 
 	/**
@@ -154,15 +174,22 @@ export const useFileUpload = ({
 		}
 	};
 
+	// IDEA: maybe this is no needed, cuz btn is disabled when no file is uploaded anyway
 	/**
 	 * Handle Parse Files button click - display project name modal
 	 */
 	const handleParseClick = () => {
 		if (!jobScriptFile) {
-			setErrors((prev) => ({ ...prev, jobScript: "Job Script file is required" }));
+			setErrors((prev) => ({
+				...prev,
+				requiredFile: {
+					errorTitle: "Job Script file is required",
+					errorMsg: "",
+					errorSubmsg: "",
+				},
+			}));
 			return;
 		}
-
 		setShowProjectModal(true);
 	};
 
@@ -187,7 +214,14 @@ export const useFileUpload = ({
 	const handleUpload = async (projectNameValue) => {
 		// Validate required file
 		if (!jobScriptFile) {
-			setErrors((prev) => ({ ...prev, jobScript: "Job Script file is required" }));
+			setErrors((prev) => ({
+				...prev,
+				requiredFile: {
+					errorTitle: "Job Script file is required",
+					errorMsg: "",
+					errorSubmsg: "",
+				},
+			}));
 			return;
 		}
 
@@ -229,7 +263,7 @@ export const useFileUpload = ({
 				}
 
 				// Navigate to job explorer
-				const jobId = jobResult?.job_id ?? jobResult?.id ?? "159815955.gadi-pbs";
+				const jobId = jobResult?.job_id || "";
 				if (jobId) {
 					navigate(`/job-explorer/${jobId}`, {
 						state: {
@@ -238,9 +272,9 @@ export const useFileUpload = ({
 						},
 					});
 				} else {
-					const fallbackJobId = "159815955.gadi-pbs";
-					navigate(`/job-explorer/${fallbackJobId}`, {
-						state: { jobResult, projectName: projectNameValue },
+					// const fallbackJobId = "159815955.gadi-pbs";
+					navigate(`/job-explorer`, {
+						state: { jobResult, projectName: "" },
 					});
 				}
 			}, 500);
@@ -251,75 +285,124 @@ export const useFileUpload = ({
 
 			let errorMessage = "Upload failed. Please try again.";
 			let errorDetails = "";
+			let duplicateJobId = "";
 
 			// Handle different types of errors
+			// note: refactored this section based on existing error codes [Sloan]
 			if (error.name === "APIError") {
-				if (error.status === 422) {
-					const errorData = error.data;
-					console.log("Yes 422 error");
-					if (errorData?.detail) {
-						if (
-							errorData.detail.message === "Duplicate job" &&
-							errorData.detail.job_id
-						) {
-							console.log("Dup file detected, error:", errorData);
-							const duplicateJobId = errorData.detail.job_id;
-							errorMessage = "Duplicate Job Parse Request Detected";
-							errorDetails = `This job has already been uploaded and parsed.\n\nYou can view the existing job details at: /job-explorer/${duplicateJobId}`;
-						}
-					} else if (Array.isArray(errorData?.detail)) {
-						const errors = errorData.detail.map((e) => e.msg).join(", ");
-						errorMessage = "Validation error";
-						errorDetails = errors;
-					} else {
-						console.log("unknown error:", errorData);
-						errorMessage = "Invalid file format";
+				switch (error.status) {
+					case 400:
+						// Decoding/Parsing Error
+						console.error("400 error", error.data);
+						errorMessage = "File processing error";
 						errorDetails =
-							"Please check that your file is in current format as stated below :)";
-					}
-				} else if (error.status === 409) {
-					console.log("409 error:", error.data);
-					errorMessage = "Job already exists";
-					errorDetails = "This job has already been uploaded to the system.";
-				} else if (error.status === 500) {
-					console.log("500 error:", error.data);
-					errorMessage = "Server error";
-					errorDetails = "The server encountered an error. Please try again later.";
-				} else if (error.status === 413) {
-					console.log("413 error:", error.data);
-					errorMessage = "File too large";
-					errorDetails = `Maximum file size is ${(maxFileSize / 1024 / 1024).toFixed(
-						0
-					)}MB.`;
-				} else {
-					console.log("unknown error:", error.data);
-					errorMessage = error.message || errorMessage;
+							error.data?.detail?.message ||
+							"The file could not be decoded or parsed. Please check the file format and content.";
+						break;
+
+					case 404:
+						// Not Found
+						console.error("404 error:", error.data);
+						errorMessage = "Resource not found";
+						errorDetails =
+							error.data?.detail?.message ||
+							"The requested resource could not be found.";
+						break;
+
+					case 415:
+						// Unsupported Media Type
+						console.error("415 error:", error.data);
+						errorMessage = "Unsupported file type";
+						errorDetails =
+							error.data?.detail?.message ||
+							"This file type is not supported. Please upload a valid log file.";
+						break;
+
+					case 422:
+						// Validation Error/Duplicate Upload
+						console.error("422 error:", error.data);
+						const errorData = error.data;
+
+						if (errorData?.detail) {
+							// dup?
+							if (
+								(errorData.detail.message === "Duplicate job" ||
+									errorData.detail.message === "重复上传") &&
+								errorData.detail.job_id
+							) {
+								console.error("Duplicate file detected:", errorData);
+								duplicateJobId = errorData.detail.job_id;
+								errorMessage = "You already parsed this job!";
+								errorDetails = "This job has already been uploaded and parsed.";
+							}
+							// valid format?
+							else if (Array.isArray(errorData.detail)) {
+								const errors = errorData.detail
+									.map((e) => e.msg || e.message)
+									.join(", ");
+								errorMessage = "Validation error";
+								errorDetails = errors || "One or more fields failed validation.";
+							}
+							// other validation error
+							else {
+								errorMessage = errorData.detail.message || "Validation error";
+								errorDetails =
+									"Please check that your file meets all requirements and is a valid job log file :)";
+							}
+						}
+						break;
+
+					case 500:
+						// Internal Server Error / Catch-all)
+						console.error("500 error:", error.data);
+						errorMessage = "Server error";
+						errorDetails =
+							error.data?.detail?.message ||
+							"The server encountered an unexpected error. Please try again later.";
+						break;
+
+					// // file too large -> checked in fileValidation, no need
+					// case 413:
+					// 	console.error("413 error - File too large:", error.data);
+					// 	errorMessage = "File too large";
+					// 	errorDetails = `Maximum file size is ${(maxFileSize / 1024 / 1024).toFixed(
+					// 		0
+					// 	)}MB.`;
+					// 	break;
+
+					default:
+						console.error(`Unhandled error status ${error.status}:`, error.data);
+						errorMessage = error.data?.detail?.message || error.message || errorMessage;
+						errorDetails = "An unexpected error occurred.";
 				}
 			} else if (error.message) {
+				// Network errors
 				if (
 					error.message.includes("Failed to fetch") ||
 					error.message.includes("NetworkError")
 				) {
-					console.log("Not API error");
+					console.error("Network error:", error);
 					errorMessage = "Network error";
 					errorDetails = "Cannot connect to server. Please check your connection.";
 				} else {
-					console.log("not API error, not fetch error:", error);
+					console.error("Other error:", error);
 					errorMessage = error.message;
 				}
 			}
 
-			// Show error
-			const fullErrorMessage = errorDetails
-				? `${errorMessage}\n${errorDetails}`
-				: errorMessage;
+			// update errors to show on page
+			const newError = {
+				errorTitle: errorMessage,
+				errorMsg: errorDetails,
+				errorSubmsg: duplicateJobId ? `/job-explorer/${duplicateJobId}` : "",
+			};
 
 			setErrors((prev) => ({
 				...prev,
-				jobScript: fullErrorMessage,
-				header: errorMessage,
-				desc: errorDetails,
+				requiredFile: newError,
 			}));
+
+			console.error("curr errors state:", newError);
 
 			if (onUploadError) {
 				onUploadError({
@@ -337,7 +420,10 @@ export const useFileUpload = ({
 	const handleCancel = () => {
 		setJobScriptFile(null);
 		setOutputFiles([]);
-		setErrors({ jobScript: "", output: "", header: "", desc: "" });
+		setErrors({
+			requiredFile: { errorTitle: "", errorMsg: "", errorSubmsg: "" },
+			output: "",
+		});
 		setUploadProgress(0);
 	};
 
@@ -366,6 +452,7 @@ export const useFileUpload = ({
 		handleProjectNameSubmit,
 		handleModalClose,
 		handleCancel,
+		handleUpload,
 
 		// Config
 		maxFileSize,

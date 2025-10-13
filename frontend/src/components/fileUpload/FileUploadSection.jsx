@@ -1,5 +1,6 @@
 import React from "react";
 import { AlertCircle } from "lucide-react";
+import { Link } from "react-router-dom";
 
 /**
  * FileUploadSection Component
@@ -16,9 +17,9 @@ const FileUploadSection = ({ icon, title, required = false, subtitle, error, chi
 	return (
 		<div className="file-upload-section">
 			<div className="file-upload-section-header">
-				{icon}
 				<div>
 					<h3 className="file-upload-section-title">
+						{icon}
 						{title}
 						{required && <span className="text-red-500 ml-1">*</span>}
 						{!required && (
@@ -33,10 +34,19 @@ const FileUploadSection = ({ icon, title, required = false, subtitle, error, chi
 
 			{children}
 
-			{error && (
+			{error && (error.errorTitle || error.errorMsg) && (
 				<div className="file-upload-error">
 					<AlertCircle size={16} />
-					<span>{error}</span>
+					{/* changed error type to format this part w link to existing jobs */}
+					<div className="text-left">
+						{error.errorTitle && <strong>{error.errorTitle}</strong>}
+						{error.errorMsg && <p>{error.errorMsg}</p>}
+						{error.errorSubmsg && (
+							<Link to={error.errorSubmsg} className="error-link">
+								View existing job → {error.errorSubmsg}
+							</Link>
+						)}
+					</div>
 				</div>
 			)}
 		</div>

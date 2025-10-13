@@ -39,26 +39,29 @@ const FileDropzone = ({
 	return (
 		<div
 			className={`file-upload-dropzone ${dragActive ? "file-upload-dropzone-active" : ""} ${
-				error ? "file-upload-dropzone-error" : ""
+				error && (error.errorTitle || error.errorMsg) ? "file-upload-dropzone-error" : ""
 			}`}
 			onDragEnter={onDragEnter}
 			onDragLeave={onDragLeave}
 			onDragOver={onDragOver}
 			onDrop={onDrop}
+			onClick={() => inputRef.current?.click()} // change to whole section clickable [Sloan]
 		>
 			<Upload size={32} className="text-gray-400 mb-3" />
-			<button
-				onClick={() => inputRef.current?.click()}
-				className="btn btn-secondary mb-2"
-				type="button"
-			>
-				Select {multiple ? "Files" : "File"}
-			</button>
-			<p className="text-sm text-gray-600">or drag and drop</p>
-			<p className="text-xs text-gray-500 mt-2">
-				{multiple ? "Multiple files allowed • " : ""}Max file size:{" "}
-				{(maxFileSize / 1024 / 1024).toFixed(0)}MB{multiple ? " each" : ""}
-			</p>
+			<div className="flex flex-col gap-2 items-center justify-center">
+				<button
+					// onClick={() => inputRef.current?.click()}
+					className="btn btn-secondary mb-2"
+					type="button"
+				>
+					Select {multiple ? "Files" : "File"}
+				</button>
+				<p className="text-sm text-gray-600">or drag and drop</p>
+				<p className="text-xs text-gray-500 mt-2">
+					{multiple ? "Multiple files allowed • " : ""}Max file size:{" "}
+					{(maxFileSize / 1024 / 1024).toFixed(0)}MB{multiple ? " each" : ""}
+				</p>
+			</div>
 			<input
 				ref={inputRef}
 				type="file"

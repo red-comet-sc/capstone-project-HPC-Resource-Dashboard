@@ -14,7 +14,6 @@ import FileFormatHelp from "./FileFormatSection";
  * FileUpload Component (Refactored)
  * Dual-entry file upload component, supports different file format validation
  *
- * @param {Object} props
  * @param {Function} props.onUploadComplete - Callback function when upload is complete
  * @param {Function} props.onUploadError - Callback function when upload fails
  * @param {number} props.maxFileSize - Maximum file size (bytes), default 200MB
@@ -23,6 +22,7 @@ const FileUpload = ({
 	onUploadComplete = null,
 	onUploadError = null,
 	maxFileSize = 200 * 1024 * 1024,
+	// maxFileSize = 1, // dev purpose only
 }) => {
 	const {
 		// State
@@ -58,17 +58,17 @@ const FileUpload = ({
 
 	return (
 		<div className="file-upload-container">
-			{/* Job Metadata Snapshot upload area */}
+			{/* required file upload area */}
 			<FileUploadSection
 				icon={<FileText size={20} className="text-purple-600" />}
-				title="Upload your job final snapshot file"
+				title="Upload Job Final Snapshot file"
 				required
 				subtitle={
 					<>
 						Required format: <code>.txt</code>
 					</>
 				}
-				error={errors.jobScript}
+				error={errors.requiredFile}
 			>
 				{!jobScriptFile ? (
 					<FileDropzone
@@ -133,7 +133,7 @@ const FileUpload = ({
 				onCancel={handleCancel}
 				onParse={handleParseClick}
 				canCancel={jobScriptFile || outputFiles.length > 0}
-				canParse={!!jobScriptFile}
+				canParse={!!jobScriptFile && !errors.requiredFile.errorTitle && !errors.output}
 			/>
 
 			{/* Project name modal */}

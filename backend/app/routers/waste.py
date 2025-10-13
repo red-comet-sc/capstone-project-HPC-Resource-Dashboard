@@ -31,8 +31,11 @@ def walltime_waste_pct(wall_req_s: int | None, wall_used_s: int | None):
     return round(max(0.0, (1 - ratio) * 100), 1)
 
 
-def service_units_waste_pct(ncpus: int | None, walltime_s: int | None, cput_seconds: int | None):
-    return cpu_waste_pct(ncpus, walltime_s, cput_seconds)
+def fs_waste_pct(jobfs_bytes_req: int | None, jobfs_bytes_used: int | None):
+    if not jobfs_bytes_req or not jobfs_bytes_used:
+        return None
+    ratio = jobfs_bytes_used / jobfs_bytes_req
+    return round(max(0.0, (1 - ratio) * 100), 1)
 
 
 def classify_waste_level(avg_pct: float | None) -> str:
@@ -79,16 +82,16 @@ def get_job_waste(job_id: str, db: Session = Depends(get_db)):
     cpu_pct = cpu_waste_pct(a.ncpus, u.walltime_seconds, u.cput_seconds)
     mem_pct = memory_waste_pct(a.mem_bytes, u.mem_bytes)
     wall_pct = walltime_waste_pct(a.walltime_seconds, u.walltime_seconds)
-    su_pct = service_units_waste_pct(a.ncpus, u.walltime_seconds, u.cput_seconds)
+    fs_pct = fs_waste_pct(a.jobfs_bytes, u.jobfs_bytes)
 
-    valid_pcts = [p for p in [cpu_pct, mem_pct, wall_pct, su_pct] if p is not None]
+    valid_pcts = [p for p in [cpu_pct, mem_pct, wall_pct, fs_pct] if p is not None]
     avg_waste = round(sum(valid_pcts) / len(valid_pcts), 1) if valid_pcts else None
 
     result = {
         "cpu_waste_pct": cpu_pct,
         "memory_waste_pct": mem_pct,
         "walltime_waste_pct": wall_pct,
-        "service_units_waste_pct": su_pct,
+        "fs_waste_pct": fs_pct,
         "overall_waste_level": classify_waste_level(avg_waste),
     }
 

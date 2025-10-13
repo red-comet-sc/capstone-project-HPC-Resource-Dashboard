@@ -221,7 +221,7 @@ def get_job_metadata(
 
     return {
         "job_id": job.job_id,
-        "report_name": job.report_name,
+        "project_name": job.report_name,
         "job_script": job.job_script,
         "project": job.project,
         "group": job.group,

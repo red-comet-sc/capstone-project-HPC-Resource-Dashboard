@@ -105,7 +105,7 @@ def _to_bytes(v: Optional[Any]) -> Optional[int]:
         return None
 
 
-def to_payload(snapshot: Dict[str, Any]) -> JobCreatePayload:
+def to_payload(snapshot: Dict[str, Any], project_name:str|None) -> JobCreatePayload:
     """Adapter: PBS snapshot -> normalized dict (aligned to JobCreatePayload)"""
     resources_used = snapshot.get("resources_used", {}) or {}
     resource_list = snapshot.get("Resource_List", {}) or {}
@@ -113,7 +113,7 @@ def to_payload(snapshot: Dict[str, Any]) -> JobCreatePayload:
 
     job: Dict[str, Any] = {
         "job_script": snapshot.get("Job_Name"),
-        "report_name": None,
+        "report_name": project_name,
         "job_owner": snapshot.get("Job_Owner"),
         "project": snapshot.get("project"),
         "group": snapshot.get("group_list"),

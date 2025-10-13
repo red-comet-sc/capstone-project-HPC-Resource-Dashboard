@@ -1,5 +1,5 @@
 from datetime import datetime
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, field_validator
 
 
 class JobDetailIn(BaseModel):
@@ -20,6 +20,15 @@ class JobDetailIn(BaseModel):
     stime: datetime | None = None
     etime: datetime | None = None
     mtime: datetime | None = None
+
+    # Transfer empty string to None
+    @field_validator("report_name", mode="after")
+    @classmethod
+    def _blank_report_name_to_none(cls, v: str | None) -> str | None:
+        if v is None:
+            return None
+        v = v.strip()
+        return v or None
 
 
 class ResourceAllocationIn(BaseModel):

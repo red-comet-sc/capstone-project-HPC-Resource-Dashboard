@@ -1,9 +1,5 @@
 @import "tailwindcss";
 
-.nav-header-text {
-	@apply text-gray-400 hover:text-indigo-600;
-}
-
 .status-badge {
 	@apply px-3 rounded-2xl text-sm h-8 w-25 font-semibold
 		   flex items-center justify-center

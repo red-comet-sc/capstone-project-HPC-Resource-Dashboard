@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useLocation, Link } from "react-router-dom";
-import { Download, AlertTriangle, X, ChevronRight } from "lucide-react";
+import { Download, AlertTriangle, X, ChevronRight, Home } from "lucide-react";
 import "../styles/JobDetailsPage.css";
 
 import MetricsCards from "../components/MetricsCards";
@@ -10,6 +10,7 @@ import SuggestionCard from "../components/SuggestionCard";
 import MemoryPieChart from "../components/MemoryPieChart";
 import ReusablePieChart from "../components/PieChart";
 import IOCard from "../components/IOCard";
+import RBreadCrumb from "../components/RBreadCrumb";
 
 const JobDetailsPage = () => {
 	const jobSampleData = {
@@ -72,7 +73,7 @@ const JobDetailsPage = () => {
 
 	if (loading) return <div>Loading job details...</div>;
 
-	// handle memorydata for pie chart
+	// handle data
 	const memoryPieData = [
 		{
 			name: "Used Memory",
@@ -98,23 +99,31 @@ const JobDetailsPage = () => {
 		},
 	];
 
+	// handle time format
+	function formatTimestamp(timestamp) {
+		const date = new Date(timestamp);
+
+		return date.toLocaleString("en-AU", {
+			year: "numeric",
+			month: "short",
+			day: "numeric",
+			hour: "2-digit",
+			minute: "2-digit",
+			hour12: true,
+		});
+	}
+	const jobStartTime = formatTimestamp(jobData.metaData.start_time);
+
 	return (
-		<>
-			{/* nav bar above */}
-			<div className="flex flex-col gap-3">
-				<nav className="flex items-center gap-2 text-sm text-gray-300 ml-1">
-					<Link to="/" className="nav-header-text">
-						Home
-					</Link>
-					<ChevronRight className="w-4 h-4" />
-					<Link to="/job-explorer" className="nav-header-text">
-						Job Explorer
-					</Link>
-					<ChevronRight className="w-4 h-4" />
-					<span className="text-gray-400">{jobName}</span>
-				</nav>
-				<hr className="text-gray-300" />
-			</div>
+		<div className="flex flex-col gap-3">
+			{/* breadcrumb above */}
+			<RBreadCrumb
+				items={[
+					{ name: "Home", path: "/" },
+					{ name: "Job Explorer", path: "/job-explorer" },
+					{ name: `${jobName}` },
+				]}
+			/>
 
 			{/* header - job metadata */}
 			<div className="header-container">
@@ -126,18 +135,20 @@ const JobDetailsPage = () => {
 				</div>
 				<div className="header-info">
 					<p className="p-info">
-						Job Id: #{jobData.metaData.job_id} / Job Script:{" "}
+						<b>Job Id</b>: #{jobData.metaData.job_id} / <b>Job Script</b>:{" "}
 						{jobData.metaData.job_script}
 					</p>
 					<p className="p-info">
-						Project: {jobData.metaData.project} / Group: {jobData.metaData.group} /
-						User: {jobData.metaData.job_owner}
+						<b>Project</b>: {jobData.metaData.project} / <b>Group</b>:{" "}
+						{jobData.metaData.group} / <b>User</b>: {jobData.metaData.job_owner}
 					</p>
-					<p className="p-info">Start Time: {jobData.metaData.start_time}</p>
+					<p className="p-info">
+						<b>Start Time</b>: {jobStartTime}
+					</p>
 				</div>
 			</div>
 
-			<div className="stats-content flex flex-col gap-6">
+			<div className="main-content flex flex-col gap-8">
 				{/* Metrics Cards */}
 				<MetricsCards jobData={jobData.metaData} />
 
@@ -163,7 +174,7 @@ const JobDetailsPage = () => {
 				{/* Optimization Suggestions */}
 				<SuggestionCard data={jobData.suggestionData} />
 			</div>
-		</>
+		</div>
 	);
 };
 

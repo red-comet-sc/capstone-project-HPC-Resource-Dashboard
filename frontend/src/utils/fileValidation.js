@@ -87,21 +87,21 @@ export const formatFileSize = (bytes) => {
  */
 export const validateProjectName = (name) => {
 	if (!name || name.trim() === "") {
-		return "Project name is required";
+		return "Job name is required";
 	}
 
 	if (name.length < 2) {
-		return "Project name must be at least 2 characters";
+		return "Job name must be at least 2 characters";
 	}
 
 	if (name.length > 50) {
-		return "Project name must not exceed 50 characters";
+		return "Job name must not exceed 50 characters";
 	}
 
 	// Only letters, numbers, underscores, hyphens, and spaces are allowed
 	const validPattern = /^[a-zA-Z0-9_\- ]+$/;
 	if (!validPattern.test(name)) {
-		return "Project name can only contain letters, numbers, spaces, underscores and hyphens";
+		return "Job name can only contain letters, numbers, spaces, underscores and hyphens";
 	}
 
 	return "";

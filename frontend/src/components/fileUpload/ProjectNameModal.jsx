@@ -60,42 +60,43 @@ const ProjectNameModal = ({ isOpen, onClose, onSubmit }) => {
 	};
 
 	return (
-		<Modal isOpen={isOpen} onClose={onClose} title="Enter Project Name" size="sm">
-			<div className="project-name-modal-content flex flex-col gap-4">
-				<div className="project-name-input-group flex flex-col gap-3">
-					<div className="input-container">
-						<label htmlFor="project-name-input" className="project-name-label">
-							Project Name <span className="text-red-500">*</span>
-						</label>
-						<input
-							id="project-name-input"
-							ref={projectNameInputRef}
-							type="text"
-							value={projectName}
-							onChange={handleChange}
-							onKeyPress={handleKeyPress}
-							className={`project-name-input border-b border-gray-400 ${
-								projectNameError ? "project-name-input-error" : ""
-							}`}
-							placeholder="e.g., Climate_Simulation_v2"
-							maxLength={50}
-							autoComplete="off"
-						/>
+		<Modal isOpen={isOpen} onClose={onClose} title="Give this job a name" size="sm">
+			<div className="flex flex-col gap-4">
+				<div className="flex flex-col gap-4">
+					<div className="flex flex-col gap-1">
+						<div className="flex gap-2 items-center justify-items-start">
+							<label htmlFor="project-name-input" className="">
+								Job Name:
+							</label>
+							<input
+								id="project-name-input"
+								ref={projectNameInputRef}
+								type="text"
+								value={projectName}
+								onChange={handleChange}
+								onKeyPress={handleKeyPress}
+								className={`${projectNameError ? "border-red-300" : ""}`}
+								placeholder="e.g., Climate_Sim_v2"
+								maxLength={50}
+								autoComplete="off"
+							/>
+							<span className="text-indigo-600">*</span>
+						</div>
+
+						<p className="text-gray-500 text-xs mt-1 leading-snug text-left">
+							2-50 characters: letters, numbers, spaces, _ , -
+						</p>
 					</div>
 
 					{projectNameError && (
-						<div className="project-name-error">
+						<div className="error-div">
 							<AlertCircle size={14} />
 							<span>{projectNameError}</span>
 						</div>
 					)}
-
-					<p className="project-name-hint text-gray-500 text-sm mt-1 leading-snug">
-						Allowed: letters, numbers, spaces, underscores and hyphens (2-50 characters)
-					</p>
 				</div>
 
-				<div className="project-name-modal-actions w-full flex gap-18 justify-center">
+				<div className="flex gap-4 justify-end">
 					<button onClick={onClose} className="btn btn-secondary">
 						Cancel
 					</button>

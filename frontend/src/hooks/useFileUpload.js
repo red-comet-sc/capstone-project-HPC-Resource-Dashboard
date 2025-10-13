@@ -190,6 +190,28 @@ export const useFileUpload = ({
 			}));
 			return;
 		}
+		// Validate file again before opening modal
+		const validation = validateRequiredFile(jobScriptFile.file, maxFileSize);
+
+		if (!validation.valid) {
+			setErrors((prev) => ({
+				...prev,
+				requiredFile: {
+					errorTitle: "Invalid File",
+					errorMsg: validation.error,
+					errorSubmsg: "",
+				},
+			}));
+			return; // ← Stop here, don't open modal
+		}
+
+		// Clear any previous errors
+		setErrors((prev) => ({
+			...prev,
+			requiredFile: { errorTitle: "", errorMsg: "", errorSubmsg: "" },
+		}));
+
+		// All validation passed, open modal
 		setShowProjectModal(true);
 	};
 
@@ -310,7 +332,7 @@ export const useFileUpload = ({
 						break;
 
 					case 415:
-						// Unsupported Media Type
+						// Unsupported Media Type -> checked before parser btn, maybe no need [TODO]
 						console.error("415 error:", error.data);
 						errorMessage = "Unsupported file type";
 						errorDetails =
@@ -326,8 +348,7 @@ export const useFileUpload = ({
 						if (errorData?.detail) {
 							// dup?
 							if (
-								(errorData.detail.message === "Duplicate job" ||
-									errorData.detail.message === "重复上传") &&
+								errorData.detail.message === "Duplicate job" &&
 								errorData.detail.job_id
 							) {
 								console.error("Duplicate file detected:", errorData);
@@ -345,7 +366,9 @@ export const useFileUpload = ({
 							}
 							// other validation error
 							else {
-								errorMessage = errorData.detail.message || "Validation error";
+								errorMessage =
+									errorData.detail.message ||
+									"One or more fields failed validation";
 								errorDetails =
 									"Please check that your file meets all requirements and is a valid job log file :)";
 							}

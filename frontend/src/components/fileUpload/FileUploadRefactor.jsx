@@ -21,8 +21,8 @@ import FileFormatHelp from "./FileFormatSection";
 const FileUpload = ({
 	onUploadComplete = null,
 	onUploadError = null,
-	maxFileSize = 200 * 1024 * 1024,
-	// maxFileSize = 1, // dev purpose only
+	// maxFileSize = 200 * 1024 * 1024,
+	maxFileSize = 1, // dev purpose only
 }) => {
 	const {
 		// State
@@ -61,7 +61,7 @@ const FileUpload = ({
 			{/* required file upload area */}
 			<FileUploadSection
 				icon={<FileText size={20} className="text-purple-600" />}
-				title="Upload Job Final Snapshot file"
+				title="Upload Job Final Snapshot File"
 				required
 				subtitle={
 					<>

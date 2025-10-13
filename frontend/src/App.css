@@ -103,7 +103,8 @@
 
 /* ***** resuable styles */
 .card {
-	@apply bg-white p-3 rounded-lg shadow-lg shadow-indigo-100/50;
+	@apply bg-white p-3 rounded-lg shadow-lg shadow-indigo-100/50
+          flex flex-col justify-center;
 }
 
 /* button style */

@@ -5,8 +5,8 @@ const MetricsCards = ({ jobData }) => {
 		<div className="grid grid-cols-2 md:grid-cols-4 gap-4">
 			{/* CPU */}
 			<div className="card">
-				<p className="metric-header">CPU Cores</p>
-				<p className="metric-header-2">Usage/Requested</p>
+				<p className="text-xs text-gray-500 mb-1">CPU Cores</p>
+				<p className="text-sm text-gray-600">Usage / Requested</p>
 				<p className="text-2xl font-bold text-red-600 mt-2">
 					~{jobData.cpu_stats.avg_active_cores}
 					<span className="text-base text-gray-400">

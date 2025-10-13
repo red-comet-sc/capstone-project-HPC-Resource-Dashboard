@@ -4,13 +4,12 @@ import { Download, AlertTriangle, X, ChevronRight, Home } from "lucide-react";
 import "../styles/JobDetailsPage.css";
 
 import MetricsCards from "../components/MetricsCards";
-import LineChart from "../components/LineChart";
 import ResourceWasteAnalysisCard from "../components/ResourceWasteAnalysisCard";
 import SuggestionCard from "../components/SuggestionCard";
-import MemoryPieChart from "../components/MemoryPieChart";
-import ReusablePieChart from "../components/PieChart";
+import RPieChart from "../components/RPieChart";
 import IOCard from "../components/IOCard";
 import RBreadCrumb from "../components/RBreadCrumb";
+import RMetricCard from "../components/RMetricCard";
 
 const JobDetailsPage = () => {
 	const jobSampleData = {
@@ -73,29 +72,71 @@ const JobDetailsPage = () => {
 
 	if (loading) return <div>Loading job details...</div>;
 
+	// handle metrics data
+	const CPUData = {
+		used: jobData.metaData.cpu_stats.avg_active_cores,
+		requested: jobData.metaData.cpu_stats.allocated_cores,
+	};
+	const memoryData = {
+		used: jobData.metaData.mem_stats.used_bytes,
+		requested: jobData.metaData.mem_stats.allocated_bytes,
+	};
+	const timeData = {
+		used: jobData.metaData.runtime_stats.used_seconds,
+		requested: jobData.metaData.runtime_stats.allocated_seconds,
+	};
+	const fsData = {
+		used: jobData.metaData.fs_stats.used_bytes,
+		requested: jobData.metaData.fs_stats.allocated_bytes,
+	};
+
 	// handle data
-	const memoryPieData = [
-		{
-			name: "Used Memory",
-			value: parseFloat(jobData.memoryData.used_memory_gb),
-			color: "rgb(134, 114, 243)",
-		},
-		{
-			name: "Requested Memory",
-			value: parseFloat(jobData.memoryData.requested_memory_gb),
-			color: "rgb(177, 169, 240)",
-		},
-	];
 	const CPUPieData = [
 		{
 			name: "Average Used CPU Cores",
-			value: parseFloat(jobData.metaData.cpu_stats.avg_active_cores),
+			value: parseFloat(CPUData.used),
 			color: "rgb(210, 150, 95)",
 		},
 		{
 			name: "Requested CPU",
-			value: parseFloat(jobData.metaData.cpu_stats.allocated_cores),
+			value: parseFloat(CPUData.requested),
 			color: "rgb(241, 203, 110)",
+		},
+	];
+	const memoryPieData = [
+		{
+			name: "Actual Used Memory",
+			value: parseFloat(memoryData.used),
+			color: "rgb(134, 114, 243)",
+		},
+		{
+			name: "Requested Memory",
+			value: parseFloat(memoryData.requested),
+			color: "rgb(177, 169, 240)",
+		},
+	];
+	const timePieData = [
+		{
+			name: "Actual Walltime",
+			value: parseFloat(timeData.used),
+			color: "#3B82F6",
+		},
+		{
+			name: "Requested Walltime",
+			value: parseFloat(timeData.requested),
+			color: "#93C5FD",
+		},
+	];
+	const storagePieData = [
+		{
+			name: "Actual File System Usage",
+			value: parseFloat(fsData.used),
+			color: "#10B981",
+		},
+		{
+			name: "Requested Storage",
+			value: parseFloat(fsData.requested),
+			color: "#6EE7B7",
 		},
 	];
 
@@ -150,15 +191,43 @@ const JobDetailsPage = () => {
 
 			<div className="main-content flex flex-col gap-8">
 				{/* Metrics Cards */}
-				<MetricsCards jobData={jobData.metaData} />
+				{/* <MetricsCards jobData={jobData.metaData} /> */}
+				<div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+					<RMetricCard
+						metric={`CPU Cores`}
+						used={CPUData.used}
+						requested={CPUData.requested}
+						threshold={`60`}
+					/>
+					<RMetricCard
+						metric={`Memory`}
+						used={memoryData.used}
+						requested={memoryData.requested}
+						threshold={`60`}
+						isSize
+					/>
+					<RMetricCard
+						metric={`WallTime`}
+						used={timeData.used}
+						requested={timeData.requested}
+						threshold={`60`}
+						isTime
+					/>
+					<RMetricCard
+						metric={`Storage`}
+						used={fsData.used}
+						requested={fsData.requested}
+						threshold={`60`}
+						isSize
+					/>
+				</div>
 
 				{/* Charts Section */}
-				<div className="flex justify-between gap-6">
-					{/* <LineChart jobData={jobData} /> */}
-					{/* <CPUPieChart data={jobData.memoryData} /> */}
-					<ReusablePieChart data={CPUPieData} title={`CPU Requested / Allocated`} />
-					{/* <MemoryPieChart data={jobData.memoryData} /> */}
-					<ReusablePieChart data={memoryPieData} title={`Memory Requested / Allocated`} />
+				<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+					<RPieChart data={CPUPieData} title={`CPU Allocated / Requested`} />
+					<RPieChart data={memoryPieData} title={`Memory Allocated / Requested`} />
+					<RPieChart data={timePieData} title={`Walltime Allocated / Requested`} />
+					<RPieChart data={storagePieData} title={`Storage Allocated / Requested`} />
 				</div>
 
 				{/* I/O Performance and Resource Waste */}

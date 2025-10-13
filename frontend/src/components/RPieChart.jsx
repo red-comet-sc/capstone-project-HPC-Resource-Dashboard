@@ -1,7 +1,7 @@
 import React from "react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts";
 
-const ReusablePieChart = ({ data, title, height = 300, showPercentage = true, className = "" }) => {
+const RPieChart = ({ data, title, height = 300, showPercentage = true }) => {
 	const renderCustomLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent }) => {
 		if (!showPercentage) return null;
 
@@ -28,8 +28,8 @@ const ReusablePieChart = ({ data, title, height = 300, showPercentage = true, cl
 		if (active && payload && payload.length) {
 			const data = payload[0];
 			return (
-				<div className="bg-white p-3 rounded-lg shadow-lg border border-gray-200">
-					<p className="font-semibold text-gray-900">{data.name}</p>
+				<div className="bg-white border-8 border-white rounded-lg shadow-lg ">
+					<p className="font-semibold text-gray-900 text-sm">{data.name}</p>
 					<p className="text-sm text-gray-600">
 						{typeof data.value === "number" ? data.value.toFixed(2) : data.value}
 						{data.percent && ` (${(data.percent * 100).toFixed(1)}%)`}
@@ -42,15 +42,15 @@ const ReusablePieChart = ({ data, title, height = 300, showPercentage = true, cl
 
 	if (!data || data.length === 0) {
 		return (
-			<div className={`bg-white rounded-2xl shadow-md p-8 ${className}`}>
+			<div className={`bg-white rounded-2xl shadow-md p-8 `}>
 				<p className="text-gray-600 text-center">No data available</p>
 			</div>
 		);
 	}
 
 	return (
-		<div className={`bg-white w-full rounded-2xl shadow-md p-8 ${className}`}>
-			{title && <h3 className="text-2xl font-bold text-gray-900 mb-6">{title}</h3>}
+		<div className="card">
+			{title && <h3 className="text-xl font-bold text-gray-900">{title}</h3>}
 
 			<ResponsiveContainer width="100%" height={height}>
 				<PieChart>
@@ -87,4 +87,4 @@ const ReusablePieChart = ({ data, title, height = 300, showPercentage = true, cl
 	);
 };
 
-export default ReusablePieChart;
+export default RPieChart;

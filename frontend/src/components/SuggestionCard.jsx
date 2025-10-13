@@ -1,42 +1,35 @@
 import React, { useState, useEffect } from "react";
-import {
-	AlertCircle, // For error type
-	AlertTriangle, // For warning type
-	CheckCircle, // For success type
-	Info, // For info type
-	X,
-} from "lucide-react";
+import { AlertCircle, AlertTriangle, CheckCircle, Info } from "lucide-react";
 
-const SuggestionCard = ({ data }) => {
+const SuggestionCard = ({ suggestionData }) => {
+	console.log("in suggestion card, suggestion data:", suggestionData);
 	// set display theme
-	// TODO: what r the types
-	const getDisplayType = (type) => {
-		switch (type) {
-			case "error":
+	const getDisplayType = (level) => {
+		switch (level) {
+			case "High":
 				return {
-					container: "bg-red-50 border-red-500",
+					container: "bg-red-50",
 					title: "text-red-900",
 					description: "text-red-700",
 					icon: "text-red-500",
 				};
-			case "success":
+			case "Low":
 				return {
-					container: "bg-green-50 border-green-500",
+					container: "bg-green-50",
 					title: "text-green-900",
 					description: "text-green-700",
 					icon: "text-green-500",
 				};
-			case "warning":
+			case "Medium":
 				return {
-					container: "bg-yellow-50 border-yellow-500",
+					container: "bg-yellow-50",
 					title: "text-yellow-900",
 					description: "text-yellow-700",
 					icon: "text-yellow-500",
 				};
-			case "info":
 			default:
 				return {
-					container: "bg-blue-50 border-blue-500",
+					container: "bg-blue-50 ",
 					title: "text-blue-900",
 					description: "text-blue-700",
 					icon: "text-blue-500",
@@ -45,60 +38,68 @@ const SuggestionCard = ({ data }) => {
 	};
 
 	// set icon based on suggestion type
-	const getIcon = (type) => {
+	const getIcon = (level) => {
 		const iconSize = 24;
 		const iconProps = { size: iconSize, className: "flex-shrink-0" };
 
-		switch (type) {
-			case "error":
+		switch (level) {
+			case "High":
 				return <AlertCircle {...iconProps} />;
-			case "warning":
+			case "Medium":
 				return <AlertTriangle {...iconProps} />;
-			case "success":
+			case "Low":
 				return <CheckCircle {...iconProps} />;
-			case "info":
 			default:
 				return <Info {...iconProps} />;
 		}
 	};
 
 	// each suggesion div
-	const SuggestionDiv = ({ recommendation, index }) => {
-		const theme = getDisplayType(recommendation.type);
-		const icon = getIcon(recommendation.type);
+	const SuggestionDiv = ({ data, index }) => {
+		const theme = getDisplayType(data.level);
+		const icon = getIcon(data.level);
 
 		return (
-			<div className={`${theme.container} px-6 py-4 flex flex-col gap-2`}>
+			<div
+				className={`${theme.container} rounded-lg flex flex-col gap-2`}
+				style={{ padding: "1rem" }}
+			>
 				<div className="flex gap-3">
 					<div className={`${theme.icon}`}>{icon}</div>
-					<div className={`${theme.title} font-bold`}>{recommendation.title}</div>
+					<div className={`${theme.title} font-bold`}>
+						<b>{data.resource}</b>: {data.suggestion.title}
+					</div>
 				</div>
 				<div className={`suggestion-text ${theme.description}`}>
-					{recommendation.description}
+					{data.suggestion.description}
 				</div>
 				<div className={`${theme.title} font-semibold`}>
-					Action: {recommendation.action}
+					<b>Action</b>: {data.suggestion.action}
 				</div>
 			</div>
 		);
 	};
 
-	if (!data) {
+	if (!suggestionData) {
+		console.log("No suggestion data!");
 		return null;
 	}
 
-	// TODO: multiple recommendations??
-	const recommendationsList = Array.isArray(data.recommendation)
-		? data.recommendation
-		: [data.recommendation];
+	// handle data
+	const overall_level = suggestionData.overall_level;
+
+	const suggestionList = Array.isArray(suggestionData.details)
+		? suggestionData.details
+		: [suggestionData.details];
+	console.log("list:", suggestionList);
 
 	return (
-		<div className="card gap-5 text-left">
-			<div className="card-header">Optimization Suggestions</div>
+		<div className="card gap-6 text-left">
+			<div className="text-2xl font-bold">Optimization Suggestions</div>
 
-			<div className="flex flex-col gap-4">
-				{recommendationsList.map((recommendation, index) => (
-					<SuggestionDiv key={index} recommendation={recommendation} index={index} />
+			<div className="flex flex-col gap-6">
+				{suggestionList.map((data, index) => (
+					<SuggestionDiv key={index} data={data} index={index} />
 				))}
 			</div>
 		</div>

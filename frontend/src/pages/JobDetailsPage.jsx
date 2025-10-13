@@ -58,6 +58,7 @@ const JobDetailsPage = () => {
 				]);
 
 				setJobData({ wasteData, memoryData, suggestionData, metaData });
+				// console.log("suggestion data:", suggestionData);
 			} catch (e) {
 				setError(e.message);
 			} finally {
@@ -162,6 +163,7 @@ const JobDetailsPage = () => {
 		});
 	}
 	const jobStartTime = formatTimestamp(jobData.metaData.start_time);
+	console.log("jobData.suggestionData", jobData.suggestionData);
 
 	return (
 		<div className="flex flex-col gap-3">
@@ -229,7 +231,6 @@ const JobDetailsPage = () => {
 						isSize
 					/>
 				</div>
-
 				{/* Charts Section */}
 				<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 					<RPieChart data={CPUPieData} title={`CPU Allocated / Requested`} />
@@ -237,19 +238,17 @@ const JobDetailsPage = () => {
 					<RPieChart data={timePieData} title={`Walltime Allocated / Requested`} />
 					<RPieChart data={storagePieData} title={`Storage Allocated / Requested`} />
 				</div>
-
 				{/* I/O Performance and Resource Waste */}
 				{/* <div className="grid grid-cols-1 md:grid-cols-2 gap-6"> */}
-				<div className="grid grid-cols-1  gap-6">
-					{/* I/O Performance */}
-					{/* <IOCard jobSampleData={jobSampleData} /> */}
+				{/* <div className="grid grid-cols-1  gap-6"> */}
+				{/* I/O Performance */}
+				{/* <IOCard jobSampleData={jobSampleData} /> */}
 
-					{/* Resource Waste Analysis */}
-					<ResourceWasteAnalysisCard data={jobData.wasteData} />
-				</div>
-
+				{/* Resource Waste Analysis */}
+				{/* <ResourceWasteAnalysisCard data={jobData.wasteData} /> */}
+				{/* </div> */}
 				{/* Optimization Suggestions */}
-				<SuggestionCard data={jobData.suggestionData} />
+				<SuggestionCard suggestionData={jobData.suggestionData} />
 			</div>
 		</div>
 	);

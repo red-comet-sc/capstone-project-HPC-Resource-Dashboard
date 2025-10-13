@@ -42,7 +42,12 @@ const FileUploadSection = ({ icon, title, required = false, subtitle, error, chi
 						{error.errorTitle && <strong>{error.errorTitle}</strong>}
 						{error.errorMsg && <p>{error.errorMsg}</p>}
 						{error.errorSubmsg && (
-							<Link to={error.errorSubmsg} className="error-link">
+							<Link
+								to={error.errorSubmsg}
+								className="inline-flex items-center gap-1.5 text-indigo-600 hover:text-indigo-800
+										   underline decoration-indigo-400 hover:decoration-indigo-600
+										   underline-offset-2 transition-colors font-medium"
+							>
 								View existing job → {error.errorSubmsg}
 							</Link>
 						)}

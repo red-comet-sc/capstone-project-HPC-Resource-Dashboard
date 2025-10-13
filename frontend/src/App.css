@@ -692,11 +692,9 @@
 }
 
 .file-upload-help-list li {
-	display: flex;
-	align-items: flex-start;
-	gap: var(--spacing-sm);
 	font-size: 0.875rem;
 	color: var(--color-gray-700);
+	@apply flex flex-col items-start;
 }
 
 .file-upload-help-list li code {
@@ -706,6 +704,14 @@
 	font-size: 0.8125rem;
 	color: var(--color-gray-800);
 	border: 1px solid #dbeafe;
+}
+
+.file-upload-help-li-header {
+	@apply flex justify-center items-center gap-2 text-left;
+}
+.file-upload-help-li-sub {
+	margin-left: 1.5rem;
+	@apply text-left;
 }
 
 /* Upload progress */

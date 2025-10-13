@@ -1,0 +1,152 @@
+import React from "react";
+import { FileText, File } from "lucide-react";
+import { useFileUpload } from "../../hooks/useFileUpload";
+import UploadProgress from "./UploadProgress";
+import FileUploadSection from "./FileUploadSection";
+import FileDropzone from "./FileDropzone";
+import FileListItem from "./FileListItem";
+import FileList from "./FileList";
+import UploadActions from "./UploadActions";
+import ProjectNameModal from "./ProjectNameModal";
+import FileFormatHelp from "./FileFormatSection";
+
+/**
+ * FileUpload Component (Refactored)
+ * Dual-entry file upload component, supports different file format validation
+ *
+ * @param {Object} props
+ * @param {Function} props.onUploadComplete - Callback function when upload is complete
+ * @param {Function} props.onUploadError - Callback function when upload fails
+ * @param {number} props.maxFileSize - Maximum file size (bytes), default 200MB
+ */
+const FileUpload = ({
+	onUploadComplete = null,
+	onUploadError = null,
+	maxFileSize = 200 * 1024 * 1024,
+}) => {
+	const {
+		// State
+		jobScriptFile,
+		outputFiles,
+		uploading,
+		uploadProgress,
+		errors,
+		dragActive,
+		showProjectModal,
+
+		// Refs
+		jobScriptInputRef,
+		outputInputRef,
+
+		// Handlers
+		handleJobScriptSelect,
+		handleOutputFilesSelect,
+		removeJobScriptFile,
+		removeOutputFile,
+		handleDrag,
+		handleDrop,
+		handleParseClick,
+		handleProjectNameSubmit,
+		handleModalClose,
+		handleCancel,
+	} = useFileUpload({ onUploadComplete, onUploadError, maxFileSize });
+
+	// If uploading, show progress UI
+	if (uploading) {
+		return <UploadProgress progress={uploadProgress} />;
+	}
+
+	return (
+		<div className="file-upload-container">
+			{/* Job Metadata Snapshot upload area */}
+			<FileUploadSection
+				icon={<FileText size={20} className="text-purple-600" />}
+				title="Upload your job final snapshot file"
+				required
+				subtitle={
+					<>
+						Required format: <code>.txt</code>
+					</>
+				}
+				error={errors.jobScript}
+			>
+				{!jobScriptFile ? (
+					<FileDropzone
+						onFilesSelect={handleJobScriptSelect}
+						accept=".txt"
+						multiple={false}
+						dragActive={dragActive.jobScript}
+						error={errors.jobScript}
+						maxFileSize={maxFileSize}
+						inputRef={jobScriptInputRef}
+						onDragEnter={(e) => handleDrag(e, "jobScript")}
+						onDragLeave={(e) => handleDrag(e, "jobScript")}
+						onDragOver={(e) => handleDrag(e, "jobScript")}
+						onDrop={(e) => handleDrop(e, "jobScript")}
+					/>
+				) : (
+					<FileListItem
+						fileItem={jobScriptFile}
+						onRemove={removeJobScriptFile}
+						icon={<FileText size={20} className="text-purple-600" />}
+					/>
+				)}
+			</FileUploadSection>
+
+			{/* Job Output & Performance Logs upload area */}
+			<FileUploadSection
+				icon={<File size={20} className="text-blue-600" />}
+				title="Job Output & Performance Logs"
+				required={false}
+				subtitle={
+					<>
+						Accepted formats: <code>.log</code>, <code>.txt</code>,{" "}
+						<code>.o&lt;jobid&gt;</code>
+					</>
+				}
+				error={errors.output}
+			>
+				<FileDropzone
+					onFilesSelect={handleOutputFilesSelect}
+					accept=".log,.txt,.o*"
+					multiple={true}
+					dragActive={dragActive.output}
+					error={errors.output}
+					maxFileSize={maxFileSize}
+					inputRef={outputInputRef}
+					onDragEnter={(e) => handleDrag(e, "output")}
+					onDragLeave={(e) => handleDrag(e, "output")}
+					onDragOver={(e) => handleDrag(e, "output")}
+					onDrop={(e) => handleDrop(e, "output")}
+				/>
+
+				<FileList
+					files={outputFiles}
+					onRemove={removeOutputFile}
+					onAddMore={() => outputInputRef.current?.click()}
+					icon={<File size={20} className="text-blue-600" />}
+				/>
+			</FileUploadSection>
+
+			{/* Action buttons */}
+			<UploadActions
+				onCancel={handleCancel}
+				onParse={handleParseClick}
+				canCancel={jobScriptFile || outputFiles.length > 0}
+				canParse={!!jobScriptFile}
+			/>
+
+			{/* Project name modal */}
+			<ProjectNameModal
+				isOpen={showProjectModal}
+				onClose={handleModalClose}
+				onSubmit={handleProjectNameSubmit}
+			/>
+
+			{/* File format instructions */}
+			<FileFormatHelp maxFileSize={maxFileSize} />
+		</div>
+	);
+};
+
+export default FileUpload;

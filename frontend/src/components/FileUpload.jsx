@@ -23,7 +23,7 @@ const FileUpload = ({
 	const [outputFiles, setOutputFiles] = useState([]); // Job Output & Performance Logs file list
 	const [uploading, setUploading] = useState(false);
 	const [uploadProgress, setUploadProgress] = useState(0);
-	const [errors, setErrors] = useState({ jobScript: "", output: "" });
+	const [errors, setErrors] = useState({ jobScript: "", output: "", header: "", desc: "" });
 	const [dragActive, setDragActive] = useState({ jobScript: false, output: false });
 	const navigate = useNavigate();
 
@@ -334,10 +334,10 @@ const FileUpload = ({
 			}, 300);
 
 			// Call backend API to upload Job Script
-			console.log("📤 Uploading Job Script:", jobScriptFile.file.name);
-			console.log("📝 Project Name:", projectNameValue);
-			const jobResult = await jobsAPI.uploadJob(jobScriptFile.file);
-			console.log("✅ Job uploaded successfully:", jobResult);
+			console.log("Uploading Job Script:", jobScriptFile.file.name);
+			console.log("Project Name:", projectNameValue);
+			const jobResult = await jobsAPI.uploadJob(jobScriptFile.file, projectNameValue);
+			console.log("Job uploaded successfully:", jobResult);
 
 			clearInterval(progressInterval);
 			setUploadProgress(100);
@@ -377,33 +377,30 @@ const FileUpload = ({
 				}
 			}, 500);
 		} catch (error) {
-			console.error("❌ Upload failed:", error);
+			console.error("Upload failed:", error);
 			setUploading(false);
 			setUploadProgress(0);
 
 			let errorMessage = "Upload failed. Please try again.";
 			let errorDetails = "";
+			let existingId = "";
 
 			// Handle different types of errors
 			if (error.name === "APIError") {
 				if (error.status === 422) {
 					// Check if it is a duplicate Job ID error
 					const errorData = error.data;
-					if (errorData?.detail && typeof errorData.detail === "string") {
+					console.log("Yes 422 error");
+					if (errorData?.detail) {
 						if (
-							errorData.detail.includes("duplicate key") ||
-							errorData.detail.includes("already exists")
+							errorData.detail.message === "Duplicate job" &&
+							errorData.detail.job_id
 						) {
-							errorMessage = "This job has already been uploaded";
-							errorDetails =
-								"The job ID in this file already exists in the database. Each job can only be uploaded once.";
-						} else if (errorData.detail.includes("UniqueViolation")) {
-							errorMessage = "Duplicate job detected";
-							errorDetails =
-								"This job file has already been processed. Please upload a different job.";
-						} else {
-							errorMessage = "Invalid file format or content";
-							errorDetails = "Please check that your file is a valid PBS job script.";
+							console.log("Dup file detected, error:", errorData);
+							const duplicateJobId = errorData.detail.job_id;
+							errorMessage = "Duplicate Job Parse Request Detected";
+							errorDetails = `This job has already been uploaded and parsed.\n\nYou can view the existing job details at: /job-explorer/${duplicateJobId}`;
+							existingId = duplicateJobId;
 						}
 					} else if (Array.isArray(errorData?.detail)) {
 						// FastAPI validation error format
@@ -411,22 +408,28 @@ const FileUpload = ({
 						errorMessage = "Validation error";
 						errorDetails = errors;
 					} else {
-						errorMessage = "Invalid file format or content";
-						errorDetails = "Please check your file and try again.";
+						console.log("unknown error:", errorData);
+						errorMessage = "Invalid file format";
+						errorDetails =
+							"Please check that your file is in current format as stated below :)";
 					}
 				} else if (error.status === 409) {
 					// Conflict - duplicate resource
+					console.log("409 error:", errorData);
 					errorMessage = "Job already exists";
 					errorDetails = "This job has already been uploaded to the system.";
 				} else if (error.status === 500) {
+					console.log("500 error:", errorData);
 					errorMessage = "Server error";
 					errorDetails = "The server encountered an error. Please try again later.";
 				} else if (error.status === 413) {
+					console.log("413 error:", errorData);
 					errorMessage = "File too large";
 					errorDetails = `Maximum file size is ${(maxFileSize / 1024 / 1024).toFixed(
 						0
 					)}MB.`;
 				} else {
+					console.log("unknown error:", errorData);
 					errorMessage = error.message || errorMessage;
 				}
 			} else if (error.message) {
@@ -434,9 +437,11 @@ const FileUpload = ({
 					error.message.includes("Failed to fetch") ||
 					error.message.includes("NetworkError")
 				) {
+					console.log("Not API error");
 					errorMessage = "Network error";
 					errorDetails = "Cannot connect to server. Please check your connection.";
 				} else {
+					console.log("not API error, not fetch error:", error);
 					errorMessage = error.message;
 				}
 			}
@@ -449,6 +454,8 @@ const FileUpload = ({
 			setErrors((prev) => ({
 				...prev,
 				jobScript: fullErrorMessage,
+				header: errorMessage,
+				desc: errorDetails,
 			}));
 
 			if (onUploadError) {
@@ -562,6 +569,7 @@ const FileUpload = ({
 					<div className="file-upload-error">
 						<AlertCircle size={16} />
 						<span>{errors.jobScript}</span>
+						{}
 					</div>
 				)}
 			</div>

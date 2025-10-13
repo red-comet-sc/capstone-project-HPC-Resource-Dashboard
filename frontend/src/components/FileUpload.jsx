@@ -356,9 +356,10 @@ const FileUpload = ({
 				}
 
 				// change navigation link [Sloan]
-				const id = jobResult?.job_id || jobResult?.id;
-				if (id) {
-					navigate(`/job-explorer/${id}`, {
+				const jobId = jobResult?.job_id ?? jobResult?.id ?? "159815955.gadi-pbs";
+				// Modify: before do it, when I run it, it will show the error "Cannot assign to const"
+				if (jobId) {
+					navigate(`/job-explorer/${jobId}`, {
 						state: {
 							jobResult,
 							projectName: projectNameValue,
@@ -369,8 +370,8 @@ const FileUpload = ({
 					// navigate(`/job-explorer`, {
 					// 	state: { jobResult, projectName: projectNameValue },
 					// });
-					id = "159815955.gadi-pbs";
-					navigate(`/job-explorer/${id}`, {
+					fallbackJobId = "159815955.gadi-pbs"; // Modify: same reason with line 359.
+					navigate(`/job-explorer/${fallbackJobId}`, {
 						state: { jobResult, projectName: projectNameValue },
 					});
 				}

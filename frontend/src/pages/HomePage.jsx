@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import FileUpload from "../components/FileUpload";
+// import FileUpload from "../components/FileUpload";
+import FileUpload from "../components/fileUpload/FileUploadAll";
 import RecentUploads from "../components/RecentUploads";
 import JobDetailsPage from "../pages/JobDetailsPage";
 

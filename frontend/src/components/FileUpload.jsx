@@ -356,7 +356,7 @@ const FileUpload = ({
 				}
 
 				// change navigation link [Sloan]
-				const id = jobResult?.job_id || jobResult?.id;
+				let id = jobResult?.job_id || jobResult?.id;
 				if (id) {
 					navigate(`/job-explorer/${id}`, {
 						state: {

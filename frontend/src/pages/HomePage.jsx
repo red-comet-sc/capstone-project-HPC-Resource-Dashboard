@@ -4,22 +4,6 @@ import RecentUploads from "../components/RecentUploads";
 import JobDetailsPage from "../pages/JobDetailsPage";
 
 const HomePage = () => {
-	const [selectedJobId, setSelectedJobId] = useState(null);
-
-	const handleJobParsed = (jobId) => {
-		setSelectedJobId(jobId);
-	};
-
-	if (selectedJobId) {
-		return (
-			<>
-				<div className="card job-details-page">
-					<JobDetailsPage jobId={selectedJobId} />
-				</div>
-			</>
-		);
-	}
-
 	return (
 		<div>
 			<div className="header-container">

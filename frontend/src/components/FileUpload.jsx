@@ -355,16 +355,22 @@ const FileUpload = ({
 					});
 				}
 
+				// change navigation link [Sloan]
 				const id = jobResult?.job_id || jobResult?.id;
 				if (id) {
-					navigate(`/job-details/${id}`, {
+					navigate(`/job-explorer/${id}`, {
 						state: {
 							jobResult,
 							projectName: projectNameValue,
 						},
 					});
 				} else {
-					navigate(`/jobs/details`, {
+					// TODO: change back after dev [Sloan]
+					// navigate(`/job-explorer`, {
+					// 	state: { jobResult, projectName: projectNameValue },
+					// });
+					id = "159815955.gadi-pbs";
+					navigate(`/job-explorer/${id}`, {
 						state: { jobResult, projectName: projectNameValue },
 					});
 				}

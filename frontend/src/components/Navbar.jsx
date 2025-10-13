@@ -81,10 +81,8 @@ const Navbar = () => {
 					<Menu className="w-6 h-6 text-gray-900" />
 				)}
 			</button>
-			{/* Overlay - Only visible when menu is open, hidden on desktop */}
-			{isOpen && (
-				<div className="fixed inset-0 z-40 lg:hidden" onClick={() => setIsOpen(false)} />
-			)}
+			{/* Overlay */}
+			{isOpen && <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)} />}
 			<div className={`nav-bar ${isOpen ? "translate-x-0" : "-translate-x-full"}`}>
 				<div className="logo-div">
 					<Activity className="logo-icon" />

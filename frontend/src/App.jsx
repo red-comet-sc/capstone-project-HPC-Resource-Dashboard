@@ -31,7 +31,7 @@ function App() {
 						<Route path="/job-comparison" element={<JobComparsionPage />} />
 						<Route path="/job-explorer" element={<JobExplorerPage />} />
 						<Route path="/settings" element={<SettingsPage />} />
-						<Route path="/jobs/:jobId" element={<JobDetailsPage />} />
+						<Route path="/job-explorer/:id" element={<JobDetailsPage />} />
 						{/* safety guard */}
 						<Route path="*" element={<Navigate to="/" replace />} />
 					</Routes>

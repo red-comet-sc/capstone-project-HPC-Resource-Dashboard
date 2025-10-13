@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, useLocation, Link } from "react-router-dom";
 import { Download, AlertTriangle, X, ChevronRight } from "lucide-react";
 import "../styles/JobDetailsPage.css";
 
@@ -11,7 +11,7 @@ import MemoryPieChart from "../components/MemoryPieChart";
 import ReusablePieChart from "../components/PieChart";
 import IOCard from "../components/IOCard";
 
-const JobDetailsPage = ({ jobId }) => {
+const JobDetailsPage = () => {
 	const jobSampleData = {
 		jobId: "H50844809",
 		jobName: "Climate_Simulation_v2.3",
@@ -21,101 +21,24 @@ const JobDetailsPage = ({ jobId }) => {
 		user: "ag7549",
 		completionTime: "2025-09-25 20:56:17",
 		status: "Completed",
-
-		metrics: {
-			cpu: {
-				usage: "6",
-				requested: "104",
-			},
-			memory: {
-				usage: "17.8GB Peak",
-				requested: "398GB",
-			},
-			walltime: {
-				usage: "8m45s",
-				requested: "4h",
-			},
-			queue: "Normal",
-			cost: "30.33 SUs",
-		},
-
-		charts: {
-			cpu: {
-				status: "warning",
-				statusText: "Severely Under-utilized",
-				efficiency: "5.8%",
-				description: "98 cores (94.2%) were idle throughout execution",
-				data: [
-					{ usage: 6, requested: 104 },
-					{ usage: 8, requested: 104 },
-					// ... more data points
-				],
-			},
-			memory: {
-				status: "warning",
-				statusText: "Major Over-Allocation",
-				efficiency: "3.8%",
-				description: "Requested 25x more memory than actually needed",
-				data: [
-					{ usage: 15, requested: 398 },
-					{ usage: 17, requested: 398 },
-					// ... more data points
-				],
-			},
-		},
-
-		ioPerformance: {
-			rating: "Fair",
-			totalIO: "61.8 GB",
-			read: "26.1 GB (41%)",
-			write: "34.9 GB (57%)",
-			throughput: "120 MB/s",
-			workload: "I/O Intensive",
-		},
-
-		resourceWaste: [
-			{ name: "CPU Waste", percentage: "96%" },
-			{ name: "Memory Waste", percentage: "85%" },
-			{ name: "WallTime Waste", percentage: "96%" },
-			{ name: "Service Units Waste", percentage: "90%" },
-		],
-
-		optimizationSuggestions: [
-			{
-				id: 1,
-				type: "error",
-				title: "Alert title",
-				description:
-					"Provide users with non-disruptive feedback or the status of an action",
-			},
-			{
-				id: 2,
-				type: "success",
-				title: "Alert title",
-				description:
-					"Provide users with non-disruptive feedback or the status of an action",
-			},
-			{
-				id: 3,
-				type: "warning",
-				title: "Alert title",
-				description:
-					"Provide users with non-disruptive feedback or the status of an action",
-			},
-			{
-				id: 4,
-				type: "info",
-				title: "Alert title",
-				description:
-					"Provide users with non-disruptive feedback or the status of an action",
-			},
-		],
 	};
 
-	// const jobId = "150844809.gadi-pbs";
+	// get id and project name from URL and Navigation state
+	// TODO: change back to extract from URL or State
+	const { id } = useParams();
+	if (location.state) {
+		console.log("Got nav state successfully, state:", location.state);
+	} else {
+		console.log("No state passed on :(");
+	}
+	const { jobResult, projectName } = location.state || {};
+
 	const [jobData, setJobData] = useState(null);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState(null);
+
+	const jobId = id || jobResult?.job_id || jobResult?.id;
+	const jobName = projectName || "HPC_Job";
 
 	// fetch data
 	useEffect(() => {
@@ -185,10 +108,10 @@ const JobDetailsPage = ({ jobId }) => {
 					</Link>
 					<ChevronRight className="w-4 h-4" />
 					<Link to="/job-explorer" className="nav-header-text">
-						File Upload
+						Job Explorer
 					</Link>
 					<ChevronRight className="w-4 h-4" />
-					<span className="text-gray-400">{jobSampleData.jobName}</span>
+					<span className="text-gray-400">{jobName}</span>
 				</nav>
 				<hr className="text-gray-300" />
 			</div>
@@ -196,8 +119,7 @@ const JobDetailsPage = ({ jobId }) => {
 			{/* header - job metadata */}
 			<div className="header-container">
 				<div className="header-text-container">
-					{/* <div className="header-text">{jobData.metaData.jobName}</div> */}
-					<div className="header-text">Climate_Simulation_v2</div>
+					<div className="header-text">{jobName}</div>
 					{/* <span className="status-badge" data-status={jobSampleData.status.toLowerCase()}>
 						{jobSampleData.status}
 					</span> */}

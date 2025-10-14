@@ -126,6 +126,7 @@
 .btn-primary {
 	background-color: var(--color-primary);
 	color: white;
+	@apply shadow-md shadow-indigo-300 min-w-25;
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -135,7 +136,8 @@
 .btn-secondary {
 	background-color: white;
 	color: var(--color-gray-700);
-	border: 1px solid var(--color-gray-300);
+	/* border: 1px solid var(--color-gray-300); */
+	@apply shadow-md shadow-indigo-100 min-w-25;
 }
 
 .btn-secondary:hover:not(:disabled) {
@@ -274,10 +276,7 @@
 }
 
 .modal-title {
-	font-size: 1.25rem;
-	font-weight: 600;
-	color: var(--color-gray-900);
-	margin: 0;
+	@apply text-xl font-semibold text-gray-900;
 }
 
 .modal-close-btn {
@@ -295,14 +294,23 @@
 }
 
 .modal-close-btn:hover {
-	background-color: var(--color-gray-100);
-	color: var(--color-gray-700);
+	@apply text-indigo-500 bg-indigo-100;
 }
 
 .modal-body {
 	padding: var(--spacing-lg);
 	flex: 1;
 	overflow-y: auto;
+}
+
+input {
+	padding: 0 0.5rem 0 0.5rem;
+	@apply text-sm;
+}
+
+.error-div {
+	@apply bg-red-100 rounded-sm flex gap-2 justify-items-center items-center text-red-900 text-sm;
+	padding: 0.5rem;
 }
 
 /* Responsive */
@@ -502,14 +510,13 @@
 	font-weight: 600;
 	color: var(--color-gray-900);
 	margin: 0;
-	display: flex;
-	align-items: center;
+	@apply flex justify-center gap-2 items-center;
 }
 
 .file-upload-section-subtitle {
 	font-size: 0.875rem;
 	color: var(--color-gray-600);
-	margin: var(--spacing-xs) 0 0 0;
+	@apply text-left ml-7.5;
 }
 
 .file-upload-section-subtitle code {
@@ -652,17 +659,10 @@
 .file-upload-error {
 	white-space: pre-line;
 	line-height: 1.5;
-	align-items: flex-start;
-	display: flex;
-	align-items: center;
-	gap: var(--spacing-sm);
-	margin-top: var(--spacing-md);
-	padding: var(--spacing-md);
-	background-color: #fee2e2;
-	border: 1px solid #fecaca;
-	border-radius: var(--radius-md);
-	color: #991b1b;
-	font-size: 0.875rem;
+	@apply border-1 border-red-200 rounded-lg p-4 mt-4
+		   flex gap-2 items-center justify-items-start
+		   text-sm text-red-800
+		   bg-red-100;
 }
 
 /* Action buttons */
@@ -699,11 +699,9 @@
 }
 
 .file-upload-help-list li {
-	display: flex;
-	align-items: flex-start;
-	gap: var(--spacing-sm);
 	font-size: 0.875rem;
 	color: var(--color-gray-700);
+	@apply flex flex-col items-start;
 }
 
 .file-upload-help-list li code {
@@ -713,6 +711,14 @@
 	font-size: 0.8125rem;
 	color: var(--color-gray-800);
 	border: 1px solid #dbeafe;
+}
+
+.file-upload-help-li-header {
+	@apply flex justify-center items-center gap-2 text-left;
+}
+.file-upload-help-li-sub {
+	margin-left: 1.5rem;
+	@apply text-left;
 }
 
 /* Upload progress */

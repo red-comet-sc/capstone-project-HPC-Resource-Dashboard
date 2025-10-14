@@ -85,7 +85,7 @@
 /***** inside content ***** */
 .header-container {
 	@apply flex flex-col gap-4 
-		     w-full mb-12 mt-4;
+		     w-full mt-4;
 }
 .header-text {
 	@apply text-lg sm:text-3xl font-bold text-gray-900 mb-2 text-left;

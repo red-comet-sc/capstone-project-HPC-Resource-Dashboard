@@ -40,7 +40,7 @@
 
 /* ** */
 .menus {
-	@apply flex flex-col
+	@apply flex flex-col gap-4
 		   p-6
 		   overflow-y-auto;
 }

@@ -85,13 +85,13 @@ const Navbar = () => {
 			{isOpen && <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)} />}
 			<div className={`nav-bar ${isOpen ? "translate-x-0" : "-translate-x-full"}`}>
 				<div className="logo-div">
-					<Activity className="logo-icon" />
+					<Activity className="logo-icon text-indigo-600" />
 					<span className="logo-name">PBSPulse</span>
 					<span className="logo-ver">v.01</span>
 				</div>
 				<nav className="menus">
 					{/* main navs */}
-					{navItems.map(renderNavItem)}
+					<div className="flex flex-col gap-1">{navItems.map(renderNavItem)}</div>
 					<hr className="my-4 border-gray-200" />
 					{/* settings nav */}
 					{renderNavItem(settingsItem)}

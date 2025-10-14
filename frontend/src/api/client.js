@@ -5,7 +5,15 @@
  */
 
 // API 基础 URL - 可以通过环境变量配置
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
+function resolveApiBase() {
+  const raw = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
+  // 已是 http/https 绝对地址，直接用
+  if (/^https?:\/\//i.test(raw)) return raw.replace(/\/+$/, '');
+  // 相对路径（如 /api 或 api），拼上当前站点的 origin
+  const rel = raw.startsWith('/') ? raw : `/${raw}`;
+  return `${window.location.origin}${rel}`.replace(/\/+$/, '');
+}
+const API_BASE_URL = resolveApiBase();
 
 /**
  * API 错误类
@@ -125,6 +133,22 @@ export const jobsAPI = {
     const response = await fetch(`${API_BASE_URL}/jobs/${jobId}/resource-waste-analysis`);
     return handleResponse(response);
   },
+
+  /**
+   * 获取最近上传的作业列表
+   * GET /jobs/recent?limit=1..10
+   * @param {number} limit
+   * @returns {Promise<Array>} 列表
+   */
+  async listRecent(limit = 5) {
+  const base = API_BASE_URL.endsWith('/') ? API_BASE_URL : API_BASE_URL + '/';
+  const url = new URL('jobs/recent', base);
+  url.searchParams.set('limit', String(Math.min(Math.max(limit, 1), 10)));
+  const res = await fetch(url, { headers: { Accept: 'application/json' } });
+  return handleResponse(res);
+},
+
+
 
   /**
    * 获取优化建议

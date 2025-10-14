@@ -5,6 +5,14 @@ import RecentUploads from "../components/RecentUploads";
 import JobDetailsPage from "../pages/JobDetailsPage";
 
 const HomePage = () => {
+	const [recentRefreshKey, setRecentRefreshKey] = useState(0);
+	const handleUploadComplete = () => {
+    setRecentRefreshKey((k) => k + 1);
+  };
+
+  const handleUploadError = () => {
+    setRecentRefreshKey((k) => k + 1);
+  };
 	return (
 		<div>
 			<div className="header-container">
@@ -14,13 +22,24 @@ const HomePage = () => {
 					<p className="p-info">Let's see how we can optimize those resources!</p>
 				</div>
 			</div>
+			
+			{/* Upload Card */}
 			<div className="card file-upload-card">
-				<FileUpload />
-			</div>
+				<FileUpload
+				onUploadComplete={handleUploadComplete}
+				onUploadError={handleUploadError}
+				/>
+				</div>
+			{/* RecentUploads */}
 			<div className="card recent-uploads-card">
-				<RecentUploads />
+				<RecentUploads
+				key={recentRefreshKey}    
+				limit={10}                
+				autoRefresh               
+				refreshInterval={30000}   
+				/>
+				</div>
 			</div>
-		</div>
 	);
 };
 

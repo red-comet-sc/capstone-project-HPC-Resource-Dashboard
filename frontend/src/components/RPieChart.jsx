@@ -1,5 +1,6 @@
 import React from "react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts";
+import { parseSizeToBytes, parseTimeToSeconds } from "../utils/valueFormatter";
 
 const RPieChart = ({ data, title, height = 300, showPercentage = true }) => {
 	const renderCustomLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent, index }) => {

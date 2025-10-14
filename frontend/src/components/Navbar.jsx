@@ -55,8 +55,8 @@ const Navbar = () => {
 				to={item.path}
 				className={`nav-div ${isActive ? "active" : ""} `}
 			>
-				<div className="flex items-center gap-3">
-					<span className="w-5 h-5">{item.icon}</span>
+				<div className="flex items-center gap-3 justify-center">
+					<span className="w-5 h-5 inline-flex items-center">{item.icon}</span>
 					<span className="font-medium">{item.name}</span>
 				</div>
 				<ChevronRight className="w-4 h-4" />
@@ -89,7 +89,7 @@ const Navbar = () => {
 					<span className="logo-name">PBSPulse</span>
 					<span className="logo-ver">v.01</span>
 				</div>
-				<nav className="menus">
+				<nav className="menus text-base">
 					{/* main navs */}
 					<div className="flex flex-col gap-1">{navItems.map(renderNavItem)}</div>
 					<hr className="my-4 border-gray-200" />

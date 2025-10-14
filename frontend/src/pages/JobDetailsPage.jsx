@@ -24,21 +24,22 @@ const JobDetailsPage = () => {
 	};
 
 	// get id and project name from URL and Navigation state
-	// TODO: change back to extract from URL or State
+	// TODO: curr: extract id from url to GET all data
+	// Get jobId from URL parameter
 	const { id } = useParams();
-	if (location.state) {
-		console.log("Got nav state successfully, state:", location.state);
-	} else {
-		console.log("No state passed on :(");
-	}
-	const { jobResult, projectName } = location.state || {};
+	const jobId = id;
+
+	// Get projectName and jobResult from navigation state
+	const location = useLocation();
+	const { jobResult } = location.state || {};
+	// const jobName = jobResult?.project_name;
+
+	console.log("Job ID from URL:", jobId);
+	console.log("Job Result from state:", jobResult);
 
 	const [jobData, setJobData] = useState(null);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState(null);
-
-	const jobId = id || jobResult?.job_id || jobResult?.id;
-	const jobName = projectName || "HPC_Job";
 
 	// fetch data
 	useEffect(() => {
@@ -72,6 +73,9 @@ const JobDetailsPage = () => {
 	}, [jobId]);
 
 	if (loading) return <div>Loading job details...</div>;
+
+	const jobName = jobResult?.project_name || jobData.metaData.project_name;
+	console.log("project name:", jobName);
 
 	// handle metrics data
 	const CPUData = {

@@ -285,18 +285,22 @@ export const useFileUpload = ({
 				}
 
 				// Navigate to job explorer
-				const jobId = jobResult?.job_id || "";
-				if (jobId) {
-					navigate(`/job-explorer/${jobId}`, {
+				// TODO: curr: pass id by link, consider changing to passing state
+				const id = jobResult?.job_id || "";
+				if (id) {
+					console.log("Navigating to:", `/job-explorer/${id}`);
+					console.log("With state:", { jobResult });
+					navigate(`/job-explorer/${id}`, {
 						state: {
-							jobResult,
-							projectName: projectNameValue,
+							jobResult: jobResult,
 						},
 					});
 				} else {
-					// const fallbackJobId = "159815955.gadi-pbs";
+					console.error("No job ID returned from API:", jobResult);
 					navigate(`/job-explorer`, {
-						state: { jobResult, projectName: "" },
+						state: {
+							jobResult: jobResult,
+						},
 					});
 				}
 			}, 500);

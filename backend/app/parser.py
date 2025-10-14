@@ -1,5 +1,6 @@
 from typing import Any, Dict
 
+# FIXME: No error handling
 def parse_pbs_text_to_snapshot(text: str) -> Dict[str, Any]:
     
     data: Dict[str, Any] = {}

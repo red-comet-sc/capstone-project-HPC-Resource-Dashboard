@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.14",
+    "@tanstack/react-table": "^8.21.3",
     "lucide": "^0.544.0",
     "lucide-react": "^0.544.0",
     "react": "^19.1.1",

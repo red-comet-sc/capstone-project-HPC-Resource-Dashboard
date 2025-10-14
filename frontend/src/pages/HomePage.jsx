@@ -31,7 +31,7 @@ const HomePage = () => {
 				/>
 			</div>
 			{/* RecentUploads */}
-			<div className="card">
+			<div className="card grid grid-cols-1 items-center justify-center w-full">
 				<RecentUploads
 					key={recentRefreshKey}
 					limit={10}

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 #root {
-	max-width: 1800px;
+	/* max-width: 1800px; */
 	/* margin: 0 / */
 	text-align: center;
 }
@@ -72,11 +72,12 @@
 		   py-8
 		   ml-0 lg:ml-64        
 		   px-4 lg:px-8        
-		   pt-20 lg:pt-8;
+		   pt-20 lg:pt-8
+		   max-w-[100%];
 }
-.content-inner {
-	@apply w-full max-w-7xl mx-auto;
-}
+/* .content-inner {
+	@apply w-full mx-auto;
+} */
 /* ***** breadcrumb ****** */
 .breadcrumb-nav-text {
 	@apply text-gray-400 hover:text-indigo-600 transition-colors;
@@ -103,8 +104,13 @@
 
 /* ***** resuable styles */
 .card {
-	@apply bg-white p-3 rounded-lg shadow-lg shadow-indigo-100/50
+	@apply bg-white p-6 rounded-lg shadow-lg shadow-indigo-100/50
           flex flex-col justify-center;
+}
+
+.status {
+	padding: 0.25rem 0.5rem;
+	@apply rounded-md;
 }
 
 /* button style */

@@ -33,20 +33,17 @@ def get_job_full(db: Session, job_id: str) -> Optional[Jobs]:
 # Minimal repository functions
 
 
-def get_job_by_id(db: Session, job_id: str) -> Optional[Jobs]:
-    """Return a single job by its primary key without eager loading."""
-    return db.get(Jobs, job_id)
 
 
-def get_job_list(db: Session, skip: int = 0, limit: int = 10) -> list[Jobs]:
-    """List jobs with pages. TODO: Filter and Sort"""
+def get_recent_jobs(db: Session, limit: int = 5) -> list[Jobs]:
+    """Return jobs ordered by insertion time"""
     stmt = (
         select(Jobs)
         .options(
             joinedload(Jobs.allocation),
             joinedload(Jobs.usage),
         )
-        .offset(skip)
+        .order_by(Jobs.record_inserted_time.desc())
         .limit(limit)
     )
     return list(db.execute(stmt).scalars().all())

@@ -1,0 +1,5 @@
+# Ignore all but two
+*
+!Dockerfile
+!pyproject.toml
+!uv.lock*

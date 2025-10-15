@@ -2,20 +2,48 @@ import React from "react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts";
 import { parseSizeToBytes, parseTimeToSeconds } from "../utils/valueFormatter";
 
-const RPieChart = ({ data, title, height = 300, showPercentage = true }) => {
-	const renderCustomLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent, index }) => {
+const RPieChart = ({
+	data,
+	title,
+	height = 300,
+	showPercentage = true,
+	isTime = false,
+	isSize = false,
+}) => {
+	// Helper function to parse value based on type
+	const parseValue = (value) => {
+		if (isTime) {
+			return parseTimeToSeconds(value);
+		} else if (isSize) {
+			return parseSizeToBytes(value);
+		} else {
+			return parseFloat(value);
+		}
+	};
+
+	// Calculate the actual usage percentage
+	const getUsagePercentage = () => {
+		if (!data || data.length < 2) return 0;
+
+		const usedValue = parseValue(data[0].displayValue);
+		console.log("usedValue:", usedValue);
+		const requestedValue = parseValue(data[1].displayValue);
+		console.log("requestedValue:", requestedValue);
+
+		if (requestedValue === 0 || isNaN(usedValue) || isNaN(requestedValue)) return 0;
+
+		return (usedValue / requestedValue) * 100;
+	};
+
+	const usagePercentage = getUsagePercentage();
+
+	const renderCustomLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, index }) => {
 		if (!showPercentage || index !== 0) return null;
 
 		const RADIAN = Math.PI / 180;
-		// const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
 		const radius = outerRadius + 30;
 		const x = cx + radius * Math.cos(-midAngle * RADIAN);
 		const y = cy + radius * Math.sin(-midAngle * RADIAN);
-
-		// Calculate usage percentage: used / requested
-		const usedValue = data[0]?.value || 0;
-		const requestedValue = data[1]?.value || 0;
-		const usagePercentage = requestedValue > 0 ? (usedValue / requestedValue) * 100 : 0;
 
 		return (
 			<text
@@ -26,15 +54,13 @@ const RPieChart = ({ data, title, height = 300, showPercentage = true }) => {
 				dominantBaseline="central"
 				className="font-semibold text-sm"
 			>
-				{/* {`${(percent * 100).toFixed(1)}%`} */}
-				{`${usagePercentage.toFixed(1)}%`}
+				{`${usagePercentage.toFixed(2)}%`}
 			</text>
 		);
 	};
 
 	const DefaultTooltip = ({ active, payload }) => {
 		if (active && payload && payload.length) {
-			// const data = payload[0];
 			const originalData = payload[0].payload;
 			return (
 				<div className="bg-white border-8 border-white rounded-lg shadow-lg ">

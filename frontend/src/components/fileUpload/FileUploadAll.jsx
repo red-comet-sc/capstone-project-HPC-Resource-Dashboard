@@ -94,7 +94,7 @@ const FileUpload = ({
 			</FileUploadSection>
 
 			{/* Job Output & Performance Logs upload area */}
-			<FileUploadSection
+			{/* <FileUploadSection
 				icon={<File size={20} className="text-blue-600" />}
 				title="Upload Other Supporting Log Files"
 				required={false}
@@ -126,7 +126,7 @@ const FileUpload = ({
 					onAddMore={() => outputInputRef.current?.click()}
 					icon={<File size={20} className="text-blue-600" />}
 				/>
-			</FileUploadSection>
+			</FileUploadSection> */}
 
 			{/* Action buttons */}
 			<UploadActions

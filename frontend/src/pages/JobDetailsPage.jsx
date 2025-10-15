@@ -238,9 +238,13 @@ const JobDetailsPage = () => {
 				{/* Charts Section */}
 				<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 					<RPieChart data={CPUPieData} title={`CPU Allocated / Requested`} />
-					<RPieChart data={memoryPieData} title={`Memory Allocated / Requested`} />
-					<RPieChart data={timePieData} title={`Walltime Allocated / Requested`} />
-					<RPieChart data={storagePieData} title={`Storage Allocated / Requested`} />
+					<RPieChart data={memoryPieData} title={`Memory Allocated / Requested`} isSize />
+					<RPieChart data={timePieData} title={`Walltime Allocated / Requested`} isTime />
+					<RPieChart
+						data={storagePieData}
+						title={`Storage Allocated / Requested`}
+						isSize
+					/>
 				</div>
 				{/* I/O Performance and Resource Waste */}
 				{/* <div className="grid grid-cols-1 md:grid-cols-2 gap-6"> */}

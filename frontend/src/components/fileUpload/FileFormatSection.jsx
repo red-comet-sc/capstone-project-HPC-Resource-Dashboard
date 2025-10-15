@@ -19,7 +19,7 @@ const FileFormatHelp = ({ maxFileSize }) => {
 						script file to obtain this log.
 					</span>
 				</li>
-				<li>
+				{/* <li>
 					<div className="file-upload-help-li-header">
 						<CheckCircle size={14} className="text-green-600" />
 						<span>
@@ -33,7 +33,7 @@ const FileFormatHelp = ({ maxFileSize }) => {
 						output log file (ending in <code>.log</code>), or other output files from
 						HPC :)
 					</span>
-				</li>
+				</li> */}
 				<li>
 					<div className="file-upload-help-li-header">
 						<CheckCircle size={14} className="text-green-600" />

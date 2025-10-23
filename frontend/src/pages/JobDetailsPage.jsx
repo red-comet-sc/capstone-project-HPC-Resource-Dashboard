@@ -3,7 +3,8 @@ import { useParams } from "react-router-dom";
 import "../styles/JobDetailsPage.css";
 import { MoveRight } from "lucide-react";
 
-import SuggestionCard from "../components/SuggestionCard";
+import JobInfoSection from "../components/jobDetailsPage/JobInfoSection";
+import SuggestionCard from "../components/jobDetailsPage/SuggestionCard";
 import RPieChart from "../components/reusables/RPieChart";
 import RBreadCrumb from "../components/reusables/RBreadCrumb";
 import RMetricCard from "../components/reusables/RMetricCard";
@@ -15,7 +16,6 @@ import {
 	createAllMetricCards,
 	createAllPieCharts,
 	formatTimestamp,
-	PIE_CHART_COLORS,
 } from "../utils/jobDataTransformers";
 
 const JobDetailsPage = () => {
@@ -80,6 +80,7 @@ const JobDetailsPage = () => {
 	// Create metric cards
 	const metricCards = createAllMetricCards(rawMetrics, formattedMetrics);
 
+	//! html
 	return (
 		<div className="flex flex-col gap-3 w-full overflow-auto">
 			{/* Breadcrumb */}
@@ -97,17 +98,7 @@ const JobDetailsPage = () => {
 					<div className="header-text">{jobName}</div>
 				</div>
 				<div className="header-info">
-					<p className="p-info">
-						<b>Job ID</b>: #{metaData.job_id || "N/A"} / <b>Job Script</b>:{" "}
-						{metaData.job_script || "N/A"}
-					</p>
-					<p className="p-info">
-						<b>Project</b>: {metaData.project || "N/A"} / <b>Group</b>:{" "}
-						{metaData.group || "N/A"} / <b>User</b>: {metaData.job_owner || "N/A"}
-					</p>
-					<p className="p-info">
-						<b>Start Time</b>: {formatTimestamp(metaData.start_time)}
-					</p>
+					<JobInfoSection metaData={metaData} />
 				</div>
 			</div>
 

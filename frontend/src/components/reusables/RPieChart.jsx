@@ -1,34 +1,13 @@
 import React from "react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts";
-import { parseSizeToBytes, parseTimeToSeconds } from "../../utils/valueFormatter";
 
-const RPieChart = ({
-	data,
-	title,
-	height = 300,
-	showPercentage = true,
-	isTime = false,
-	isSize = false,
-}) => {
-	// Helper function to parse value based on type
-	const parseValue = (value) => {
-		if (isTime) {
-			return parseTimeToSeconds(value);
-		} else if (isSize) {
-			return parseSizeToBytes(value);
-		} else {
-			return parseFloat(value);
-		}
-	};
-
-	// Calculate the actual usage percentage
+const RPieChart = ({ data, title, height = 300, showPercentage = true }) => {
+	// Calculate the actual usage percentage using raw values
 	const getUsagePercentage = () => {
 		if (!data || data.length < 2) return 0;
 
-		const usedValue = parseValue(data[0].displayValue);
-		console.log("usedValue:", usedValue);
-		const requestedValue = parseValue(data[1].displayValue);
-		console.log("requestedValue:", requestedValue);
+		const usedValue = data[0].value; // Use raw value directly
+		const requestedValue = data[1].value; // Use raw value directly
 
 		if (requestedValue === 0 || isNaN(usedValue) || isNaN(requestedValue)) return 0;
 
@@ -63,7 +42,7 @@ const RPieChart = ({
 		if (active && payload && payload.length) {
 			const originalData = payload[0].payload;
 			return (
-				<div className="bg-white border-8 border-white rounded-lg shadow-lg ">
+				<div className="bg-white border-8 border-white rounded-lg shadow-lg">
 					<p className="font-semibold text-gray-900 text-sm">{originalData.name}</p>
 					<p className="text-sm text-gray-600">{originalData.displayValue}</p>
 				</div>
@@ -74,7 +53,7 @@ const RPieChart = ({
 
 	if (!data || data.length === 0) {
 		return (
-			<div className={`bg-white rounded-2xl shadow-md p-8 `}>
+			<div className="bg-white rounded-2xl shadow-md p-8">
 				<p className="text-gray-600 text-center">No data available</p>
 			</div>
 		);

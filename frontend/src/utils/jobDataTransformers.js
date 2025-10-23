@@ -1,4 +1,4 @@
-export const transformMetaData = (metaData) => {
+export const getMetaStats = (metaData) => {
 	return {
 		cpu: {
 			used: metaData.cpu_stats?.avg_active_cores || 0,
@@ -19,18 +19,27 @@ export const transformMetaData = (metaData) => {
 	};
 };
 
-export const createPieChartData = (used, requested, usedLabel, requestedLabel, colors) => {
+// export const createPieChartData = (used, requested, usedLabel, requestedLabel, colors) => {
+export const createPieChartData = (
+	usedRaw,
+	usedFormatted,
+	usedLabel,
+	requestedRaw,
+	requestedFormatted,
+	requestedLabel,
+	colors
+) => {
 	return [
 		{
 			name: usedLabel,
-			value: parseFloat(used),
-			displayValue: used,
+			value: usedRaw,
+			displayValue: usedFormatted,
 			color: colors.used,
 		},
 		{
 			name: requestedLabel,
-			value: parseFloat(requested),
-			displayValue: requested,
+			value: requestedRaw,
+			displayValue: requestedFormatted,
 			color: colors.requested,
 		},
 	];

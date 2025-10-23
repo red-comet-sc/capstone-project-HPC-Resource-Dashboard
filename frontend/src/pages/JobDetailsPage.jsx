@@ -9,10 +9,9 @@ import RBreadCrumb from "../components/reusables/RBreadCrumb";
 import RMetricCard from "../components/reusables/RMetricCard";
 import RErrorDiv from "../components/reusables/RErrorDiv";
 import NotFoundErrorDisplay from "../components/jobDetailsPage/NotFoundErrorDisplay";
-
 import { useJobData } from "../hooks/useJobData";
 import {
-	transformMetaData,
+	getMetaStats,
 	createPieChartData,
 	formatTimestamp,
 	PIE_CHART_COLORS,
@@ -22,7 +21,7 @@ const JobDetailsPage = () => {
 	const { id: jobId } = useParams();
 	const { jobData, loading, error, refetch } = useJobData(jobId);
 
-	// Loading state
+	//! Loading state
 	if (loading) {
 		return (
 			<div className="flex justify-center items-center min-h-screen">
@@ -34,6 +33,7 @@ const JobDetailsPage = () => {
 		);
 	}
 
+	//! Error handling
 	// Error state - Job not found (404)
 	if (error && error.includes("not found")) {
 		return <NotFoundErrorDisplay jobId={jobId} refetch={refetch} />;
@@ -67,38 +67,48 @@ const JobDetailsPage = () => {
 		);
 	}
 
+	//! get data
 	// Extract and transform data
-	const { metaData, suggestionData } = jobData;
-	const jobName = metaData.project_name || "Unknown Job";
-	const metrics = transformMetaData(metaData);
+	const { metaData, metaUnitData, suggestionData } = jobData;
+	const jobName = metaData.project_name || "Default Job Name";
+	const rawMetrics = getMetaStats(metaData);
+	const formattedMetrics = getMetaStats(metaUnitData);
 
 	// Create pie chart data
 	const charts = {
 		cpu: createPieChartData(
-			metrics.cpu.used,
-			metrics.cpu.requested,
+			rawMetrics.cpu.used,
+			formattedMetrics.cpu.used,
 			"Average Used CPU Cores",
+			rawMetrics.cpu.requested,
+			formattedMetrics.cpu.requested,
 			"Requested CPU",
 			PIE_CHART_COLORS.cpu
 		),
 		memory: createPieChartData(
-			metrics.memory.used,
-			metrics.memory.requested,
+			rawMetrics.memory.used,
+			formattedMetrics.memory.used,
 			"Actual Used Memory",
+			rawMetrics.memory.requested,
+			formattedMetrics.memory.requested,
 			"Requested Memory",
 			PIE_CHART_COLORS.memory
 		),
 		time: createPieChartData(
-			metrics.time.used,
-			metrics.time.requested,
+			rawMetrics.time.used,
+			formattedMetrics.time.used,
 			"Actual Walltime",
+			rawMetrics.time.requested,
+			formattedMetrics.time.requested,
 			"Requested Walltime",
 			PIE_CHART_COLORS.time
 		),
 		storage: createPieChartData(
-			metrics.storage.used,
-			metrics.storage.requested,
+			rawMetrics.storage.used,
+			formattedMetrics.storage.used,
 			"Actual File System Usage",
+			rawMetrics.storage.requested,
+			formattedMetrics.storage.requested,
 			"Requested Storage",
 			PIE_CHART_COLORS.storage
 		),
@@ -141,28 +151,34 @@ const JobDetailsPage = () => {
 				<div className="grid grid-cols-2 md:grid-cols-4 gap-4">
 					<RMetricCard
 						metric="CPU Cores"
-						used={metrics.cpu.used}
-						requested={metrics.cpu.requested}
+						usedRaw={rawMetrics.cpu.used}
+						usedFormatted={formattedMetrics.cpu.used}
+						requestedRaw={rawMetrics.cpu.requested}
+						requestedFormatted={formattedMetrics.cpu.requested}
 						threshold="60"
 					/>
 					<RMetricCard
 						metric="Memory"
-						used={metrics.memory.used}
-						requested={metrics.memory.requested}
+						usedRaw={rawMetrics.memory.used}
+						usedFormatted={formattedMetrics.memory.used}
+						requestedRaw={rawMetrics.memory.requested}
+						requestedFormatted={formattedMetrics.memory.requested}
 						threshold="60"
-						isSize
 					/>
 					<RMetricCard
 						metric="WallTime"
-						used={metrics.time.used}
-						requested={metrics.time.requested}
+						usedRaw={rawMetrics.time.used}
+						usedFormatted={formattedMetrics.time.used}
+						requestedRaw={rawMetrics.time.requested}
+						requestedFormatted={formattedMetrics.time.requested}
 						threshold="60"
-						isTime
 					/>
 					<RMetricCard
 						metric="Storage"
-						used={metrics.storage.used}
-						requested={metrics.storage.requested}
+						usedRaw={rawMetrics.storage.used}
+						usedFormatted={formattedMetrics.storage.used}
+						requestedRaw={rawMetrics.storage.requested}
+						requestedFormatted={formattedMetrics.storage.requested}
 						threshold="60"
 						isSize
 					/>

@@ -37,7 +37,11 @@ const JobDetailsPage = () => {
 	//! Error handling
 	// Error state - Job not found (404)
 	if (error && error.includes("not found")) {
-		return <NotFoundErrorDisplay jobId={jobId} refetch={refetch} />;
+		return (
+			<div className="h-screen flex flex-col items-center justify-center">
+				<NotFoundErrorDisplay jobId={jobId} refetch={refetch} />
+			</div>
+		);
 	}
 
 	// Error state - Other errors

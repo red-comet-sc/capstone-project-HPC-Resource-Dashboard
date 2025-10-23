@@ -6,23 +6,12 @@ import "../styles/JobDetailsPage.css";
 import MetricsCards from "../components/MetricsCards";
 import ResourceWasteAnalysisCard from "../components/ResourceWasteAnalysisCard";
 import SuggestionCard from "../components/SuggestionCard";
-import RPieChart from "../components/RPieChart";
+import RPieChart from "../components/resuables/RPieChart";
 import IOCard from "../components/IOCard";
-import RBreadCrumb from "../components/RBreadCrumb";
-import RMetricCard from "../components/RMetricCard";
+import RBreadCrumb from "../components/resuables/RBreadCrumb";
+import RMetricCard from "../components/resuables/RMetricCard";
 
 const JobDetailsPage = () => {
-	const jobSampleData = {
-		jobId: "H50844809",
-		jobName: "Climate_Simulation_v2.3",
-		jobScript: "job_tests.py",
-		project: "fy59",
-		group: "fy59",
-		user: "ag7549",
-		completionTime: "2025-09-25 20:56:17",
-		status: "Completed",
-	};
-
 	// get id and project name from URL and Navigation state
 	// TODO: curr: extract id from url to GET all data
 	// Get jobId from URL parameter

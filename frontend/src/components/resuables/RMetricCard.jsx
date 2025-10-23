@@ -1,6 +1,6 @@
 import React from "react";
-import { parseSizeToBytes } from "../utils/valueFormatter";
-import { parseTimeToSeconds } from "../utils/valueFormatter";
+import { parseSizeToBytes } from "../../utils/valueFormatter";
+import { parseTimeToSeconds } from "../../utils/valueFormatter";
 
 const RMetricCard = ({ metric, used, requested, threshold, isTime = false, isSize = false }) => {
 	let usedPar = 0;

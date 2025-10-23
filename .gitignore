@@ -6,7 +6,8 @@
 venv/
 .venv/
 env/
-.env/
+# For local development
+# .venv-local
 
 # --- Python Cache ---
 __pycache__/

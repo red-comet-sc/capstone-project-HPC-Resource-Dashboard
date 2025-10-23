@@ -1,23 +1,13 @@
 import os
-from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from sqlalchemy.engine import URL
 
 
-load_dotenv()
 
 # --- Database Connection Configuration ---
 
 # The connection string for your PostgreSQL database.
-DATABASE_URL = URL.create(
-    "postgresql+psycopg",
-    username=os.getenv("POSTGRES_USER"),
-    password=os.getenv("POSTGRES_PASSWORD"),
-    host=os.getenv("PG_HOST", "127.0.0.1"),
-    port=int(os.getenv("PG_PORT", "5433")),
-    database=os.getenv("POSTGRES_DB"),
-)
+DATABASE_URL = os.environ["DATABASE_URL"]
 
 if not DATABASE_URL:
     raise ValueError(

@@ -1,75 +1,69 @@
 name: hpc-dashboard
 
 services:
-    # Database Service
-    db:
-        image: postgres:18
-        # Restarts unless explicitly stopped
-        restart: unless-stopped
+  # Database Service
+  db:
+    image: postgres:18
+    # Restarts unless explicitly stopped
+    restart: unless-stopped
 
-        # Environment variables are interpolated from the project's .env file
-        environment:
-            POSTGRES_USER: ${POSTGRES_USER}
-            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-            POSTGRES_DB: ${POSTGRES_DB}
+    # Environment variables are interpolated from the project's .env file
+    environment:
+      POSTGRES_USER: "${POSTGRES_USER:-user}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-password}"
+      POSTGRES_DB: "${POSTGRES_DB:-database}"
+      # (HOST:CONTAINER)
+      # No need for container networking
+      # ports:
+      # - ${PG_HOST:-127.0.0.1}:${PG_PORT:-5433}:5432
 
-        # (HOST:CONTAINER)
-        # Bind to localhost
-        ports:
-            # - ${PG_HOST:-127.0.0.1}:${PG_PORT:-5433}:5432
-            - "5433:5432"
+      # Mount a named volume to persist the database data
+    volumes:
+      - postgres_data:/var/lib/postgresql
 
-        # Mount a named volume to persist the database data
-        volumes:
-            - postgres_data:/var/lib/postgresql
+    stop_grace_period: 15s
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -h localhost -p 5432 -U "$${POSTGRES_USER:-user}" -d "$${POSTGRES_DB:-database}"
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
 
-        stop_grace_period: 15s
-        healthcheck:
-            test:
-                [
-                    "CMD-SHELL",
-                    "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-postgres}",
-                ]
-            interval: 5s
-            timeout: 3s
-            retries: 3
-            start_period: 5s
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: "postgresql+psycopg://${POSTGRES_USER:-user}:${POSTGRES_PASSWORD:-password}@db:5432/${POSTGRES_DB:-database}"
+      UV_LINK_MODE: copy
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - backend_venv:/app/.venv
+    command:
+      - sh
+      - -euc
+      - |
+        set -e; uv sync --frozen && 
+        uv run python -m app.db.init_db && 
+        exec uv run uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --reload-exclude /app/.venv --reload-exclude __pycache__ --reload-exclude "*.pyc"
 
-    backend:
-        build: ./backend
-        env_file:
-            - ./backend/.env
-        depends_on:
-            db:
-                condition: service_healthy
-        ports:
-            - "8000:8000"
-        volumes:
-            - ./backend:/app
-        command:
-            [
-                "/root/.local/bin/uv",
-                "run",
-                "uvicorn",
-                "app.main:app",
-                "--host",
-                "0.0.0.0",
-                "--port",
-                "8000",
-                "--reload",
-            ]
+  frontend:
+    build: ./frontend
 
-    frontend:
-        build: ./frontend
-
-    # Only used for development and testing
-    adminer:
-        image: adminer
-        restart: unless-stopped
-        ports: ["127.0.0.1:8080:8080"]
-        depends_on: [db]
-        environment:
-            ADMINER_DEFAULT_SERVER: db
+  # Only used for development and testing
+  adminer:
+    image: adminer
+    restart: unless-stopped
+    ports: [ "127.0.0.1:8080:8080" ]
+    depends_on: [ db ]
+    environment:
+      ADMINER_DEFAULT_SERVER: db
 
 volumes:
-    postgres_data:
+  postgres_data:
+  backend_venv:

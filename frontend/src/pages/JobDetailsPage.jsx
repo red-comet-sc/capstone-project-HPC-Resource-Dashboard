@@ -12,7 +12,8 @@ import NotFoundErrorDisplay from "../components/jobDetailsPage/NotFoundErrorDisp
 import { useJobData } from "../hooks/useJobData";
 import {
 	getMetaStats,
-	createPieChartData,
+	createAllMetricCards,
+	createAllPieCharts,
 	formatTimestamp,
 	PIE_CHART_COLORS,
 } from "../utils/jobDataTransformers";
@@ -75,44 +76,9 @@ const JobDetailsPage = () => {
 	const formattedMetrics = getMetaStats(metaUnitData);
 
 	// Create pie chart data
-	const charts = {
-		cpu: createPieChartData(
-			rawMetrics.cpu.used,
-			formattedMetrics.cpu.used,
-			"Average Used CPU Cores",
-			rawMetrics.cpu.requested,
-			formattedMetrics.cpu.requested,
-			"Requested CPU",
-			PIE_CHART_COLORS.cpu
-		),
-		memory: createPieChartData(
-			rawMetrics.memory.used,
-			formattedMetrics.memory.used,
-			"Actual Used Memory",
-			rawMetrics.memory.requested,
-			formattedMetrics.memory.requested,
-			"Requested Memory",
-			PIE_CHART_COLORS.memory
-		),
-		time: createPieChartData(
-			rawMetrics.time.used,
-			formattedMetrics.time.used,
-			"Actual Walltime",
-			rawMetrics.time.requested,
-			formattedMetrics.time.requested,
-			"Requested Walltime",
-			PIE_CHART_COLORS.time
-		),
-		storage: createPieChartData(
-			rawMetrics.storage.used,
-			formattedMetrics.storage.used,
-			"Actual File System Usage",
-			rawMetrics.storage.requested,
-			formattedMetrics.storage.requested,
-			"Requested Storage",
-			PIE_CHART_COLORS.storage
-		),
-	};
+	const charts = createAllPieCharts(rawMetrics, formattedMetrics);
+	// Create metric cards
+	const metricCards = createAllMetricCards(rawMetrics, formattedMetrics);
 
 	return (
 		<div className="flex flex-col gap-3 w-full overflow-auto">
@@ -149,47 +115,18 @@ const JobDetailsPage = () => {
 			<div className="main-content flex flex-col gap-8">
 				{/* Metrics Cards */}
 				<div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-					<RMetricCard
-						metric="CPU Cores"
-						usedRaw={rawMetrics.cpu.used}
-						usedFormatted={formattedMetrics.cpu.used}
-						requestedRaw={rawMetrics.cpu.requested}
-						requestedFormatted={formattedMetrics.cpu.requested}
-						threshold="60"
-					/>
-					<RMetricCard
-						metric="Memory"
-						usedRaw={rawMetrics.memory.used}
-						usedFormatted={formattedMetrics.memory.used}
-						requestedRaw={rawMetrics.memory.requested}
-						requestedFormatted={formattedMetrics.memory.requested}
-						threshold="60"
-					/>
-					<RMetricCard
-						metric="WallTime"
-						usedRaw={rawMetrics.time.used}
-						usedFormatted={formattedMetrics.time.used}
-						requestedRaw={rawMetrics.time.requested}
-						requestedFormatted={formattedMetrics.time.requested}
-						threshold="60"
-					/>
-					<RMetricCard
-						metric="Storage"
-						usedRaw={rawMetrics.storage.used}
-						usedFormatted={formattedMetrics.storage.used}
-						requestedRaw={rawMetrics.storage.requested}
-						requestedFormatted={formattedMetrics.storage.requested}
-						threshold="60"
-						isSize
-					/>
+					<RMetricCard {...metricCards.cpu} />
+					<RMetricCard {...metricCards.memory} />
+					<RMetricCard {...metricCards.time} />
+					<RMetricCard {...metricCards.storage} />
 				</div>
 
 				{/* Charts */}
 				<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-					<RPieChart data={charts.cpu} title="CPU Allocated / Requested" />
-					<RPieChart data={charts.memory} title="Memory Allocated / Requested" isSize />
-					<RPieChart data={charts.time} title="Walltime Allocated / Requested" isTime />
-					<RPieChart data={charts.storage} title="Storage Allocated / Requested" isSize />
+					<RPieChart {...charts.cpu} />
+					<RPieChart {...charts.memory} />
+					<RPieChart {...charts.time} />
+					<RPieChart {...charts.storage} />
 				</div>
 
 				{/* Suggestions */}

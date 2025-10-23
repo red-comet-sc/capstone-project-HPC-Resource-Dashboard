@@ -14,7 +14,7 @@ const HomePage = () => {
 		setRecentRefreshKey((k) => k + 1);
 	};
 	return (
-		<div className="flex flex-col gap-6">
+		<div className="flex flex-col gap-6 overflow-auto">
 			<div className="header-container">
 				<h1 className="header-text">Welcome to PBSPulse - your HPC job analyzer</h1>
 				<div className="header-info">

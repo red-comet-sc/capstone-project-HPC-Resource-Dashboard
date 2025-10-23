@@ -10,6 +10,14 @@
 	@apply flex min-h-screen w-screen bg-gray-50;
 }
 
+/* ************************** common styles *********************** */
+.slow-hover {
+	@apply transition-colors duration-500 ease-in-out;
+}
+.link-text {
+	@apply text-indigo-500 hover:underline;
+}
+
 /* **************************  Nav Bar  ***************************** */
 
 .nav-bar {
@@ -68,6 +76,7 @@
 /* **************************  Content  ***************************** */
 .content {
 	@apply flex-1 flex flex-col
+		   justify-center items-center
 		   overflow-auto
 		   py-8
 		   ml-0 lg:ml-64        

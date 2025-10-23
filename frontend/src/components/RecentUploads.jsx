@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { RefreshCw, AlertCircle } from "lucide-react";
 import { jobsAPI } from "../api/client";
 import "../styles/table.css";
-import RTable from "./resuables/RTable";
+import RTable from "./reusables/RTable";
 
 /**
  * RecentUploads

@@ -1,6 +1,6 @@
 import React from "react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts";
-import { parseSizeToBytes, parseTimeToSeconds } from "../utils/valueFormatter";
+import { parseSizeToBytes, parseTimeToSeconds } from "../../utils/valueFormatter";
 
 const RPieChart = ({
 	data,

@@ -1,0 +1,47 @@
+// frontend/src/App.jsx
+import { useState } from "react";
+import reactLogo from "./assets/react.svg";
+import viteLogo from "/vite.svg";
+import "./App.css";
+
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+
+import ExportPage from "./pages/ExportPage";
+import HeatmapsPage from "./pages/HeatmapsPage";
+import JobComparsionPage from "./pages/JobComparsionPage";
+import JobExplorerPage from "./pages/JobExplorerPage";
+import SettingsPage from "./pages/SettingsPage";
+import HomePage from "./pages/HomePage";
+import Navbar from "./components/Navbar";
+import JobDetailsPage from "./pages/JobDetailsPage";
+import FileUpload from "./components/fileUpload/FileUploadAll";
+
+function App() {
+	return (
+		<BrowserRouter>
+			<div className="app flex h-screen w-screen bg-gray-50">
+				{/* persistent */}
+				<Navbar />
+
+				{/* changing content */}
+				<div className="content flex-1 overflow-auto">
+					<Routes>
+						<Route path="/" element={<HomePage />} />
+						<Route path="/export" element={<ExportPage />} />
+						<Route path="/heatmaps" element={<HeatmapsPage />} />
+						<Route path="/job-comparison" element={<JobComparsionPage />} />
+						<Route path="/job-explorer" element={<JobExplorerPage />} />
+						<Route path="/settings" element={<SettingsPage />} />
+						<Route path="/job-explorer/:id" element={<JobDetailsPage />} />
+						{/* safety guard */}
+						<Route path="*" element={<Navigate to="/" replace />} />
+						{/* dev */}
+						<Route path="/dev" element={<FileUpload />} />
+					</Routes>
+				</div>
+			</div>
+		</BrowserRouter>
+	);
+}
+
+export default App;

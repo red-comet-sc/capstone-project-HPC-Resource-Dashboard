@@ -1,0 +1,170 @@
+@import "tailwindcss";
+/* Container */
+.container {
+	@apply bg-white rounded-xl shadow-sm border border-gray-200;
+}
+
+/* Header */
+.header {
+	@apply px-6 py-5 border-b border-gray-100;
+}
+
+.header-content {
+	@apply flex items-center justify-between;
+}
+
+.title {
+	@apply text-xl font-semibold text-gray-900;
+}
+
+.refresh-button {
+	@apply inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-200 
+	       hover:bg-gray-50 text-sm font-medium text-gray-700 transition-colors 
+	       disabled:opacity-50 disabled:cursor-not-allowed;
+}
+
+.refresh-icon {
+	@apply w-4 h-4;
+}
+
+.refresh-icon-spinning {
+	@apply w-4 h-4 animate-spin;
+}
+
+/* Content */
+.content {
+	@apply px-6 py-4;
+}
+
+/* Error */
+.error-container {
+	@apply flex items-start gap-3 mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700;
+}
+
+.error-icon {
+	@apply flex-shrink-0 mt-0.5;
+}
+
+.error-content {
+	@apply flex-1;
+}
+
+.error-message {
+	@apply font-medium;
+}
+
+.error-details {
+	@apply text-xs mt-1 opacity-80;
+}
+
+/* Loading State */
+.loading-container {
+	@apply flex items-center justify-center py-20 text-gray-400;
+}
+
+.loading-content {
+	@apply flex flex-col items-center gap-3;
+}
+
+.loading-icon {
+	@apply animate-spin text-gray-300;
+}
+
+.loading-text {
+	@apply text-sm;
+}
+
+/* Empty State */
+.empty-container {
+	@apply flex items-center justify-center py-20 text-gray-400;
+}
+
+.empty-content {
+	@apply text-center;
+}
+
+.empty-text {
+	@apply text-sm;
+}
+
+/* Table */
+.table-wrapper {
+	width: 100%;
+	overflow-x: auto;
+}
+
+.recent-uploads-table {
+	width: 100%;
+	table-layout: fixed;
+	border-collapse: collapse;
+}
+
+.recent-uploads-table th,
+.recent-uploads-table td {
+	/* Let these remain as display: table-cell (default) */
+	padding: 0.75rem 1rem;
+	text-align: left;
+	border-bottom: 1px solid #e5e7eb;
+}
+
+/* Handle text overflow */
+.recent-uploads-table td {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* Hover effect */
+.recent-uploads-table tbody tr:hover {
+	background-color: #f9fafb;
+	cursor: pointer;
+}
+
+/* Status Badges */
+.status-badge {
+	@apply inline-flex items-center px-3 py-1 rounded-md text-xs font-medium;
+}
+
+.status-completed {
+	@apply bg-emerald-50 text-emerald-700 border border-emerald-200;
+}
+
+.status-failed {
+	@apply bg-red-50 text-red-700 border border-red-200;
+}
+
+.status-timeout {
+	@apply bg-red-50 text-red-700 border border-red-200;
+}
+
+.status-running {
+	@apply bg-blue-50 text-blue-700 border border-blue-200;
+}
+
+.status-queued {
+	@apply bg-slate-50 text-slate-600 border border-slate-200;
+}
+
+.status-held {
+	@apply bg-amber-50 text-amber-700 border border-amber-200;
+}
+
+.status-suspended {
+	@apply bg-orange-50 text-orange-700 border border-orange-200;
+}
+
+.status-waiting {
+	@apply bg-slate-50 text-slate-600 border border-slate-200;
+}
+
+.status-exiting {
+	@apply bg-purple-50 text-purple-700 border border-purple-200;
+}
+
+.status-moved {
+	@apply bg-slate-50 text-slate-600 border border-slate-200;
+}
+
+.status-default {
+	@apply bg-gray-50 text-gray-600 border border-gray-200;
+}

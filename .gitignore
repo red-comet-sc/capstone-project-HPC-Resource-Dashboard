@@ -31,3 +31,4 @@ dist/
 
 # Thank you MacOS
 .DS_Store
+frontend/.vite/

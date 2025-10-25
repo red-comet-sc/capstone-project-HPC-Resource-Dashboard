@@ -57,11 +57,11 @@ services:
       - -euc
       - |
         set -e; uv sync --frozen --no-build && 
-        uv run python -m app.db.init_db && 
+        uv run alembic upgrade head && 
         exec uv run uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --reload-exclude /app/.venv --reload-exclude __pycache__ --reload-exclude "*.pyc"
 
-  frontend:
-    build: ./frontend
+  # frontend:
+  #   build: ./frontend
 
   # Only used for development and testing
   adminer:

@@ -40,15 +40,23 @@ services:
       db:
         condition: service_healthy
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     volumes:
+      # Bind-mount
       - ./backend:/app
+      # Named volume
       - backend_venv:/app/.venv
+      # Tmpfs for Python bytecode cache
+      - type: tmpfs
+        target: /pycache
+    # avoiding PID 1
+    init: true
+
     command:
       - sh
       - -euc
       - |
-        set -e; uv sync --frozen && 
+        set -e; uv sync --frozen --no-build && 
         uv run python -m app.db.init_db && 
         exec uv run uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --reload-exclude /app/.venv --reload-exclude __pycache__ --reload-exclude "*.pyc"
 
@@ -59,7 +67,8 @@ services:
   adminer:
     image: adminer
     restart: unless-stopped
-    ports: [ "127.0.0.1:8080:8080" ]
+    ports:
+      - "127.0.0.1:8080:8080"
     depends_on: [ db ]
     environment:
       ADMINER_DEFAULT_SERVER: db

@@ -16,7 +16,7 @@ class ResourceUsage(Base):
 
     __tablename__ = "resource_usages"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
     job_id = Column(String, ForeignKey("jobs.job_id"), nullable=False, unique=True)
 
     # Usage Metrics

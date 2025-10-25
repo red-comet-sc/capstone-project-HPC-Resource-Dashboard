@@ -14,7 +14,7 @@ class Jobs(Base):
     __tablename__ = "jobs"
 
     # Core Job Identifiers
-    job_id = Column(String, primary_key=True, index=True, comment="Unique job identifier.")
+    job_id = Column(String, primary_key=True, comment="Unique job identifier.")
     job_script = Column(String, index=True, comment="Name of the job script")
     report_name = Column(String, comment="Name of the report")
     job_owner = Column(String, index=True, comment="Owner of the job")

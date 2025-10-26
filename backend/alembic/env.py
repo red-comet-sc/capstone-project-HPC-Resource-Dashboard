@@ -75,7 +75,7 @@ def run_migrations_online() -> None:
         context.configure(
             connection=connection, target_metadata=target_metadata,
             compare_server_default=True,
-            include_schemas=True,
+            # include_schemas=True,
             # this is default
             # compare_type=True,
         )

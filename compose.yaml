@@ -3,7 +3,8 @@ name: hpc-dashboard
 services:
   # Database Service
   db:
-    image: postgres:18
+    image: timescale/timescaledb:latest-pg17
+
     # Restarts unless explicitly stopped
     restart: unless-stopped
 
@@ -19,17 +20,25 @@ services:
 
       # Mount a named volume to persist the database data
     volumes:
-      - postgres_data:/var/lib/postgresql
+      # For 18 version and above, may apply when timescaledb support pg18
+      # - postgres_data:/var/lib/postgresql
+      # For 17 version and below:
+      - postgres_data:/var/lib/postgresql/data
+
+    command:
+      # Explictyly preload the extension 
+      - -c
+      - shared_preload_libraries=timescaledb
 
     stop_grace_period: 15s
     healthcheck:
       test:
         - CMD-SHELL
         - pg_isready -h localhost -p 5432 -U "$${POSTGRES_USER:-user}" -d "$${POSTGRES_DB:-database}"
-      interval: 5s
+      interval: 2s
       timeout: 3s
       retries: 3
-      start_period: 5s
+      start_period: 10s
 
   backend:
     build: ./backend

@@ -62,10 +62,18 @@ class Job(Base):
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
+    
     usage = relationship(
         "ResourceUsage",
         back_populates="job",
         uselist=False,
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+
+    resource_snapshots = relationship(
+        "JobResourceSnapshot",
+        back_populates="job",
         cascade="all, delete-orphan",
         passive_deletes=True,
     )

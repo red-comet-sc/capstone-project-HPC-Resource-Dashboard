@@ -8,6 +8,7 @@ Create Date: 2025-10-27 03:52:40.233681+11:00
 from typing import Sequence, Union
 
 from alembic import op
+import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
@@ -20,7 +21,7 @@ depends_on: Union[str, Sequence[str], None] = None
 def upgrade() -> None:
     """Upgrade schema."""
     # enable timescaledb extension
-    op.execute("CREATE EXTENSION IF NOT EXISTS timescaledb")
+    op.execute(sa.text("CREATE EXTENSION IF NOT EXISTS timescaledb"))
     pass
 
 

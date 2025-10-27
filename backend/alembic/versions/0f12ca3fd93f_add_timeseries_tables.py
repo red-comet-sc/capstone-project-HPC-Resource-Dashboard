@@ -33,10 +33,16 @@ def upgrade() -> None:
     )
 
     # Transfer hypertable, no defualt time index
+    # New API
     op.execute(
-        sa.text(
-            "SELECT create_hypertable('job_gpu_snapshots','observed_at', chunk_time_interval => INTERVAL '3 hours', create_default_indexes => FALSE, if_not_exists => TRUE)"
-        )
+        sa.text("""
+            SELECT create_hypertable(
+                'job_gpu_snapshots',
+                by_range('observed_at', INTERVAL '3 hours'),
+                create_default_indexes => FALSE,
+                if_not_exists => TRUE
+            );
+            """)
     )
 
     op.create_table('job_resource_snapshots',
@@ -51,9 +57,14 @@ def upgrade() -> None:
     
     # Transfer hypertable, no defualt time index
     op.execute(
-        sa.text(
-            "SELECT create_hypertable('job_resource_snapshots','observed_at', chunk_time_interval => INTERVAL '3 hours', create_default_indexes => FALSE, if_not_exists => TRUE)"
-        )
+        sa.text("""
+            SELECT create_hypertable(
+                'job_resource_snapshots',
+                by_range('observed_at', INTERVAL '3 hours'),
+                create_default_indexes => FALSE,
+                if_not_exists => TRUE
+            );
+        """)
     )
 
     # ### end Alembic commands ###

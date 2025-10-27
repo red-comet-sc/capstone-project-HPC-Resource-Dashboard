@@ -18,8 +18,8 @@ class Job(Base):
     __tablename__ = "jobs"
 
     # Core Job Identifiers
-    job_id = Column(String, primary_key=True, comment="Unique job identifier.")
-    job_script = Column(String, index=True, comment="Name of the job script")
+    job_id = Column(Text, primary_key=True, comment="Unique job identifier.")
+    job_script = Column(String, comment="Name of the job script")
     report_name = Column(String, comment="Name of the report")
     job_owner = Column(String, index=True, comment="Owner of the job")
     project = Column(String, comment="Project associated with the job")
@@ -62,7 +62,7 @@ class Job(Base):
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
-    
+
     usage = relationship(
         "ResourceUsage",
         back_populates="job",
@@ -78,6 +78,13 @@ class Job(Base):
         passive_deletes=True,
     )
 
+    gpu_snapshots = relationship(
+        "JobGpuSnapshot",
+        back_populates="job",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+
 
 class ResourceAllocation(Base):
     """
@@ -88,7 +95,9 @@ class ResourceAllocation(Base):
     __tablename__ = "resource_allocations"
 
     job_id = Column(
-        String, ForeignKey("jobs.job_id", ondelete="CASCADE"), primary_key=True
+        Text,
+        ForeignKey("jobs.job_id", ondelete="CASCADE"),
+        primary_key=True,
     )
 
     # Resource Requests
@@ -103,7 +112,10 @@ class ResourceAllocation(Base):
     )
 
     # Relationship
-    job = relationship("Job", back_populates="allocation")
+    job = relationship(
+        "Job",
+        back_populates="allocation",
+    )
 
 
 class ResourceUsage(Base):
@@ -115,7 +127,9 @@ class ResourceUsage(Base):
     __tablename__ = "resource_usages"
 
     job_id = Column(
-        String, ForeignKey("jobs.job_id", ondelete="CASCADE"), primary_key=True
+        Text,
+        ForeignKey("jobs.job_id", ondelete="CASCADE"),
+        primary_key=True,
     )
 
     # Usage Metrics
@@ -128,4 +142,7 @@ class ResourceUsage(Base):
     walltime_seconds = Column(Integer, comment="Elapsed walltime in seconds")
 
     # Relationship
-    job = relationship("Job", back_populates="usage")
+    job = relationship(
+        "Job",
+        back_populates="usage",
+    )

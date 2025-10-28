@@ -65,7 +65,7 @@ services:
       - sh
       - -euc
       - |
-        set -e; uv sync --frozen --no-build && 
+        set -e; uv sync --locked --no-build && 
         uv run alembic upgrade head && 
         exec uv run uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --reload-exclude /app/.venv --reload-exclude __pycache__ --reload-exclude "*.pyc"
 

@@ -3,10 +3,10 @@ from typing import Any, Mapping, Optional
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
-from app.models import Job, ResourceAllocation, ResourceUsage
+from app.models import Jobs, ResourceAllocation, ResourceUsage
 
 
-def get_job_full(db: Session, job_id: str) -> Optional[Job]:
+def get_job_full(db: Session, job_id: str) -> Optional[Jobs]:
     """
     Query the complete information of a single job based on job_id.
     Through the eager loading mechanism, the job itself and its associated
@@ -17,64 +17,51 @@ def get_job_full(db: Session, job_id: str) -> Optional[Job]:
         job_id: The job ID to be queried.
 
     Returns:
-        A Job ORM object containing complete information, or None if not found.
+        A Jobs ORM object containing complete information, or None if not found.
     """
     stmt = (
-        select(Job)
+        select(Jobs)
         .options(
-            joinedload(Job.allocation),
-            joinedload(Job.usage),
+            joinedload(Jobs.allocation),
+            joinedload(Jobs.usage),
         )
-        .where(Job.job_id == job_id)
+        .where(Jobs.job_id == job_id)
     )
     return db.execute(stmt).scalars().first()
-
-
-def get_jobs_with_resources(db: Session, limit: int = 50):
-    stmt = (
-        select(Job)
-        .options(
-            joinedload(Job.allocation),
-            joinedload(Job.usage),
-        )
-        .order_by(Job.record_inserted_time.desc())
-        .limit(limit)
-    )
-
-    result = db.execute(stmt).unique().scalars().all()
-    return result
 
 
 # Minimal repository functions
 
 
-def get_recent_jobs(db: Session, limit: int = 5) -> list[Job]:
+
+
+def get_recent_jobs(db: Session, limit: int = 5) -> list[Jobs]:
     """Return jobs ordered by insertion time"""
     stmt = (
-        select(Job)
+        select(Jobs)
         .options(
-            joinedload(Job.allocation),
-            joinedload(Job.usage),
+            joinedload(Jobs.allocation),
+            joinedload(Jobs.usage),
         )
-        .order_by(Job.record_inserted_time.desc())
+        .order_by(Jobs.record_inserted_time.desc())
         .limit(limit)
     )
     return list(db.execute(stmt).scalars().all())
 
 
 def create_job_with_resources(
-        db: Session,
-        *,
-        job_id: str,
-        job: dict[str, Any] | None = None,
-        allocation: dict[str, Any] | None = None,
-        usage: dict[str, Any] | None = None,
-) -> Job:
+    db: Session,
+    *,
+    job_id: str,
+    job: dict[str, Any] | None = None,
+    allocation: dict[str, Any] | None = None,
+    usage: dict[str, Any] | None = None,
+) -> Jobs:
     """
     Create a job and optionally its related one-to-one rows using ORM
-    relationship assignment. Returns the newly created Job object.
+    relationship assignment. Returns the newly created Jobs object.
     """
-    obj = Job(job_id=job_id, **(job or {}))
+    obj = Jobs(job_id=job_id, **(job or {}))
     if allocation is not None:
         obj.allocation = ResourceAllocation(**allocation)
     if usage is not None:
@@ -85,7 +72,7 @@ def create_job_with_resources(
     return obj
 
 
-def create_job_from_payload(db: Session, payload: Mapping[str, Any]) -> Job:
+def create_job_from_payload(db: Session, payload: Mapping[str, Any]) -> Jobs:
     """Adapter that accepts a payload mapping and delegates to create job."""
     try:
         job_id = payload["job_id"]
@@ -106,7 +93,7 @@ def delete_job(db: Session, job_id: str) -> bool:
     Delete a job by ID. Returns True if deleted.
     Cascading is defined at the ORM level, not the SQL level.
     """
-    obj = db.get(Job, job_id)
+    obj = db.get(Jobs, job_id)
     if obj is None:
         return False
     db.delete(obj)

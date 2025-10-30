@@ -38,7 +38,7 @@ def upgrade() -> None:
         sa.text("""
             SELECT create_hypertable(
                 'job_gpu_snapshots',
-                by_range('observed_at', INTERVAL '3 hours'),
+                by_range('observed_at', INTERVAL '12 hours'),
                 create_default_indexes => FALSE,
                 if_not_exists => TRUE
             );
@@ -60,7 +60,7 @@ def upgrade() -> None:
         sa.text("""
             SELECT create_hypertable(
                 'job_resource_snapshots',
-                by_range('observed_at', INTERVAL '3 hours'),
+                by_range('observed_at', INTERVAL '12 hours'),
                 create_default_indexes => FALSE,
                 if_not_exists => TRUE
             );

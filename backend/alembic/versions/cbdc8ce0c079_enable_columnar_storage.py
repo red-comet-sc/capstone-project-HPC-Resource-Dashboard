@@ -35,41 +35,36 @@ def upgrade() -> None:
         """)
     )
     # Transfer policy
+    # We use manual transfer now, this is a fallback policy
     op.execute(
         sa.text("""
-        CALL add_columnstore_policy('job_resource_snapshots', 
-            after => INTERVAL '6 hours')
-        """)
-    )
-    op.execute(
-        sa.text("""
-        ALTER TABLE job_resource_snapshots SET (
-            timescaledb.compress_chunk_time_interval = '12 hours')
-        """)
+        CALL add_columnstore_policy(
+            'job_resource_snapshots',
+            created_before => INTERVAL '1 day',
+            if_not_exists  => TRUE
+        );
+    """)
     )
 
 
-    # Columnstore config
+
+    # Columnstore config, same as above
     op.execute(
         sa.text("""
         ALTER TABLE job_gpu_snapshots SET (
             timescaledb.enable_columnstore,
-            timescaledb.segmentby = 'job_id, gpu_id',
+            timescaledb.segmentby = 'job_id',
             timescaledb.orderby = 'observed_at ASC')
         """)
     )
-    # Transfer policy
     op.execute(
         sa.text("""
-        CALL add_columnstore_policy('job_gpu_snapshots', 
-            after => INTERVAL '6 hours')
-        """)
-    )
-    op.execute(
-        sa.text("""
-        ALTER TABLE job_gpu_snapshots SET (
-            timescaledb.compress_chunk_time_interval = '12 hours')
-        """)
+        CALL add_columnstore_policy(
+            'job_gpu_snapshots',
+            created_before => INTERVAL '1 day',
+            if_not_exists  => TRUE
+        );
+    """)
     )
     # ### end Alembic commands ###
 

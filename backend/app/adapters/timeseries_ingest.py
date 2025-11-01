@@ -75,6 +75,66 @@ def copy_timeseries_snapshots(
                 rows=(row.as_tuple() for row in gpu_rows),
             )
 
+        # Immediately convert chunks touched by this batch to columnstore
+        # Use `recompress => true` to fold newly appended rows into existing compressed chunks
+        # Determine the time span for this batch to ensure which chunks need to transfer and recompress
+        
+        # Get time span
+        first_ts = None
+        last_ts = None
+        if resource_rows:
+            for row in resource_rows:
+                ts = row.observed_at
+                if first_ts is None or ts < first_ts:
+                    first_ts = ts
+                if last_ts is None or ts > last_ts:
+                    last_ts = ts
+        if gpu_rows:
+            for row in gpu_rows:
+                ts = row.observed_at
+                if first_ts is None or ts < first_ts:
+                    first_ts = ts
+                if last_ts is None or ts > last_ts:
+                    last_ts = ts
+
+        if first_ts is not None and last_ts is not None:
+            if inserted_resources_sum:
+                # Get touched chunks
+                cur.execute(
+                    """
+                    SELECT format('%%I.%%I', chunk_schema, chunk_name)::regclass AS chunk
+                    FROM timescaledb_information.chunks
+                    WHERE hypertable_name  = %s
+                      AND range_start <  %s
+                      AND range_end   >  %s
+                    """,
+                    ("job_resource_snapshots", last_ts, first_ts),
+                )
+                # Transfer and recompress
+                for (chunk_regclass,) in cur.fetchall():
+                    cur.execute(
+                        "CALL convert_to_columnstore(%s::regclass, if_not_columnstore => true, recompress => true)",
+                        (chunk_regclass,),
+                    )
+            # Same as above for gpu tabls
+            # first % -> psycopg, second % -> PostgreSQL identifier
+            if inserted_gpus_sum:
+                cur.execute(
+                    """
+                    SELECT format('%%I.%%I', chunk_schema, chunk_name)::regclass AS chunk
+                    FROM timescaledb_information.chunks
+                    WHERE hypertable_name  = %s
+                      AND range_start <  %s
+                      AND range_end   >  %s
+                    """,
+                    ("job_gpu_snapshots", last_ts, first_ts),
+                )
+                for (chunk_regclass,) in cur.fetchall():
+                    cur.execute(
+                        "CALL convert_to_columnstore(%s::regclass, if_not_columnstore => true, recompress => true)",
+                        (chunk_regclass,),
+                    )
+
     return {
         "resources_inserted": inserted_resources_sum,
         "gpus_inserted": inserted_gpus_sum,

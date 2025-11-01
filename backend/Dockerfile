@@ -1,14 +1,14 @@
-FROM python:3.13-slim
+FROM python:3.14-slim
 
 WORKDIR /app
 
-ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1 \
-    PATH="/root/.local/bin:${PATH}"
+ENV PYTHONPYCACHEPREFIX=/pycache \
+    PYTHONUNBUFFERED=1 
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    curl build-essential libpq-dev \
-    && rm -rf /var/lib/apt/lists/*
+# All dependencies have wheel for now
+# RUN apt-get update && apt-get install -y --no-install-recommends \
+#     curl build-essential libpq-dev \
+#     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 

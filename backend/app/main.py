@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import job, memory, optimization, upload, waste, cpu, gpu
+from app.routers import job, memory, optimization, upload, waste, cpu, gpu, per_gpu
 
 app = FastAPI(title="HPC Dashboard API")
 
@@ -21,6 +21,7 @@ app.include_router(upload.router)
 app.include_router(job.router)
 app.include_router(cpu.router)
 app.include_router(gpu.router)
+app.include_router(per_gpu.router)
 
 
 # Test

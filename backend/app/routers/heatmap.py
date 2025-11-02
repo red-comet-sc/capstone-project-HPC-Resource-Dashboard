@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from app.deps import get_db
 from app import crud
 from app.routers.waste import (
@@ -12,11 +12,119 @@ from app.routers.waste import (
 router = APIRouter(prefix="/heatmap", tags=["heatmap"])
 
 
-@router.get("/")
+@router.get("/request-allocated")
+def get_allocation_vs_usage(limit: int = Query(50, ge=1, le=200), db: Session = Depends(get_db)):
+    """
+    Retrieves a comparison of allocated versus used resources for multiple jobs.
+
+    This endpoint fetches a list of jobs and, for each job, provides a side-by-side
+    comparison of the requested (allocated) resources and the actual resources
+    consumed (usage). This allows for a direct analysis of resource request accuracy.
+
+    Args:
+        limit: The maximum number of jobs to retrieve. Defaults to 50.
+        db: The database session dependency.
+
+    Returns:
+        A dictionary containing a list of jobs, where each entry includes the
+        job ID and nested objects for allocated and used resources.
+
+    Raises:
+        HTTPException: If no jobs are found in the database.
+    """
+    jobs = crud.get_jobs_with_resources(db, limit=limit)
+    if not jobs:
+        raise HTTPException(status_code=404, detail="No jobs found")
+
+    results = []
+    for job in jobs:
+        a, u = job.allocation, job.usage
+        results.append({
+            "job_id": job.job_id,
+            "allocated": {
+                "ncpus": a.ncpus,
+                "mem_bytes": a.mem_bytes,
+                "jobfs_bytes": a.jobfs_bytes,
+                "walltime_seconds": a.walltime_seconds,
+            },
+            "usage": {
+                "ncpus": u.ncpus,
+                "mem_bytes": u.mem_bytes,
+                "jobfs_bytes": u.jobfs_bytes,
+                "walltime_seconds": u.walltime_seconds,
+            },
+        })
+    return {"data": results}
+
+
+@router.get("/resource-waste-trend")
+def get_total_waste_trend(limit: int = Query(50, ge=1, le=200), db: Session = Depends(get_db)):
+    """
+    Calculates the average resource waste trend across multiple jobs.
+
+    This endpoint retrieves a series of jobs and computes an overall average
+    waste percentage for each one by aggregating the waste from CPU, memory,
+    walltime, and filesystem. This data can be used to visualize the trend
+    of resource efficiency over time or across different jobs.
+
+    Args:
+        limit: The maximum number of jobs to analyze. Defaults to 50.
+        db: The database session dependency.
+
+    Returns:
+        A dictionary containing a list of data points, where each point includes
+        the job ID and its calculated average waste level.
+
+    Raises:
+        HTTPException: If no jobs are found in the database.
+    """
+    jobs = crud.get_jobs_with_resources(db, limit=limit)
+    if not jobs:
+        raise HTTPException(status_code=404, detail="No jobs found")
+
+    data = []
+    for job in jobs:
+        a, u = job.allocation, job.usage
+        cpu_pct = cpu_waste_pct(a.ncpus, u.walltime_seconds, u.cput_seconds)
+        mem_pct = memory_waste_pct(a.mem_bytes, u.mem_bytes)
+        wall_pct = walltime_waste_pct(a.walltime_seconds, u.walltime_seconds)
+        fs_pct = fs_waste_pct(a.jobfs_bytes, u.jobfs_bytes)
+
+        valid = [x for x in [cpu_pct, mem_pct, wall_pct, fs_pct] if x is not None]
+        avg = round(sum(valid) / len(valid), 1) if valid else 0
+
+        data.append({
+            "job_id": job.job_id,
+            "total_waste_level": avg
+        })
+    return {"data": data}
+
+
+@router.get("/wait-time")
 def get_heatmap(
         limit: int = Query(50, ge=1, le=200),
         db: Session = Depends(get_db)
 ):
+    """
+    Retrieves resource waste data for multiple jobs to generate a heatmap.
+
+    This endpoint fetches a specified number of jobs and calculates the waste
+    percentage for key resources: CPU, memory, walltime, and filesystem.
+    The resulting data is structured for use in a heatmap visualization,
+    allowing for a quick overview of resource inefficiency across different jobs.
+
+    Args:
+        limit: The maximum number of jobs to retrieve. Defaults to 50, with a
+               maximum of 200.
+        db: The database session dependency.
+
+    Returns:
+        A dictionary containing lists of job IDs, waste categories, and a
+        matrix of corresponding waste values, formatted for a heatmap.
+
+    Raises:
+        HTTPException: If no jobs are found in the database.
+    """
     jobs = crud.get_jobs_with_resources(db, limit=limit)
     if not jobs:
         raise HTTPException(status_code=404, detail="No jobs found")
@@ -25,7 +133,6 @@ def get_heatmap(
 
     for job in jobs:
         a, u = job.allocation, job.usage
-
         cpu_pct = cpu_waste_pct(a.ncpus, u.walltime_seconds, u.cput_seconds)
         mem_pct = memory_waste_pct(a.mem_bytes, u.mem_bytes)
         wall_pct = walltime_waste_pct(a.walltime_seconds, u.walltime_seconds)

@@ -100,7 +100,7 @@ def get_total_waste_trend(limit: int = Query(50, ge=1, le=200), db: Session = De
     return {"data": data}
 
 
-@router.get("/wait-time")
+@router.get("/waste-heatmap")
 def get_heatmap(
         limit: int = Query(50, ge=1, le=200),
         db: Session = Depends(get_db)

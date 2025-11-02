@@ -36,6 +36,21 @@ def get_job_full(db: Session, job_id: str) -> Optional[Job]:
     return db.execute(stmt).scalars().first()
 
 
+def get_jobs_with_resources(db: Session, limit: int = 50):
+    stmt = (
+        select(Job)
+        .options(
+            joinedload(Job.allocation),
+            joinedload(Job.usage),
+        )
+        .order_by(Job.record_inserted_time.desc())
+        .limit(limit)
+    )
+
+    result = db.execute(stmt).unique().scalars().all()
+    return result
+
+
 # Minimal repository functions
 
 
@@ -54,12 +69,12 @@ def get_recent_jobs(db: Session, limit: int = 5) -> list[Job]:
 
 
 def create_job_with_resources(
-    db: Session,
-    *,
-    job_id: str,
-    job: dict[str, Any] | None = None,
-    allocation: dict[str, Any] | None = None,
-    usage: dict[str, Any] | None = None,
+        db: Session,
+        *,
+        job_id: str,
+        job: dict[str, Any] | None = None,
+        allocation: dict[str, Any] | None = None,
+        usage: dict[str, Any] | None = None,
 ) -> Job:
     """
     Create a job and optionally its related one-to-one rows using ORM

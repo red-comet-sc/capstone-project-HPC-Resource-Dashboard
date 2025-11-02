@@ -39,6 +39,10 @@ def get_allocation_vs_usage(limit: int = Query(50, ge=1, le=200), db: Session = 
     results = []
     for job in jobs:
         a, u = job.allocation, job.usage
+        avg_active_cores = None
+        if u.cput_seconds and u.walltime_seconds and u.walltime_seconds > 0:
+            avg_active_cores = round(u.cput_seconds / u.walltime_seconds, 2)
+
         results.append({
             "job_id": job.job_id,
             "allocated": {
@@ -48,7 +52,7 @@ def get_allocation_vs_usage(limit: int = Query(50, ge=1, le=200), db: Session = 
                 "walltime_seconds": a.walltime_seconds,
             },
             "usage": {
-                "ncpus": u.ncpus,
+                "ncpus": avg_active_cores,
                 "mem_bytes": u.mem_bytes,
                 "jobfs_bytes": u.jobfs_bytes,
                 "walltime_seconds": u.walltime_seconds,

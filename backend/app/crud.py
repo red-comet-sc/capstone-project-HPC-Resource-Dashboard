@@ -1,9 +1,15 @@
 from typing import Any, Mapping, Optional
 
-from sqlalchemy import select
+from sqlalchemy import select, func
 from sqlalchemy.orm import Session, joinedload
 
-from app.models import Job, ResourceAllocation, ResourceUsage
+from app.models import (
+    Job,
+    ResourceAllocation,
+    ResourceUsage,
+    JobResourceSnapshot,
+    JobGpuSnapshot,
+)
 
 
 def get_job_full(db: Session, job_id: str) -> Optional[Job]:
@@ -96,3 +102,80 @@ def delete_job(db: Session, job_id: str) -> bool:
         return False
     db.delete(obj)
     return True
+
+
+# --- Timeseries Queries ---
+
+
+def get_job_cpu_timeseries(db: Session, job_id: str) -> list[dict[str, Any]]:
+    """
+    Return CPU usage timeseries for a job.
+
+    Reads from job_resource_snapshots and returns a list of
+    {"observed_at": datetime, "cpu_pct_sum": float | None} ordered by time.
+    """
+    stmt = (
+        select(
+            JobResourceSnapshot.observed_at,
+            JobResourceSnapshot.cpu_pct_sum,
+        )
+        .where(JobResourceSnapshot.job_id == job_id)
+        .order_by(JobResourceSnapshot.observed_at.asc())
+    )
+    rows = db.execute(stmt).all()
+    return [
+        {"observed_at": r.observed_at, "cpu_pct_sum": r.cpu_pct_sum}
+        for r in rows
+    ]
+
+
+def get_job_gpu_timeseries(db: Session, job_id: str) -> list[dict[str, Any]]:
+    """
+    Return aggregated GPU utilization timeseries for a job.
+
+    Aggregates per-timestamp GPU utilization across GPUs (AVG) from
+    job_gpu_snapshots and returns a list of
+    {"observed_at": datetime, "gpu_utilization": float | None} ordered by time.
+    """
+    stmt = (
+        select(
+            JobGpuSnapshot.observed_at,
+            func.avg(JobGpuSnapshot.gpu_utilization).label("gpu_utilization"),
+        )
+        .where(JobGpuSnapshot.job_id == job_id)
+        .group_by(JobGpuSnapshot.observed_at)
+        .order_by(JobGpuSnapshot.observed_at.asc())
+    )
+    rows = db.execute(stmt).all()
+    return [
+        {"observed_at": r.observed_at, "gpu_utilization": r.gpu_utilization}
+        for r in rows
+    ]
+
+
+def get_job_gpu_timeseries_per_gpu(db: Session, job_id: str) -> list[dict[str, Any]]:
+    """
+    Return per-GPU utilization timeseries for a job.
+
+    Reads from job_gpu_snapshots and returns a flat list of
+    {"observed_at": datetime, "gpu_id": int, "gpu_utilization": float | None}
+    ordered by time and gpu_id.
+    """
+    stmt = (
+        select(
+            JobGpuSnapshot.observed_at,
+            JobGpuSnapshot.gpu_id,
+            JobGpuSnapshot.gpu_utilization,
+        )
+        .where(JobGpuSnapshot.job_id == job_id)
+        .order_by(JobGpuSnapshot.observed_at.asc(), JobGpuSnapshot.gpu_id.asc())
+    )
+    rows = db.execute(stmt).all()
+    return [
+        {
+            "observed_at": r.observed_at,
+            "gpu_id": r.gpu_id,
+            "gpu_utilization": r.gpu_utilization,
+        }
+        for r in rows
+    ]

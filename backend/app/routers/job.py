@@ -1,5 +1,6 @@
 from collections.abc import Callable
 from typing import Any, cast
+import os
 
 from fastapi import (
     APIRouter,
@@ -223,6 +224,85 @@ def get_job_metadata(
         fs_stats = fs_stats_raw
         runtime_stats = runtime_stats_raw
 
+    # Compute queue time in seconds: stime - qtime
+    queue_time_seconds = None
+    if job.qtime and job.stime:
+        try:
+            queue_time_seconds = int((job.stime - job.qtime).total_seconds())
+        except Exception:
+            queue_time_seconds = None
+
+    # Compute Service Unit: ncpus × walltime(hours) × 2, from usage
+    service_unit: float | None = None
+    try:
+        if job.usage and job.usage.ncpus and job.usage.walltime_seconds:
+            su = job.usage.ncpus * (job.usage.walltime_seconds / 3600) * 2
+            service_unit = float(su)
+    except Exception:
+        service_unit = None
+
+    # Compute Energy Cost(Energy_kWh)
+    # Energy_kWh = PUE × (CPU_kWh + GPU_kWh)
+    # CPU_kWh = core_hours × CPU_W_PER_CORE / 1000 (prefer cput_seconds; fallback to ncpus×walltime)
+    # GPU_kWh = GPU_active_hours × GPU_W_PER_BOARD / 1000 (integrate per-GPU utilization over time)
+    energy_kwh: float | None = None
+    try:
+        PUE = float(os.getenv("ENERGY_PUE", "1.2"))
+        CPU_W = float(os.getenv("ENERGY_CPU_W_PER_CORE", "10"))            # Watts per core
+        GPU_W = float(os.getenv("ENERGY_GPU_W_PER_BOARD", "300"))          # Watts per GPU
+
+        # CPU component
+        cpu_kwh = 0.0
+        if job.usage:
+            if job.usage.cput_seconds:
+                core_hours = job.usage.cput_seconds / 3600.0
+            elif job.usage.ncpus and job.usage.walltime_seconds:
+                core_hours = (job.usage.ncpus * job.usage.walltime_seconds) / 3600.0
+            else:
+                core_hours = 0.0
+            cpu_kwh = (core_hours * CPU_W) / 1000.0
+
+        # GPU component (optional; if no GPU data, stays 0)
+        gpu_kwh = 0.0
+        try:
+            points = crud.get_job_gpu_timeseries_per_gpu(db, job_id)
+        except Exception:
+            points = []
+        if points:
+            # group by gpu_id
+            groups: dict[int, list[dict[str, Any]]] = {}
+            for p in points:
+                gid = int(p.get("gpu_id"))
+                groups.setdefault(gid, []).append(p)
+            total_active_hours = 0.0
+            for items in groups.values():
+                items.sort(key=lambda x: x.get("observed_at"))
+                for i in range(len(items) - 1):
+                    cur = items[i]
+                    nxt = items[i + 1]
+                    t0 = cur.get("observed_at")
+                    t1 = nxt.get("observed_at")
+                    if not t0 or not t1:
+                        continue
+                    dt_h = (t1 - t0).total_seconds() / 3600.0
+                    if dt_h <= 0:
+                        continue
+                    util = cur.get("gpu_utilization")
+                    try:
+                        u = float(util) if util is not None else 0.0
+                    except Exception:
+                        u = 0.0
+                    if u < 0:
+                        u = 0.0
+                    if u > 100:
+                        u = 100.0
+                    total_active_hours += (u / 100.0) * dt_h
+            gpu_kwh = (total_active_hours * GPU_W) / 1000.0
+
+        energy_kwh = PUE * (cpu_kwh + gpu_kwh)
+    except Exception:
+        energy_kwh = None
+
     return {
         "job_id": job.job_id,
         "project_name": job.report_name,
@@ -231,6 +311,11 @@ def get_job_metadata(
         "group": job.group,
         "job_owner": job.job_owner,
         "start_time": job.stime,
+        "upload_time": job.record_inserted_time,
+        "queue": job.queue,
+        "queue_time": format_seconds(queue_time_seconds),
+        "service_unit": service_unit,
+        "energy_cost": energy_kwh,
         "job_state": get_job_state_description(job_state),
         "cpu_stats": cpu_stats,
         "mem_stats": mem_stats,

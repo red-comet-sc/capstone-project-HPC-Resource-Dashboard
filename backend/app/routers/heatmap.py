@@ -9,6 +9,31 @@ from app.routers.waste import (
     fs_waste_pct,
 )
 
+
+def format_seconds(sec: int | None) -> str | None:
+    if sec is None:
+        return None
+    sec = int(sec)
+    h = sec // 3600
+    m = (sec % 3600) // 60
+    if h > 0 and m > 0:
+        return f"{h}h{m}m"
+    elif h > 0:
+        return f"{h}h"
+    else:
+        return f"{m}m"
+
+
+def format_bytes(num: int | None) -> str | None:
+    if num is None:
+        return None
+    num = float(num)
+    for unit in ["B", "KB", "MB", "GB", "TB", "PB"]:
+        if num < 1024:
+            return f"{num:.1f}{unit}"
+        num = num / 1024
+
+
 router = APIRouter(prefix="/heatmap", tags=["heatmap"])
 
 
@@ -48,14 +73,20 @@ def get_allocation_vs_usage(limit: int = Query(50, ge=1, le=200), db: Session = 
             "allocated": {
                 "ncpus": a.ncpus,
                 "mem_bytes": a.mem_bytes,
+                "mem_formatted": format_bytes(a.mem_bytes),
                 "jobfs_bytes": a.jobfs_bytes,
+                "jobfs_formatted": format_bytes(a.jobfs_bytes),
                 "walltime_seconds": a.walltime_seconds,
+                "walltime_formatted": format_seconds(a.walltime_seconds),
             },
             "usage": {
                 "ncpus": avg_active_cores,
                 "mem_bytes": u.mem_bytes,
+                "mem_formatted": format_bytes(u.mem_bytes),
                 "jobfs_bytes": u.jobfs_bytes,
+                "jobfs_formatted": format_bytes(u.jobfs_bytes),
                 "walltime_seconds": u.walltime_seconds,
+                "walltime_formatted": format_seconds(u.walltime_seconds),
             },
         })
     return {"data": results}

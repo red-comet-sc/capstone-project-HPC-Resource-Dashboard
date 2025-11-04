@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef, useMemo } from "react";
 import { Upload } from "lucide-react";
 
 /**
@@ -30,9 +30,11 @@ const FileDropzone = ({
 	onDragOver,
 	onDrop,
 }) => {
+	const fallbackRef = useRef(null);
+	const mergedRef = useMemo(() => inputRef ?? fallbackRef, [inputRef]);
 	const handleChange = (e) => {
 		if (e.target.files && e.target.files.length > 0) {
-			onFilesSelect(e.target.files);
+			onFilesSelect?.(e.target.files);
 		}
 	};
 
@@ -45,12 +47,16 @@ const FileDropzone = ({
 			onDragLeave={onDragLeave}
 			onDragOver={onDragOver}
 			onDrop={onDrop}
-			onClick={() => inputRef.current?.click()} // change to whole section clickable [Sloan]
+			onClick={() => mergedRef?.current?.click()}
 		>
 			<Upload size={32} className="text-gray-400 mb-3" />
 			<div className="flex flex-col gap-2 items-center justify-center">
 				<button
 					// onClick={() => inputRef.current?.click()}
+					onClick={(e) => {
+						e.stopPropagation();
+						mergedRef?.current?.click();
+					}}
 					className="btn btn-secondary mb-2"
 					type="button"
 				>
@@ -63,7 +69,7 @@ const FileDropzone = ({
 				</p>
 			</div>
 			<input
-				ref={inputRef}
+				ref={mergedRef}
 				type="file"
 				accept={accept}
 				multiple={multiple}

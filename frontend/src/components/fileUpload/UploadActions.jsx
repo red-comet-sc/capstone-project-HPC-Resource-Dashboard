@@ -18,7 +18,7 @@ const UploadActions = ({ onCancel, onParse, canCancel = false, canParse = false 
 			</button>
 			<button onClick={onParse} className="btn btn-primary" disabled={!canParse}>
 				<Upload size={18} />
-				Parse Files
+				{typeof window !== 'undefined' && (window.__UPLOAD_PRIMARY_LABEL__ || "Parse Files")}
 			</button>
 		</div>
 	);

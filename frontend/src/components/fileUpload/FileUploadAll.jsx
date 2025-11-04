@@ -17,11 +17,15 @@ import FileFormatHelp from "./FileFormatSection";
  * @param {Function} props.onUploadComplete - Callback function when upload is complete
  * @param {Function} props.onUploadError - Callback function when upload fails
  * @param {number} props.maxFileSize - Maximum file size (bytes), default 200MB
+ * @param {boolean} props.preferReturnMinimal - If true, set header "Prefer: return=minimal"
+ * @param {string} props.nextButtonLabel - Primary button label (default "Next")
  */
 const FileUpload = ({
 	onUploadComplete = null,
 	onUploadError = null,
 	maxFileSize = 200 * 1024 * 1024,
+	preferReturnMinimal = false,
+	nextButtonLabel = "Next",
 	// maxFileSize = 1, // dev purpose only
 }) => {
 	const {
@@ -49,7 +53,12 @@ const FileUpload = ({
 		handleProjectNameSubmit,
 		handleModalClose,
 		handleCancel,
-	} = useFileUpload({ onUploadComplete, onUploadError, maxFileSize });
+	} = useFileUpload({ 
+		onUploadComplete, 
+		onUploadError, 
+		maxFileSize,
+		preferReturnMinimal
+	 });
 
 	// If uploading, show progress UI
 	if (uploading) {
@@ -134,6 +143,7 @@ const FileUpload = ({
 				onParse={handleParseClick}
 				canCancel={jobScriptFile || outputFiles.length > 0}
 				canParse={!!jobScriptFile && !errors.requiredFile.errorTitle && !errors.output}
+				parseLabel={nextButtonLabel}
 			/>
 
 			{/* Project name modal */}

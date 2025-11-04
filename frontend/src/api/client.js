@@ -78,11 +78,9 @@ export const jobsAPI = {
    * 上传 Job 文件
    * @param {File} file - PBS 日志文件
    * @param {string} projectName - 项目名称（可选）
-   * @param {Object} options - 其他选项
-   * @param {boolean} options.preferReturnMinimal - 设置 Prefer: return=minimal
    * @returns {Promise<Object>} 上传结果
    */
-  async uploadJob(file, projectName = null, options = {}) {
+  async uploadJob(file, projectName = null) {
     const formData = new FormData();
     formData.append('file', file);
     
@@ -91,48 +89,14 @@ export const jobsAPI = {
       formData.append('project_name', projectName);
     }
 
-    const headers = {};
-    if (options.preferReturnMinimal) {
-      headers['Prefer'] = 'return=minimal';
-    }
-
     const response = await fetch(`${API_BASE_URL}/jobs/upload`, {
       method: 'POST',
       body: formData,
       // 不设置 Content-Type，让浏览器自动设置 multipart/form-data
-      headers,
     });
 
     return handleResponse(response);
   },
-
-  /**
-   * 上传作业的额外产物（日志/输出等）
-   * @param {string} jobId
-   * @param {File[]} files
-   * @param {Object} options
-   * @param {'artifacts'|'logs'|'outputs'|'files'|'upload'} [options.endpoint='artifacts'] - 形如 /jobs/{id}/{endpoint}
-   * @param {string} [options.rawPath] - 完整自定义路径（相对 API_BASE_URL，例如 'jobs/artifacts?job_id=123'）
-  */
-  async uploadArtifacts(jobId, files, options = {}) {
-    const { endpoint = 'artifacts', rawPath } = options;
-    const form = new FormData();
-    files.forEach((f) => form.append('files', f));
-
-    let url;
-    if (rawPath) {
-      // 完整自定义路径（相对 API_BASE_URL）
-      url = `${API_BASE_URL.replace(/\/+$/, '')}/${rawPath.replace(/^\/+/, '')}`;
-    } else {
-      // 规范路径：/jobs/{id}/{endpoint}
-      const id = encodeURIComponent(jobId);
-      url = `${API_BASE_URL}/jobs/${id}/${endpoint}`;
-    }
-
-    const res = await fetch(url, { method: 'POST', body: form });
-    return handleResponse(res);
-  },
-
 
   /**
    * 获取 Job 元数据
@@ -177,20 +141,12 @@ export const jobsAPI = {
    * @returns {Promise<Array>} 列表
    */
   async listRecent(limit = 5) {
-    const base = API_BASE_URL.endsWith('/') ? API_BASE_URL : API_BASE_URL + '/';
-    const url = new URL('jobs/recent', base);
-    url.searchParams.set('limit', String(Math.min(Math.max(limit, 1), 10)));
-    const res = await fetch(url, { headers: { Accept: 'application/json' } });
-    return handleResponse(res);
-  },
-
-  async deleteJob(jobId) {
-    const url = `${API_BASE_URL}/jobs/${encodeURIComponent(jobId)}`;
-    const res = await fetch(url, { method: "DELETE" });
-    // 204 No Content 直接视为成功
-    if (res.status === 204) return null;
-    return handleResponse(res); // 其他状态交给统一错误处理
-  },
+  const base = API_BASE_URL.endsWith('/') ? API_BASE_URL : API_BASE_URL + '/';
+  const url = new URL('jobs/recent', base);
+  url.searchParams.set('limit', String(Math.min(Math.max(limit, 1), 10)));
+  const res = await fetch(url, { headers: { Accept: 'application/json' } });
+  return handleResponse(res);
+},
 
 
 

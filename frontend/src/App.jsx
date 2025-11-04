@@ -15,8 +15,6 @@ import HomePage from "./pages/HomePage";
 import Navbar from "./components/Navbar";
 import JobDetailsPage from "./pages/JobDetailsPage";
 import FileUpload from "./components/fileUpload/FileUploadAll";
-import UploadStep1 from "./pages/UploadStep1";
-import UploadStep2 from "./pages/UploadStep2";
 
 function App() {
 	return (
@@ -29,8 +27,6 @@ function App() {
 				<div className="content flex-1 overflow-auto">
 					<Routes>
 						<Route path="/" element={<HomePage />} />
-						<Route path="/upload" element={<UploadStep1 />} />
-						<Route path="/upload/next/:jobId" element={<UploadStep2 />} />
 						<Route path="/export" element={<ExportPage />} />
 						<Route path="/heatmaps" element={<HeatmapsPage />} />
 						<Route path="/job-comparison" element={<JobComparsionPage />} />
@@ -39,6 +35,8 @@ function App() {
 						<Route path="/job-explorer/:id" element={<JobDetailsPage />} />
 						{/* safety guard */}
 						<Route path="*" element={<Navigate to="/" replace />} />
+						{/* dev */}
+						<Route path="/dev" element={<FileUpload />} />
 					</Routes>
 				</div>
 			</div>

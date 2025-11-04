@@ -99,72 +99,105 @@ def calculate_cpu_stats(
     if not usage or not allocation:
         return None
 
-    avg_active_cores = None
-    if usage.cput_seconds and usage.walltime_seconds and usage.walltime_seconds > 0:
-        avg_active_cores = round(usage.cput_seconds / usage.walltime_seconds, 2)
+    if usage.walltime_seconds in (None, 0) or usage.cput_seconds is None:
+        return None
 
+    avg_active_cores = round(usage.cput_seconds / usage.walltime_seconds, 2)
+    allocated_cores = allocation.ncpus
+    if allocated_cores and allocated_cores > 0:
+        pct = round((avg_active_cores / allocated_cores) * 100, 2)
+    else:
+        pct = None
     return {
         "avg_active_cores": avg_active_cores,
-        "allocated_cores": allocation.ncpus,
+        "allocated_cores": allocated_cores,
+        "pct": pct,
     }
 
 
-def calculate_mem_stats(usage: Any, allocation: Any) -> dict[str, int | None] | None:
+def calculate_mem_stats(
+    usage: Any, allocation: Any
+) -> dict[str, int | float | None] | None:
     """
     Retrive memory statistics from usage and allocation data.
     """
     if not usage or not allocation:
         return None
 
+    used = usage.mem_bytes
+    allocated = allocation.mem_bytes
+    if used is not None and allocated not in (None, 0):
+        pct = round((used / allocated) * 100, 2)
+    else:
+        pct = None
     return {
-        "used_bytes": usage.mem_bytes,
-        "allocated_bytes": allocation.mem_bytes,
+        "used_bytes": used,
+        "allocated_bytes": allocated,
+        "pct": pct,
     }
 
 
-def calculate_fs_stats(usage: Any, allocation: Any) -> dict[str, int | None] | None:
+def calculate_fs_stats(
+    usage: Any, allocation: Any
+) -> dict[str, int | float | None] | None:
     """
     Retrive filesystem statistics from usage and allocation data.
     """
     if not usage or not allocation:
         return None
 
+    used = usage.jobfs_bytes
+    allocated = allocation.jobfs_bytes
+    if used is not None and allocated not in (None, 0):
+        pct = round((used / allocated) * 100, 2)
+    else:
+        pct = None
     return {
-        "used_bytes": usage.jobfs_bytes,
-        "allocated_bytes": allocation.jobfs_bytes,
+        "used_bytes": used,
+        "allocated_bytes": allocated,
+        "pct": pct,
     }
 
 
 def calculate_runtime_stats(
     usage: Any, allocation: Any
-) -> dict[str, int | None] | None:
+) -> dict[str, int | float | None] | None:
     """
     Retrive runtime statistics from usage and allocation data.
     """
     if not usage or not allocation:
         return None
 
+    used = usage.walltime_seconds
+    allocated = allocation.walltime_seconds
+    if used is not None and allocated not in (None, 0):
+        pct = round((used / allocated) * 100, 2)
+    else:
+        pct = None
     return {
-        "used_seconds": usage.walltime_seconds,
-        "allocated_seconds": allocation.walltime_seconds,
+        "used_seconds": used,
+        "allocated_seconds": allocated,
+        "pct": pct,
     }
 
 
 def _format_mapping(
-    raw: dict[str, int | None],
-    fmt: Callable[[int | None], str | None],
-) -> dict[str, int | str | None]:
-    """Apply a formatter to each non-None value in a mapping."""
-    return {k: (fmt(v) if v is not None else None) for k, v in raw.items()}
+    raw: dict[str, int | float | None],
+    formatters: dict[str, Callable[[int], str | None]],
+) -> dict[str, int | float | str | None]:
+    out: dict[str, int | float | str | None] = dict(raw)
+    for k, fmt in formatters.items():
+        v = out.get(k)
+        if v is not None:
+            out[k] = fmt(int(v))
+    return out
 
 
 # API Endpoint
 
 
 @router.get("/{job_id}/metadata")
-def get_job_metadata(
-    job_id: str, db: Session = Depends(get_db), formatted: bool = False
-):
+def get_job_metadata(job_id: str, db: Session = Depends(get_db)):
     """
     Get comprehensive metadata for a single job.
 
@@ -178,8 +211,6 @@ def get_job_metadata(
     Args:
         job_id: The ID of the job.
         db: The database session dependency.
-        formatted: If True, format bytes and seconds to a friendly format.
-                   If False (default), return raw numeric values.
 
     Returns:
         A dictionary containing the job's metadata and resource statistics.
@@ -193,8 +224,7 @@ def get_job_metadata(
     if not job:
         raise HTTPException(status_code=404, detail="Job not found")
 
-    # Cast SQLAlchemy Column types to Python types for type checker
-    job_state = cast(str | None, job.job_state)
+    job_state = job.job_state
 
     # Calculate raw stats
     cpu_stats = calculate_cpu_stats(job.usage, job.allocation)
@@ -202,27 +232,38 @@ def get_job_metadata(
     fs_stats_raw = calculate_fs_stats(job.usage, job.allocation)
     runtime_stats_raw = calculate_runtime_stats(job.usage, job.allocation)
 
-    # Apply formatting if requested
-    if formatted:
-        mem_stats = (
-            _format_mapping(mem_stats_raw, format_bytes)
-            if mem_stats_raw is not None
-            else None
-        )
-        fs_stats = (
-            _format_mapping(fs_stats_raw, format_bytes)
-            if fs_stats_raw is not None
-            else None
-        )
-        runtime_stats = (
-            _format_mapping(runtime_stats_raw, format_seconds)
-            if runtime_stats_raw is not None
-            else None
-        )
-    else:
-        mem_stats = mem_stats_raw
-        fs_stats = fs_stats_raw
-        runtime_stats = runtime_stats_raw
+    # Always include both raw and formatted values
+    mem_stats = None
+    if mem_stats_raw is not None:
+        mem_stats = {
+            "used_bytes": mem_stats_raw.get("used_bytes"),
+            "used_formatted": format_bytes(mem_stats_raw.get("used_bytes")),
+            "allocated_bytes": mem_stats_raw.get("allocated_bytes"),
+            "allocated_formatted": format_bytes(mem_stats_raw.get("allocated_bytes")),
+            "pct": mem_stats_raw.get("pct"),
+        }
+
+    fs_stats = None
+    if fs_stats_raw is not None:
+        fs_stats = {
+            "used_bytes": fs_stats_raw.get("used_bytes"),
+            "used_formatted": format_bytes(fs_stats_raw.get("used_bytes")),
+            "allocated_bytes": fs_stats_raw.get("allocated_bytes"),
+            "allocated_formatted": format_bytes(fs_stats_raw.get("allocated_bytes")),
+            "pct": fs_stats_raw.get("pct"),
+        }
+
+    runtime_stats = None
+    if runtime_stats_raw is not None:
+        runtime_stats = {
+            "used_seconds": runtime_stats_raw.get("used_seconds"),
+            "used_formatted": format_seconds(runtime_stats_raw.get("used_seconds")),
+            "allocated_seconds": runtime_stats_raw.get("allocated_seconds"),
+            "allocated_formatted": format_seconds(
+                runtime_stats_raw.get("allocated_seconds")
+            ),
+            "pct": runtime_stats_raw.get("pct"),
+        }
 
     # Compute queue time in seconds: stime - qtime
     queue_time_seconds = None

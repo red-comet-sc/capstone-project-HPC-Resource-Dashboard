@@ -105,7 +105,7 @@ def upload_job(
             response.headers["Preference-Applied"] = "return=minimal"
             return {"job_id": job_id}
 
-        full_job = get_job_metadata(job_id=job_id, db=db, formatted=True)
+        full_job = get_job_metadata(job_id=job_id, db=db)
 
         # Express that fully returned as default behaviour
         response.headers["Preference-Applied"] = "return=representation"

@@ -1,4 +1,4 @@
-# HPC Resource Dashboard
+# HPC Resource Dashboard - PBSPulse
 
 A comprehensive web-based dashboard for monitoring and analyzing High-Performance Computing (HPC) job resources. The system provides real-time and historical insights into job performance, including CPU, memory, storage, and I/O efficiency metrics.
 

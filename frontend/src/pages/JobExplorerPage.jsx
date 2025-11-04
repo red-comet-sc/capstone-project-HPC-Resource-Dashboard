@@ -1,10 +1,16 @@
 import React, { useState } from "react";
 import RecentUploads from "../components/RecentUploads";
+import JobListingsTable from "../components/jobListingsTable/JobListingsTable";
+import RBreadCrumb from "../components/reusables/RBreadCrumb";
+import RTable from "../components/reusables/RTable";
 
 const JobExplorerPage = () => {
 	const [recentRefreshKey, setRecentRefreshKey] = useState(0);
 	return (
-		<div className="flex flex-col gap-4 justify-center w-full">
+		<div className="flex flex-col gap-4 justify-center min-w-3xl w-full overflow">
+			{/* breadcrumb */}
+			<RBreadCrumb items={[{ name: "Home", path: "/" }, { name: "Job Explorer" }]} />
+			{/* header text */}
 			<div className="header-container">
 				<div className="header-text">Job Explorer</div>
 				<div className="header-info">
@@ -14,13 +20,9 @@ const JobExplorerPage = () => {
 					</p>
 				</div>
 			</div>
-			<div className="w-full grid items-center justify-center card">
-				<RecentUploads
-					key={recentRefreshKey}
-					limit={10}
-					autoRefresh
-					refreshInterval={30000}
-				/>
+			{/* job listings table */}
+			<div className="main-content">
+				<JobListingsTable />
 			</div>
 		</div>
 	);

@@ -1,87 +1,88 @@
 name: hpc-dashboard
 
 services:
-  # Database Service
-  db:
-    image: timescale/timescaledb:latest-pg17
+    # Database Service
+    db:
+        image: timescale/timescaledb:latest-pg17
 
-    # Restarts unless explicitly stopped
-    restart: unless-stopped
+        # Restarts unless explicitly stopped
+        restart:
+            unless-stopped
 
-    # Environment variables are interpolated from the project's .env file
-    environment:
-      POSTGRES_USER: "${POSTGRES_USER:-user}"
-      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-password}"
-      POSTGRES_DB: "${POSTGRES_DB:-database}"
-      # (HOST:CONTAINER)
-      # No need for container networking
-      # ports:
-      # - ${PG_HOST:-127.0.0.1}:${PG_PORT:-5433}:5432
+            # Environment variables are interpolated from the project's .env file
+        environment:
+            POSTGRES_USER: "${POSTGRES_USER:-user}"
+            POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-password}"
+            POSTGRES_DB: "${POSTGRES_DB:-database}"
+            # (HOST:CONTAINER)
+            # No need for container networking
+            # ports:
+            # - ${PG_HOST:-127.0.0.1}:${PG_PORT:-5433}:5432
 
-      # Mount a named volume to persist the database data
-    volumes:
-      # For 18 version and above, may apply when timescaledb support pg18
-      # - postgres_data:/var/lib/postgresql
-      # For 17 version and below:
-      - postgres_data:/var/lib/postgresql/data
+            # Mount a named volume to persist the database data
+        volumes:
+            # For 18 version and above, may apply when timescaledb support pg18
+            # - postgres_data:/var/lib/postgresql
+            # For 17 version and below:
+            - postgres_data:/var/lib/postgresql/data
 
-    command:
-      # Explictyly preload the extension 
-      - -c
-      - shared_preload_libraries=timescaledb
+        command:
+            # Explictyly preload the extension
+            - -c
+            - shared_preload_libraries=timescaledb
 
-    stop_grace_period: 15s
-    healthcheck:
-      test:
-        - CMD-SHELL
-        - pg_isready -h localhost -p 5432 -U "$${POSTGRES_USER:-user}" -d "$${POSTGRES_DB:-database}"
-      interval: 2s
-      timeout: 3s
-      retries: 3
-      start_period: 10s
+        stop_grace_period: 15s
+        healthcheck:
+            test:
+                - CMD-SHELL
+                - pg_isready -h localhost -p 5432 -U "$${POSTGRES_USER:-user}" -d "$${POSTGRES_DB:-database}"
+            interval: 2s
+            timeout: 3s
+            retries: 3
+            start_period: 10s
 
-  backend:
-    build: ./backend
-    environment:
-      DATABASE_URL: "postgresql+psycopg://${POSTGRES_USER:-user}:${POSTGRES_PASSWORD:-password}@db:5432/${POSTGRES_DB:-database}"
-      UV_LINK_MODE: copy
-    depends_on:
-      db:
-        condition: service_healthy
-    ports:
-      - "127.0.0.1:8000:8000"
-    volumes:
-      # Bind-mount
-      - ./backend:/app
-      # Named volume
-      - backend_venv:/app/.venv
-      # Tmpfs for Python bytecode cache
-      - type: tmpfs
-        target: /pycache
-    # avoiding PID 1
-    init: true
+    backend:
+        build: ./backend
+        environment:
+            DATABASE_URL: "postgresql+psycopg://${POSTGRES_USER:-user}:${POSTGRES_PASSWORD:-password}@db:5432/${POSTGRES_DB:-database}"
+            UV_LINK_MODE: copy
+        depends_on:
+            db:
+                condition: service_healthy
+        ports:
+            - "127.0.0.1:8000:8000"
+        volumes:
+            # Bind-mount
+            - ./backend:/app
+            # Named volume
+            - backend_venv:/app/.venv
+            # Tmpfs for Python bytecode cache
+            - type: tmpfs
+              target: /pycache
+        # avoiding PID 1
+        init: true
 
-    command:
-      - sh
-      - -euc
-      - |
-        set -e; uv sync --locked --no-build && 
-        uv run alembic upgrade head && 
-        exec uv run uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --reload-exclude /app/.venv --reload-exclude __pycache__ --reload-exclude "*.pyc"
+        command:
+            - sh
+            - -euc
+            - |
+                set -e; uv sync --locked --no-build && 
+                uv run alembic upgrade head && 
+                exec uv run uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --reload-exclude /app/.venv --reload-exclude __pycache__ --reload-exclude "*.pyc"
 
-  # frontend:
-  #   build: ./frontend
+    # frontend:
+    #   build: ./frontend
 
-  # Only used for development and testing
-  adminer:
-    image: adminer
-    restart: unless-stopped
-    ports:
-      - "127.0.0.1:8080:8080"
-    depends_on: [ db ]
-    environment:
-      ADMINER_DEFAULT_SERVER: db
+    # Only used for development and testing
+    adminer:
+        image: adminer
+        restart: unless-stopped
+        ports:
+            - "127.0.0.1:8080:8080"
+        depends_on: [db]
+        environment:
+            ADMINER_DEFAULT_SERVER: db
 
 volumes:
-  postgres_data:
-  backend_venv:
+    postgres_data:
+    backend_venv:

@@ -22,9 +22,12 @@ const JobDetailsPage = () => {
 	const { id: jobId } = useParams();
 	const { jobData, loading, error, refetch } = useJobData(jobId);
 
+	let mainContent;
+	let jobName = "404 Not Found";
+
 	//! Loading state
 	if (loading) {
-		return (
+		mainContent = (
 			<div className="flex justify-center items-center min-h-screen">
 				<div className="text-center">
 					<div className="animate-spin rounded-full h-16 w-16 border-b-4 border-blue-600 mx-auto mb-4"></div>
@@ -36,8 +39,8 @@ const JobDetailsPage = () => {
 
 	//! Error handling
 	// Error state - Job not found (404)
-	if (error && error.includes("not found")) {
-		return (
+	else if (error && error.includes("not found")) {
+		mainContent = (
 			<div className="h-screen flex flex-col items-center justify-center">
 				<NotFoundErrorDisplay jobId={jobId} refetch={refetch} />
 			</div>
@@ -45,8 +48,8 @@ const JobDetailsPage = () => {
 	}
 
 	// Error state - Other errors
-	if (error) {
-		return (
+	else if (error) {
+		mainContent = (
 			<RErrorDiv
 				title="Error Loading Job Data"
 				message={error}
@@ -61,8 +64,8 @@ const JobDetailsPage = () => {
 	}
 
 	// Data validation
-	if (!jobData?.metaData) {
-		return (
+	else if (!jobData?.metaData) {
+		mainContent = (
 			<RErrorDiv
 				title="No Data Available"
 				message="Job data could not be loaded."
@@ -73,18 +76,56 @@ const JobDetailsPage = () => {
 	}
 
 	//! get data
-	// Extract and transform data
-	const { metaData, metaUnitData, suggestionData } = jobData;
-	const jobName = metaData.project_name || "Default Job Name";
-	const rawMetrics = getMetaStats(metaData);
-	const formattedMetrics = getMetaStats(metaUnitData);
+	else {
+		// Extract and transform data
+		const { metaData, metaUnitData, suggestionData } = jobData;
+		jobName = metaData.project_name || "404 Not Found";
+		const rawMetrics = getMetaStats(metaData);
+		const formattedMetrics = getMetaStats(metaUnitData);
 
-	// Create pie chart data
-	const charts = createAllPieCharts(rawMetrics, formattedMetrics);
-	// Create metric cards
-	const metricCards = createAllMetricCards(rawMetrics, formattedMetrics);
+		// Create pie chart data
+		const charts = createAllPieCharts(rawMetrics, formattedMetrics);
+		// Create metric cards
+		const metricCards = createAllMetricCards(rawMetrics, formattedMetrics);
 
-	//! html
+		mainContent = (
+			<>
+				{/* Header */}
+				<div className="header-container">
+					<div className="header-text-container">
+						<div className="header-text">{jobName}</div>
+					</div>
+					<div className="header-info">
+						<JobInfoSection metaData={metaData} />
+					</div>
+				</div>
+
+				{/* Main Content */}
+				<div className="main-content flex flex-col gap-8">
+					{/* Metrics Cards */}
+					<div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+						<RMetricCard {...metricCards.cpu} />
+						<RMetricCard {...metricCards.memory} />
+						<RMetricCard {...metricCards.time} />
+						<RMetricCard {...metricCards.storage} />
+					</div>
+
+					{/* Charts */}
+					<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+						<RPieChart {...charts.cpu} />
+						<RPieChart {...charts.memory} />
+						<RPieChart {...charts.time} />
+						<RPieChart {...charts.storage} />
+					</div>
+
+					{/* Suggestions */}
+					{suggestionData && <SuggestionCard suggestionData={suggestionData} />}
+				</div>
+			</>
+		);
+	}
+
+	//! final render
 	return (
 		<div className="flex flex-col gap-3 w-full overflow-auto">
 			{/* Breadcrumb */}
@@ -96,37 +137,8 @@ const JobDetailsPage = () => {
 				]}
 			/>
 
-			{/* Header */}
-			<div className="header-container">
-				<div className="header-text-container">
-					<div className="header-text">{jobName}</div>
-				</div>
-				<div className="header-info">
-					<JobInfoSection metaData={metaData} />
-				</div>
-			</div>
-
-			{/* Main Content */}
-			<div className="main-content flex flex-col gap-8">
-				{/* Metrics Cards */}
-				<div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-					<RMetricCard {...metricCards.cpu} />
-					<RMetricCard {...metricCards.memory} />
-					<RMetricCard {...metricCards.time} />
-					<RMetricCard {...metricCards.storage} />
-				</div>
-
-				{/* Charts */}
-				<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-					<RPieChart {...charts.cpu} />
-					<RPieChart {...charts.memory} />
-					<RPieChart {...charts.time} />
-					<RPieChart {...charts.storage} />
-				</div>
-
-				{/* Suggestions */}
-				{suggestionData && <SuggestionCard suggestionData={suggestionData} />}
-			</div>
+			{/* Dynamic content */}
+			{mainContent}
 		</div>
 	);
 };

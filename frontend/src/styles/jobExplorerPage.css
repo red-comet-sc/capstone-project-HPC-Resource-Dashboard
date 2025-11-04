@@ -1,0 +1,171 @@
+@import "tailwindcss";
+
+/* ******* job listing table ************* */
+.job-listings-table-container {
+	@apply w-full;
+}
+
+.job-listings-table-header {
+	@apply text-left text-xs text-gray-500 capitalize;
+}
+.job-listings-table-row {
+	@apply text-xs 2xl:text-sm;
+}
+
+/* ******** expandable row */
+.expanded-row {
+	animation: expandRow 0.3s ease-out;
+}
+
+@keyframes expandRow {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
+.expandable-content {
+	animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+	from {
+		opacity: 0;
+		transform: translateY(-10px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+/* Smooth transitions */
+.expandable-content {
+	overflow: hidden;
+}
+
+/* ******* toggle btn ***********************/
+.toggle-div {
+	@apply flex justify-between items-center gap-4
+           bg-white rounded-2xl px-4 py-2
+           shadow-lg shadow-indigo-50;
+}
+
+.toggle-btn {
+	@apply flex gap-6
+           font-mono font-semibold
+           px-4 py-2 items-center justify-center
+           relative;
+	/* Add shadow to container, not indicator */
+	/* Ensure overflow doesn't clip shadow */
+	overflow: visible;
+	/* Add padding for shadow breathing room */
+	padding: 8px 16px;
+}
+
+.toggle-segment {
+	@apply flex gap-2 items-center justify-center
+           relative 
+           bg-transparent
+           border-none /* Ensure no button borders */
+           cursor-pointer;
+	min-width: 100px;
+	/* Removed color transition - it conflicts with active state */
+	transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+	z-index: 10;
+	/* Default text color */
+	color: #6b7280; /* gray-500 */
+}
+
+.toggle-segment.active {
+	@apply font-bold text-white;
+	/* Force white color with !important if needed */
+	/* color: #ffffff !important; */
+}
+
+.toggle-segment:not(.active):hover {
+	@apply text-indigo-700;
+	opacity: 0.8;
+}
+
+.toggle-segment:disabled {
+	cursor: default;
+}
+
+.toggle-indicator {
+	@apply absolute rounded-full bg-gray-500/80;
+	/* Enhanced shadow */
+	/* box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.4), 0 8px 10px -6px rgba(79, 70, 229, 0.3),
+		0 0 20px rgba(99, 102, 241, 0.3); */
+	top: 4px;
+	bottom: 4px;
+	left: 6px;
+	width: calc(50% - 4px);
+	transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+	z-index: 0; /* Behind buttons but above background */
+}
+
+/* ******** pagination btn ************************ */
+.pagination-btn {
+	@apply bg-gray-200 rounded-xs text-gray-700
+		   border-1 border-gray-200/80
+		   w-5 h-5
+		   transition-all duration-200
+		   hover:bg-gray-300
+		   disabled:opacity-40 disabled:hover:bg-gray-200;
+}
+.page-number-btn {
+	@apply bg-gray-200 rounded-xs text-gray-700
+		   border-1 border-gray-200/80
+		   w-5 h-5
+		   transition-all duration-200
+		   hover:bg-gray-300
+		   flex items-center justify-center;
+}
+.page-number-btn.active {
+	@apply bg-indigo-600 text-white;
+}
+
+/* ******* class scheme */
+.badge {
+	@apply rounded-md border-1 px-2 py-1
+           text-xs 2xl:text-sm capitalize;
+}
+.badge-success {
+	@apply bg-green-500/20 border-green-800;
+}
+.badge-warning {
+	@apply bg-yellow-500/20 border-yellow-600;
+}
+.badge-error {
+	@apply bg-red-500/20 border-red-800;
+}
+
+.badge2-error {
+	@apply border-red-800 text-red-800;
+}
+.badge2-warning {
+	@apply border-yellow-600 text-yellow-600;
+}
+.badge2-success {
+	@apply border-green-800 text-green-800;
+}
+
+/* ****** filters ********************************** */
+.filter-group {
+	@apply flex flex-col justify-center text-sm
+		   /* hover:bg-gray-300 */
+		   hover:bg-indigo-200/80
+		   transition-colors duration-300
+		   rounded-md;
+	padding: 5px 10px;
+}
+.filter-label {
+	@apply font-semibold flex items-center justify-center gap-1;
+}
+.filter-select {
+	@apply focus:outline-none appearance-none
+		   text-center;
+}

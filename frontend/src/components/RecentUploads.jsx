@@ -158,12 +158,12 @@ const RecentUploads = ({
 					<div className="table-wrapper">
 						<table className="recent-uploads-table">
 							<colgroup>
-								<col style={{ width: "8%" }} />
-								<col style={{ width: "17%" }} />
-								<col style={{ width: "8%" }} />
-								<col style={{ width: "18%" }} />
-								<col style={{ width: "18%" }} />
-								<col style={{ width: "12%" }} />
+								<col style={{ width: "20%" }} />
+								<col style={{ width: "10%" }} />
+								<col style={{ width: "10%" }} />
+								<col style={{ width: "20%" }} />
+								<col style={{ width: "20%" }} />
+								<col style={{ width: "10%" }} />
 							</colgroup>
 
 							<thead>

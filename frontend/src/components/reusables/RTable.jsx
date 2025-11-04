@@ -1,177 +1,121 @@
 import React from "react";
-import {
-	flexRender,
-	getCoreRowModel,
-	getFilteredRowModel,
-	getPaginationRowModel,
-	getSortedRowModel,
-	useReactTable,
-} from "@tanstack/react-table";
-import { ChevronDown, ChevronUp, ChevronsUpDown } from "lucide-react";
+import { AlertCircle, RefreshCw } from "lucide-react";
 
-export function RTable({
-	columns,
-	data,
-	onRowClick,
-	enableSorting = true,
-	enableFiltering = true,
-	enablePagination = true,
-	pageSize = 10,
-	emptyMessage = "No results.",
-}) {
-	const [sorting, setSorting] = React.useState([]);
-	const [columnFilters, setColumnFilters] = React.useState([]);
-	const [rowSelection, setRowSelection] = React.useState({});
-
-	const table = useReactTable({
-		data,
-		columns,
-		getCoreRowModel: getCoreRowModel(),
-		onSortingChange: enableSorting ? setSorting : undefined,
-		getSortedRowModel: enableSorting ? getSortedRowModel() : undefined,
-		onColumnFiltersChange: enableFiltering ? setColumnFilters : undefined,
-		getFilteredRowModel: enableFiltering ? getFilteredRowModel() : undefined,
-		getPaginationRowModel: enablePagination ? getPaginationRowModel() : undefined,
-		onRowSelectionChange: setRowSelection,
-		state: {
-			sorting: enableSorting ? sorting : undefined,
-			columnFilters: enableFiltering ? columnFilters : undefined,
-			rowSelection,
-		},
-		initialState: {
-			pagination: {
-				pageSize: pageSize,
-			},
-		},
-	});
-
+/**
+ * Reusable Table Component
+ * @param {string} title - Table title
+ * @param {Array} rows - Data rows
+ * @param {Array} columns - Column configuration
+ * @param {boolean} loading - Loading state
+ * @param {string} error - Error message
+ * @param {string} emptyMessage - Message when no data
+ * @param {function} onRowClick - Callback when row is clicked
+ * @param {node} actions - Optional action buttons/filters to show in header
+ * @param {string} className - Additional CSS classes
+ */
+const RTable = ({
+	title = null,
+	rows = [],
+	columns = [],
+	loading = false,
+	error = null,
+	emptyMessage = "No data found",
+	onRowClick = null,
+	actions = null,
+	className = "",
+}) => {
 	return (
-		<div className="space-y-4">
-			{/* Table */}
-			<div className="rounded-lg border border-gray-200 bg-white overflow-hidden">
-				<div className="overflow-x-auto">
-					<table className="w-full">
-						<thead>
-							{table.getHeaderGroups().map((headerGroup) => (
-								<tr key={headerGroup.id} className="border-b border-gray-200">
-									{headerGroup.headers.map((header) => (
-										<th
-											key={header.id}
-											className="px-6 py-4 text-left text-sm font-medium text-gray-400"
-										>
-											{header.isPlaceholder ? null : (
-												<div
-													className={
-														header.column.getCanSort()
-															? "flex items-center gap-2 cursor-pointer select-none hover:text-gray-600"
-															: ""
-													}
-													onClick={header.column.getToggleSortingHandler()}
-												>
-													{flexRender(
-														header.column.columnDef.header,
-														header.getContext()
-													)}
-													{header.column.getCanSort() && (
-														<span className="ml-auto">
-															{header.column.getIsSorted() ===
-															"asc" ? (
-																<ChevronUp className="h-4 w-4" />
-															) : header.column.getIsSorted() ===
-															  "desc" ? (
-																<ChevronDown className="h-4 w-4" />
-															) : (
-																<ChevronsUpDown className="h-4 w-4 text-gray-300" />
-															)}
-														</span>
-													)}
-												</div>
-											)}
+		<div className={`card flex flex-col gap-8 w-full ${className}`}>
+			{/* Header */}
+			{(title || actions) && (
+				<div className="flex justify-between items-center">
+					{title && <h3 className="text-xl font-semibold text-gray-900">{title}</h3>}
+					{actions && <div className="flex gap-2">{actions}</div>}
+				</div>
+			)}
+
+			{/* Content */}
+			<div className="">
+				{/* Error State */}
+				{error && (
+					<div className="error-container">
+						<AlertCircle size={20} className="error-icon" />
+						<div className="error-content">
+							<div className="error-message">{error}</div>
+							<div className="error-details">
+								API_BASE_URL ={" "}
+								{import.meta.env.VITE_API_BASE_URL || "http://localhost:8000"}
+							</div>
+						</div>
+					</div>
+				)}
+
+				{/* Loading State */}
+				{loading && rows.length === 0 ? (
+					<div className="loading-container">
+						<div className="loading-content">
+							<RefreshCw size={32} className="loading-icon" />
+							<span className="loading-text">Loading...</span>
+						</div>
+					</div>
+				) : rows.length === 0 ? (
+					/* Empty State */
+					<div className="empty-container">
+						<div className="empty-content">
+							<div className="empty-text">{emptyMessage}</div>
+						</div>
+					</div>
+				) : (
+					/* Table with Data */
+					<div className="table-wrapper">
+						<table className="recent-uploads-table">
+							{/* Dynamic Column Widths */}
+							{columns.some((col) => col.width) && (
+								<colgroup>
+									{columns.map((col, idx) => (
+										<col key={idx} style={{ width: col.width }} />
+									))}
+								</colgroup>
+							)}
+
+							{/* Table Headers */}
+							<thead>
+								<tr>
+									{columns.map((col, idx) => (
+										<th key={idx} className={col.headerClassName || ""}>
+											{col.header}
 										</th>
 									))}
 								</tr>
-							))}
-						</thead>
-						<tbody>
-							{table.getRowModel().rows?.length ? (
-								table.getRowModel().rows.map((row) => (
+							</thead>
+
+							{/* Table Body */}
+							<tbody>
+								{rows.map((row, rowIdx) => (
 									<tr
-										key={row.id}
-										onClick={() => onRowClick?.(row.original)}
-										className={`border-b border-gray-100 transition-colors ${
-											onRowClick
-												? "cursor-pointer hover:bg-gray-50/50 group"
-												: ""
-										}`}
-										data-state={row.getIsSelected() && "selected"}
+										key={row.id || rowIdx}
+										onClick={() => onRowClick && onRowClick(row)}
+										className={
+											onRowClick ? "cursor-pointer hover:bg-gray-50" : ""
+										}
 									>
-										{row.getVisibleCells().map((cell) => (
-											<td
-												key={cell.id}
-												className="px-6 py-5 text-base text-gray-700"
-											>
-												{flexRender(
-													cell.column.columnDef.cell,
-													cell.getContext()
-												)}
+										{columns.map((col, colIdx) => (
+											<td key={colIdx} className={col.cellClassName || ""}>
+												{/* Render cell content */}
+												{col.render
+													? col.render(row[col.accessor], row, rowIdx)
+													: row[col.accessor]}
 											</td>
 										))}
 									</tr>
-								))
-							) : (
-								<tr>
-									<td
-										colSpan={columns.length}
-										className="h-40 text-center text-gray-400"
-									>
-										{emptyMessage}
-									</td>
-								</tr>
-							)}
-						</tbody>
-					</table>
-				</div>
+								))}
+							</tbody>
+						</table>
+					</div>
+				)}
 			</div>
-
-			{/* Pagination */}
-			{enablePagination && (
-				<div className="flex items-center justify-between px-2">
-					<div className="flex-1 text-sm text-gray-600">
-						{table.getFilteredSelectedRowModel().rows.length > 0 && (
-							<span>
-								{table.getFilteredSelectedRowModel().rows.length} of{" "}
-								{table.getFilteredRowModel().rows.length} row(s) selected.
-							</span>
-						)}
-					</div>
-					<div className="flex items-center gap-6">
-						<div className="flex items-center gap-2">
-							<span className="text-sm text-gray-600">
-								Page {table.getState().pagination.pageIndex + 1} of{" "}
-								{table.getPageCount()}
-							</span>
-						</div>
-						<div className="flex items-center gap-2">
-							<button
-								className="px-3 py-1.5 rounded-md border border-gray-200 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-								onClick={() => table.previousPage()}
-								disabled={!table.getCanPreviousPage()}
-							>
-								Previous
-							</button>
-							<button
-								className="px-3 py-1.5 rounded-md border border-gray-200 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-								onClick={() => table.nextPage()}
-								disabled={!table.getCanNextPage()}
-							>
-								Next
-							</button>
-						</div>
-					</div>
-				</div>
-			)}
 		</div>
 	);
-}
+};
 
 export default RTable;

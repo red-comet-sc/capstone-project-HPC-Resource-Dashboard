@@ -37,4 +37,7 @@
 	@apply flex justify-between w-full;
 }
 
-/* links */
+/* other metric card */
+.other-metric-card {
+	@apply h-full;
+}

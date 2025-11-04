@@ -70,7 +70,13 @@ const JobInfoSection = ({ metaData }) => {
 			</p>
 
 			<p className="p-info inline-flex items-center gap-1 group">
-				<b>Start Time</b>: {formatTimestamp(metaData.start_time)}
+				<span>
+					<b>Start Time</b>: {formatTimestamp(metaData.start_time)}
+				</span>
+				{" / "}
+				<span>
+					<b>Upload Time</b>: {formatTimestamp(metaData.upload_time)}
+				</span>
 			</p>
 		</div>
 	);

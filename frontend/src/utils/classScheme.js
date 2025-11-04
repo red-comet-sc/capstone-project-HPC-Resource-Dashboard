@@ -79,3 +79,13 @@ export const getEfficiencyColor = (efficiency) => {
 	if (value >= 10) return "#DC2626"; // Red 600
 	return "#991B1B"; // Red 800
 };
+
+export const getSUCostColor = (used, total) => {
+	if (!used || !total) {
+		return "text-gray-400";
+	}
+
+	if (used > total) return "text-amber-600";
+	if (used < total * 0.7) return "text-red-600";
+	return "text-emerald-600";
+};

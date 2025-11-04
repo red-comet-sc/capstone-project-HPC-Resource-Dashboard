@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import "../styles/JobDetailsPage.css";
 import { MoveRight } from "lucide-react";
@@ -10,7 +10,10 @@ import RBreadCrumb from "../components/reusables/RBreadCrumb";
 import RMetricCard from "../components/reusables/RMetricCard";
 import RErrorDiv from "../components/reusables/RErrorDiv";
 import NotFoundErrorDisplay from "../components/jobDetailsPage/NotFoundErrorDisplay";
-import { useJobData } from "../hooks/useJobData";
+import OtherMetricCards from "../components/jobDetailsPage/OtherMetricCards";
+import TimeSeriesUpload from "../components/jobDetailsPage/TimeseriesUpload";
+import CpuUsageLineChart from "../components/jobDetailsPage/CpuUsageLineChart";
+import { useJobData, useCpuTimeSeries } from "../hooks/useJobData";
 import {
 	getMetaStats,
 	createAllMetricCards,
@@ -21,9 +24,29 @@ import {
 const JobDetailsPage = () => {
 	const { id: jobId } = useParams();
 	const { jobData, loading, error, refetch } = useJobData(jobId);
+	const {
+		data: timeData,
+		chartData,
+		stats,
+		loading: timeLoading,
+		error: timeError,
+		refetch: timeRefetch,
+	} = useCpuTimeSeries(jobId);
+
+	// Check if time-series data exists (not loading, no error, and has data)
+	const hasTimeLog = !timeLoading && !timeError && timeData && timeData.length > 0;
+
+	console.log("hasTimeLog:", hasTimeLog, "timeData length:", timeData?.length);
 
 	let mainContent;
 	let jobName = "404 Not Found";
+
+	// Handler for when upload completes successfully
+	const handleUploadComplete = () => {
+		// Refetch both job data and time-series data
+		refetch();
+		timeRefetch();
+	};
 
 	//! Loading state
 	if (loading) {
@@ -78,22 +101,28 @@ const JobDetailsPage = () => {
 	//! get data
 	else {
 		// Extract and transform data
-		const { metaData, metaUnitData, suggestionData } = jobData;
+		const { metaData, suggestionData } = jobData;
 		jobName = metaData.project_name || "404 Not Found";
-		const rawMetrics = getMetaStats(metaData);
-		const formattedMetrics = getMetaStats(metaUnitData);
+		const stats = getMetaStats(metaData);
 
 		// Create pie chart data
-		const charts = createAllPieCharts(rawMetrics, formattedMetrics);
+		const charts = createAllPieCharts(stats);
 		// Create metric cards
-		const metricCards = createAllMetricCards(rawMetrics, formattedMetrics);
+		const metricCards = createAllMetricCards(stats);
 
 		mainContent = (
 			<>
 				{/* Header */}
 				<div className="header-container">
-					<div className="header-text-container">
+					<div className="header-text-container flex justify-between">
 						<div className="header-text">{jobName}</div>
+						{/* Only show upload button if no time-series data */}
+						{!hasTimeLog && (
+							<TimeSeriesUpload
+								jobId={metaData.job_id}
+								onUploadComplete={handleUploadComplete}
+							/>
+						)}
 					</div>
 					<div className="header-info">
 						<JobInfoSection metaData={metaData} />
@@ -101,7 +130,10 @@ const JobDetailsPage = () => {
 				</div>
 
 				{/* Main Content */}
-				<div className="main-content flex flex-col gap-8">
+				<div className="main-content flex flex-col gap-8" style={{ marginTop: "10px" }}>
+					{/* Other metrics */}
+					<OtherMetricCards metaData={metaData} />
+
 					{/* Metrics Cards */}
 					<div className="grid grid-cols-2 md:grid-cols-4 gap-4">
 						<RMetricCard {...metricCards.cpu} />
@@ -118,6 +150,9 @@ const JobDetailsPage = () => {
 						<RPieChart {...charts.storage} />
 					</div>
 
+					{/* Line chart - Only show if data exists */}
+					{hasTimeLog && <CpuUsageLineChart jobId={metaData.job_id} />}
+
 					{/* Suggestions */}
 					{suggestionData && <SuggestionCard suggestionData={suggestionData} />}
 				</div>
@@ -127,7 +162,7 @@ const JobDetailsPage = () => {
 
 	//! final render
 	return (
-		<div className="flex flex-col gap-3 w-full overflow-auto">
+		<div className="flex flex-col gap-3 w-full overflow-auto" style={{ paddingRight: "15px" }}>
 			{/* Breadcrumb */}
 			<RBreadCrumb
 				items={[

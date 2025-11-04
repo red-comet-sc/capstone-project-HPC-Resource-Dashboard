@@ -1,14 +1,15 @@
+from collections.abc import Sequence
 from typing import Any, Mapping, Optional
 
-from sqlalchemy import select, func
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.models import (
     Job,
+    JobGpuSnapshot,
+    JobResourceSnapshot,
     ResourceAllocation,
     ResourceUsage,
-    JobResourceSnapshot,
-    JobGpuSnapshot,
 )
 
 
@@ -54,7 +55,7 @@ def get_jobs_with_resources(db: Session, limit: int = 50):
 # Minimal repository functions
 
 
-def get_recent_jobs(db: Session, limit: int = 5) -> list[Job]:
+def get_recent_jobs(db: Session, limit: int = 5) -> Sequence[Job]:
     """Return jobs ordered by insertion time"""
     stmt = (
         select(Job)
@@ -65,7 +66,63 @@ def get_recent_jobs(db: Session, limit: int = 5) -> list[Job]:
         .order_by(Job.record_inserted_time.desc())
         .limit(limit)
     )
-    return list(db.execute(stmt).scalars().all())
+    return db.execute(stmt).scalars().all()
+
+
+def get_jobs(
+    db: Session,
+    *,
+    sort: str = "newest",
+    project: str | None = None,
+    project_name: str | None = None,
+    owner: str | None = None,
+    script: str | None = None,
+    queue: str | None = None,
+    search: str | None = None,
+) -> Sequence[Job]:
+    """
+    Fetch jobs with optional DB side filters and sorting.
+
+    Returns:
+        A list of Job ORM objects.
+    """
+
+    # Construct query
+    stmt = select(Job).options(
+        joinedload(Job.allocation),
+        joinedload(Job.usage),
+    )
+
+    if project:
+        stmt = stmt.where(Job.project == project)
+    if project_name:
+        stmt = stmt.where(Job.report_name == project_name)
+    if owner:
+        stmt = stmt.where(Job.job_owner == owner)
+    if script:
+        stmt = stmt.where(Job.job_script == script)
+    if queue:
+        stmt = stmt.where(Job.queue == queue)
+
+    if search:
+        pattern = f"%{search}%"
+        stmt = stmt.where(
+            or_(
+                Job.job_id.ilike(pattern),
+                Job.report_name.ilike(pattern),
+                Job.project.ilike(pattern),
+                Job.job_script.ilike(pattern),
+                Job.queue.ilike(pattern),
+                Job.job_owner.ilike(pattern),
+            )
+        )
+
+    if sort == "oldest":
+        stmt = stmt.order_by(Job.record_inserted_time.asc())
+    else:
+        stmt = stmt.order_by(Job.record_inserted_time.desc())
+
+    return db.execute(stmt).scalars().unique().all()
 
 
 def create_job_with_resources(

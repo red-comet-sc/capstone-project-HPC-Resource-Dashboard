@@ -48,6 +48,10 @@ def classify_waste_level(avg_pct: float | None) -> str:
     else:
         return "Low"
 
+# TODO: 
+# The waste level is used everywhere in the codebase.
+# It should be calculated when the record is created and then persisted.
+# This should be refactored ASAP.
 
 # API Endpoint
 @router.get("/{job_id}/resource-waste-analysis")

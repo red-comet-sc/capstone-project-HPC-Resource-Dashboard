@@ -15,6 +15,7 @@ export const useFileUpload = ({
 	onUploadComplete = null,
 	onUploadError = null,
 	maxFileSize = 200 * 1024 * 1024,
+	preferReturnMinimal = false,
 }) => {
 	// State management
 	const [jobScriptFile, setJobScriptFile] = useState(null);
@@ -265,7 +266,11 @@ export const useFileUpload = ({
 			// Call backend API to upload Job Script
 			console.log("Uploading Job Script:", jobScriptFile.file.name);
 			console.log("Project Name:", projectNameValue);
-			const jobResult = await jobsAPI.uploadJob(jobScriptFile.file, projectNameValue);
+			const jobResult = await jobsAPI.uploadJob(
+				jobScriptFile.file,
+				projectNameValue,
+				{ preferReturnMinimal }
+			);
 			console.log("Job uploaded successfully:", jobResult);
 
 			clearInterval(progressInterval);
@@ -287,6 +292,11 @@ export const useFileUpload = ({
 				// Navigate to job explorer
 				// TODO: curr: pass id by link, consider changing to passing state
 				const id = jobResult?.job_id || "";
+
+				if (preferReturnMinimal) {
+					onUploadComplete?.({ jobId: id, jobResult });
+					return;
+				}
 				if (id) {
 					console.log("Navigating to:", `/job-explorer/${id}`);
 					console.log("With state:", { jobResult });
@@ -303,6 +313,18 @@ export const useFileUpload = ({
 						},
 					});
 				}
+				if (!preferReturnMinimal) {
+					const id = jobResult?.job_id || "";
+					if (id) {
+						console.log("Navigating to:", `/job-explorer/${id}`);
+						console.log("With state:", { jobResult });
+						navigate(`/job-explorer/${id}`, { state: { jobResult } });
+					} else {
+						console.error("No job ID returned from API:", jobResult);
+						navigate(`/job-explorer`, { state: { jobResult } });
+					}
+				}
+
 			}, 500);
 		} catch (error) {
 			console.error("Upload failed:", error);
@@ -483,5 +505,6 @@ export const useFileUpload = ({
 
 		// Config
 		maxFileSize,
+		preferReturnMinimal,
 	};
 };

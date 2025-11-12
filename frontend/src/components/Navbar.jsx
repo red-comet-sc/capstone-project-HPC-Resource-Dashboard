@@ -23,11 +23,11 @@ const Navbar = () => {
 			icon: <Activity />,
 			path: "/job-explorer",
 		},
-		{
-			name: "Job Comparison",
-			icon: <GitCompare />,
-			path: "/job-comparison",
-		},
+		// {
+		// 	name: "Job Comparison",
+		// 	icon: <GitCompare />,
+		// 	path: "/job-comparison",
+		// },
 		{
 			name: "Heatmaps",
 			icon: <BarChart3 />,

@@ -1,4 +1,5 @@
-import React, { useMemo, useRef } from "react";
+// JobListingsTable.jsx (Updated)
+import React, { useMemo, useRef, useState } from "react"; // Import useState
 import { useNavigate } from "react-router-dom";
 import { useJobs } from "../../hooks/useJobListings";
 import { useResponsiveTable } from "@/hooks/useMediaQuery";
@@ -13,21 +14,18 @@ import {
 import { JobTableFilters } from "./TableFilters";
 import { JobTablePagination } from "./TablePagination";
 import { ViewToggleButton } from "./ViewToggleBtn";
-import RTable from "../reusables/RTable";
+
 import ExpandableTable from "./ExpandableTable";
 import { DropDownMetricsPanel } from "./DropDownMetricsPanel";
+import JobComparisonBar from "../JobComparisonBar";
 import "@/styles/jobExplorerPage.css";
 
-/**
- * Job Listings Table Component
- * Automatically switches between full and compact columns based on window width
- * - Full columns: > 1200px (normal desktop)
- * - Compact columns: ≤ 1200px (split-screen desktop)
- * - Manual toggle button to override auto-detection
- */
 const JobListingsTable = () => {
 	const navigate = useNavigate();
 	const tableRef = useRef(null);
+
+	// --- NEW: State for job comparison ---
+	const [selectedJobIds, setSelectedJobIds] = useState([]);
 
 	// responsive table hook
 	const { isCompact, toggleView, isNarrowScreen } = useResponsiveTable();
@@ -49,7 +47,6 @@ const JobListingsTable = () => {
 	} = useJobs();
 
 	// table page smooth transition hook
-	// choose cols based on narrow or not, keep memorised unless IsNarrow changes
 	const { displayData: displayJobs, isTransitioning } = usePageTransition(jobs, isLoading, 100);
 
 	// Memoize columns with expand icon
@@ -62,27 +59,67 @@ const JobListingsTable = () => {
 		return getColumnsWithExpand(baseColumns, true); // true = include expand column
 	}, [isCompact, navigate]);
 
-	// TODO: row click -> drop down view
 	// Render function for expanded content
-	// This function is memoized and doesn't cause rerenders
 	const renderExpandedContent = useMemo(() => {
-		return (job, onClose) => <DropDownMetricsPanel job={job} onClose={onClose} />;
-	}, []);
+		return (job, onClose) => (
+			<DropDownMetricsPanel
+				job={job}
+				onClose={onClose}
+				isCompact={isCompact}
+				isNarrowScreen={isNarrowScreen}
+			/>
+		);
+	}, [isCompact, isNarrowScreen]);
 
-	// / Handle page change with smooth scroll
+	// Handle page change with smooth scroll
 	const handlePageChange = (page) => {
-		// Scroll to table top smoothly
 		if (tableRef.current) {
 			smoothScrollToElement(tableRef.current, 20);
 		}
-
-		// Navigate to new page
 		goToPage(page);
 	};
 
-	const handleRowClick = (job) => {
-		console.log("Navigating to job:", job.jobId);
-		// navigate(`/job-explorer/${job.jobId}`);
+	// --- NEW: Handlers for job comparison ---
+
+	/**
+	 * Toggles the selection state for a given job ID.
+	 * Max 2 jobs can be selected.
+	 */
+	const handleToggleSelection = (jobId) => {
+		setSelectedJobIds((prevSelected) => {
+			const isSelected = prevSelected.includes(jobId);
+			if (isSelected) {
+				// Deselect
+				return prevSelected.filter((id) => id !== jobId);
+			} else {
+				// Select, but only if less than 2 are already selected
+				if (prevSelected.length < 2) {
+					return [...prevSelected, jobId];
+				}
+				// If 2 are already selected, just return the previous state
+				// (Could also show a toast notification here)
+				return prevSelected;
+			}
+		});
+	};
+
+	/**
+	 * Clears all selected jobs.
+	 */
+	const handleClearSelection = () => {
+		setSelectedJobIds([]);
+	};
+
+	/**
+	 * Navigates to the comparison page with the two selected job IDs.
+	 */
+	const handleCompare = () => {
+		if (selectedJobIds.length === 2) {
+			// Example route: /jobs/compare/id1/id2
+			navigate(`/jobs/compare/${selectedJobIds[0]}/${selectedJobIds[1]}`);
+			// Clear selection after navigating
+			setSelectedJobIds([]);
+		}
 	};
 
 	return (
@@ -117,7 +154,6 @@ const JobListingsTable = () => {
 						loading={isLoading}
 						error={error}
 						emptyMessage="No jobs found matching your filters"
-						onRowClick={handleRowClick}
 						className={!isCompact && isNarrowScreen ? "min-w-[1200px]" : ""}
 						renderExpandedContent={renderExpandedContent}
 						actions={
@@ -125,8 +161,12 @@ const JobListingsTable = () => {
 								filters={filters}
 								onFilterChange={updateFilters}
 								onClearFilters={clearFilters}
+								jobs={jobs}
 							/>
 						}
+						// --- NEW PROPS ---
+						selectedJobIds={selectedJobIds}
+						onToggleSelection={handleToggleSelection}
 					/>
 				</div>
 
@@ -144,6 +184,14 @@ const JobListingsTable = () => {
 					</div>
 				)}
 			</div>
+
+			{/* --- NEW: Comparison Bar --- */}
+			{/* This is rendered outside the 'card' so it can be fixed */}
+			<JobComparisonBar
+				selectedIds={selectedJobIds}
+				onCompare={handleCompare}
+				onClear={handleClearSelection}
+			/>
 		</div>
 	);
 };

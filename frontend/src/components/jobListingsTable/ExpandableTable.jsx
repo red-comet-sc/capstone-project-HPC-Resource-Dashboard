@@ -1,6 +1,7 @@
+// ExpandableTable.jsx (Updated)
 import React from "react";
 import { AlertCircle, RefreshCw } from "lucide-react";
-import ExpandableTableRow from "./ExpandableTableRows";
+import ExpandableTableRow from "./ExpandableTableRows"; // Note: Your filename is ExpandableTableRows.jsx
 
 /**
  * Reusable Table Component
@@ -10,9 +11,11 @@ import ExpandableTableRow from "./ExpandableTableRows";
  * @param {boolean} loading - Loading state
  * @param {string} error - Error message
  * @param {string} emptyMessage - Message when no data
- * @param {function} onRowClick - Callback when row is clicked
  * @param {node} actions - Optional action buttons/filters to show in header
  * @param {string} className - Additional CSS classes
+ * @param {Function} renderExpandedContent - Function to render expanded content
+ * @param {Array} selectedJobIds - (NEW) Array of selected row IDs
+ * @param {Function} onToggleSelection - (NEW) Callback to toggle row selection
  */
 const ExpandableTable = ({
 	title = null,
@@ -21,10 +24,12 @@ const ExpandableTable = ({
 	loading = false,
 	error = null,
 	emptyMessage = "No data found",
-	onRowClick = null,
 	actions = null,
 	className = "",
 	renderExpandedContent = null,
+	// --- NEW PROPS ---
+	selectedJobIds = [],
+	onToggleSelection = null,
 }) => {
 	return (
 		<div className={`card flex flex-col gap-8 w-full ${className}`}>
@@ -40,6 +45,7 @@ const ExpandableTable = ({
 			<div className="">
 				{/* Error State */}
 				{error && (
+					// ... (no changes in error state)
 					<div className="error-container">
 						<AlertCircle size={20} className="error-icon" />
 						<div className="error-content">
@@ -54,6 +60,7 @@ const ExpandableTable = ({
 
 				{/* Loading State */}
 				{loading && rows.length === 0 ? (
+					// ... (no changes in loading state)
 					<div className="loading-container">
 						<div className="loading-content">
 							<RefreshCw size={32} className="loading-icon" />
@@ -62,6 +69,7 @@ const ExpandableTable = ({
 					</div>
 				) : rows.length === 0 ? (
 					/* Empty State */
+					// ... (no changes in empty state)
 					<div className="empty-container">
 						<div className="empty-content">
 							<div className="empty-text">{emptyMessage}</div>
@@ -72,8 +80,12 @@ const ExpandableTable = ({
 					<div className="table-wrapper">
 						<table className="recent-uploads-table">
 							{/* Dynamic Column Widths */}
-							{columns.some((col) => col.width) && (
+							{(columns.some((col) => col.width) || onToggleSelection) && (
 								<colgroup>
+									{/* --- NEW: Selection Column --- */}
+									{onToggleSelection && (
+										<col style={{ width: "2.5rem" }} /> /* w-10 */
+									)}
 									{/* data cols */}
 									{columns.map((col, idx) => (
 										<col key={idx} style={{ width: col.width }} />
@@ -84,6 +96,8 @@ const ExpandableTable = ({
 							{/* Table Headers */}
 							<thead>
 								<tr>
+									{/* --- NEW: Selection Header (blank) --- */}
+									{onToggleSelection && <th className="w-10 pl-4 pr-2"></th>}
 									{columns.map((col, idx) => (
 										<th key={idx} className={col.headerClassName || ""}>
 											{col.header}
@@ -100,7 +114,9 @@ const ExpandableTable = ({
 										row={row}
 										columns={columns}
 										renderExpandedContent={renderExpandedContent}
-										onRowClick={onRowClick}
+										// --- NEW PROPS ---
+										isSelected={selectedJobIds.includes(row.jobId)}
+										onToggleSelection={onToggleSelection}
 									/>
 								))}
 							</tbody>

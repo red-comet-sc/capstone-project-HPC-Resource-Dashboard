@@ -89,3 +89,13 @@ export const getSUCostColor = (used, total) => {
 	if (used < total * 0.7) return "text-red-600";
 	return "text-emerald-600";
 };
+
+export const get3LevelColor = (value) => {
+	if (!value) {
+		return "text-gray-400";
+	}
+
+	if (value < 40) return "text-red-600";
+	if (value < 80) return "text-amber-600";
+	return "text-emerald-600";
+};

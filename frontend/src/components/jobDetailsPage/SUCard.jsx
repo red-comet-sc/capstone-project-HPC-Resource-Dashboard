@@ -13,19 +13,21 @@ const SUCard = ({ suStats }) => {
 				<div className="flex flex-col gap-1 text-left">
 					<div>
 						Service Unit Used / Charged:{" "}
-						<span
-							className={`font-semibold ${getSUCostColor(
-								suStats.su.total_used,
-								suStats.su.total_charged
-							)}`}
-						>
-							{suStats.su.total_used}
-						</span>
-						{" / "}
-						<span className="font-semibold">{suStats.su.total_charged}</span>
+						<div>
+							<span
+								className={`font-semibold ${getSUCostColor(
+									suStats.su.total_used,
+									suStats.su.total_charged
+								)}`}
+							>
+								{suStats.su.total_used}
+							</span>
+							{" / "}
+							<span className="font-semibold">{suStats.su.total_charged}</span>
+						</div>
 					</div>
 					<div>
-						Total Cost: <span className="font-semibold">${suStats.cost.total}</span>
+						Total Cost: <span className="font-semibold">${suStats.cost.total} AUD</span>
 					</div>
 					<div>
 						<span className="font-semibold">Wasted Cost</span>:{" "}
@@ -35,7 +37,7 @@ const SUCard = ({ suStats }) => {
 								suStats.cost.total
 							)}`}
 						>
-							${suStats.cost.wasted}
+							${suStats.cost.wasted} AUD
 						</span>
 					</div>
 				</div>
@@ -105,7 +107,7 @@ const SUCard = ({ suStats }) => {
 								className="bg-blue-50 border-l-2 border-blue-400 rounded text-blue-700 text-[11px] mt-1"
 								style={{ padding: "6px 8px" }}
 							>
-								<span className="font-medium">💡 Note:</span> You are charged for
+								<span className="font-medium">Note:</span> You are charged for
 								whichever is higher: CPU-based or Memory-based SU
 							</div>
 						</div>

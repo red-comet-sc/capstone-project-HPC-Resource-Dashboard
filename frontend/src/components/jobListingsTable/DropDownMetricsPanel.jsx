@@ -1,29 +1,22 @@
 import React from "react";
+import { Cpu, HardDrive, Clock, Database, CircleDollarSign, HandPlatter } from "lucide-react";
+import { useJobMetadata } from "../../hooks/useJobListings";
 import {
-	Cpu,
-	HardDrive,
-	Clock,
-	Activity,
-	TrendingUp,
-	Database,
-	Zap,
-	BarChart3,
-	ExternalLink,
-	AlertCircle,
-	RefreshCw,
-} from "lucide-react";
-import { useJobMetrics } from "../../hooks/useJobMerics";
-import DropDownMetricCard from "./DropDownMetricCard";
+	calcGadiCost,
+	getMetaStats,
+	calculateEnergyMetrics,
+} from "../../utils/jobDataTransformers";
 import { getWasteLevelClass, getStatusClass } from "../../utils/classScheme";
+import DropDownMetricCard from "./DropDownMetricCard";
 import DropDownWarningDiv from "./DropDownWarningDiv";
 
 /**
  * Job Metrics Panel - Expanded row content
  * Shows detailed metrics about a job
  */
-export const DropDownMetricsPanel = ({ job, onClose }) => {
+export const DropDownMetricsPanel = ({ job, onClose, isCompact, isNarrowScreen }) => {
 	// Fetch detailed metrics from API
-	const { metrics, isLoading, error, refetch } = useJobMetrics(job.jobId, true);
+	const { metadata, isLoading, error, refetch } = useJobMetadata(job.jobId, true);
 
 	// Loading state
 	if (isLoading) {
@@ -40,58 +33,104 @@ export const DropDownMetricsPanel = ({ job, onClose }) => {
 	}
 
 	// No metrics yet
-	if (!metrics) {
+	if (!metadata) {
 		return <DropDownWarningDiv errorCode="404" />;
 	}
+
+	const stats = getMetaStats(metadata);
+	const costStats = calcGadiCost(stats);
+	const energyStats = calculateEnergyMetrics(metadata);
+
+	// Determine grid class based on view mode
+	// Compact: always 2 columns
+	// Full: responsive (2 cols on mobile, 3 on tablet, 6 on desktop)
+	console.log("isCompact:", isCompact);
+	console.log("isNarrowScreen:", isNarrowScreen);
+	const gridClass =
+		isNarrowScreen && !isCompact
+			? "grid grid-cols-6 gap-4 w-full"
+			: isNarrowScreen && isCompact
+			? "grid grid-cols-3 gap-4 w-full"
+			: "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 w-full";
 
 	return (
 		<div className="flex w-full">
 			{/* empty div to help w styling */}
 			<div className="flex-1"></div>
-			{/* Metrics Grid */}
-			<div className="sm:flex-15 md:flex-25 flex w-full justify-between gap-4">
+			{/* Metrics Grid - dynamically adjust based on view mode */}
+			<div className={gridClass}>
 				{/* CPU Metrics */}
 				<DropDownMetricCard
 					icon={<Cpu size={18} />}
 					label="CPU Usage"
-					used={metrics.cpu.used}
-					requested={metrics.cpu.requested}
-					unit={metrics.cpu.unit}
-					efficiency={metrics.cpu.percentage}
-					color="blue"
+					used={metadata.cpu_stats.avg_active_cores}
+					requested={metadata.cpu_stats.allocated_cores}
+					efficiency={metadata.cpu_stats.pct}
 				/>
 				{/* Memory metrics */}
 				<DropDownMetricCard
 					icon={<HardDrive size={18} />}
 					label="Memory Usage"
-					used={metrics.memory.used}
-					requested={metrics.memory.requested}
-					unit={metrics.memory.unit}
-					efficiency={metrics.memory.percentage}
-					color="purple"
+					used={metadata.mem_stats.used_formatted}
+					requested={metadata.mem_stats.allocated_formatted}
+					efficiency={metadata.mem_stats.pct}
 				/>
 
 				{/* Walltime Metrics */}
 				<DropDownMetricCard
 					icon={<Clock size={18} />}
 					label="Walltime"
-					used={metrics.walltime.used}
-					requested={metrics.walltime.requested}
-					unit={metrics.walltime.unit}
-					efficiency={metrics.walltime.percentage}
-					color="green"
+					used={metadata.runtime_stats.used_formatted}
+					requested={metadata.runtime_stats.allocated_formatted}
+					efficiency={metadata.runtime_stats.pct}
 				/>
 
 				{/* FS Metrics */}
 				<DropDownMetricCard
 					icon={<Database size={18} />}
 					label="Storage"
-					used={metrics.storage.used}
-					requested={metrics.storage.requested}
-					unit={metrics.storage.unit}
-					efficiency={metrics.storage.percentage}
-					color="orange"
+					used={metadata.fs_stats.used_formatted}
+					requested={metadata.fs_stats.allocated_formatted}
+					efficiency={metadata.fs_stats.pct}
 				/>
+
+				{/* SU */}
+				<DropDownMetricCard
+					icon={<HandPlatter size={18} />}
+					label="Service Unit"
+					used={costStats.su.total_used}
+					requested={costStats.su.total_charged}
+					efficiency={(
+						(costStats.su.total_used / costStats.su.total_charged) *
+						100
+					).toFixed(2)}
+				/>
+				{/* Energy */}
+				<div className="flex flex-col gap-1 text-sm 2xl:text-base">
+					{/* header */}
+					<div
+						className={`flex gap-2 items-center bg-gray-300/30 rounded-md`}
+						style={{ padding: "4px" }}
+					>
+						<CircleDollarSign size={18} />
+						<span className="font-semibold">Energy</span>
+					</div>
+					{/* context */}
+					<div style={{ padding: "0 5px" }} className="text-xs">
+						<div className="text-wrap wrap-break-word">
+							Energy Consumed:
+							<div className="font-semibold">
+								{energyStats.total_energy_kwh.toFixed(2)} kWh
+							</div>
+						</div>
+						<div className="text-wrap wrap-break-word">
+							Energy Cost:
+							<div className="font-semibold">
+								${energyStats.total_cost_aud.toFixed(2)} AUD
+							</div>
+						</div>
+					</div>
+				</div>
 			</div>
 		</div>
 	);

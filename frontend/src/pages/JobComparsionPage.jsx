@@ -1,10 +1,17 @@
 import React from "react";
 import RBreadCrumb from "../components/reusables/RBreadCrumb";
+import ResultSection from "../components/jobComparePage/ResultSection";
 
 const JobComparsionPage = () => {
 	return (
-		<div>
-			<RBreadCrumb items={[{ name: "Home", path: "/" }, { name: "Job Compare Selector" }]} />
+		<div className="flex flex-col gap-4 justify-center w-full overflow">
+			<RBreadCrumb
+				items={[
+					{ name: "Home", path: "/" },
+					{ name: "Job Explorer", path: "/job-explorer" },
+					{ name: "Compare Result" },
+				]}
+			/>
 			<div className="header-container">
 				<div className="header-text">Job Comparisons</div>
 				<div className="header-info">
@@ -16,6 +23,10 @@ const JobComparsionPage = () => {
 						Select 2-4 jobs to compare their resource usage, efficiency, and costs.
 					</p>
 				</div>
+			</div>
+			{/* content */}
+			<div className="w-full flex justify-center">
+				<ResultSection />
 			</div>
 		</div>
 	);

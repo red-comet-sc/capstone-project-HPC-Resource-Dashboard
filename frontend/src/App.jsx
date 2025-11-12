@@ -33,8 +33,13 @@ function App() {
 						<Route path="/upload/next/:jobId" element={<UploadStep2 />} />
 						<Route path="/export" element={<ExportPage />} />
 						<Route path="/heatmaps" element={<HeatmapsPage />} />
-						<Route path="/job-comparison" element={<JobComparsionPage />} />
+						<Route
+							path="/jobs/compare/:jobId1/:jobId2"
+							element={<JobComparsionPage />}
+						/>
+						{/* <Route path="/job-comparison" element={<JobComparsionPage />} /> */}
 						<Route path="/job-explorer" element={<JobExplorerPage />} />
+						<Route path="/jobs" element={<JobExplorerPage />} />
 						<Route path="/settings" element={<SettingsPage />} />
 						<Route path="/job-explorer/:id" element={<JobDetailsPage />} />
 						{/* safety guard */}

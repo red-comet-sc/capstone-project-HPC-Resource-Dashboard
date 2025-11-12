@@ -30,7 +30,7 @@ export const JOB_TABLE_COLUMNS = (navigate) => [
 		header: "Job ID",
 		headerClassName: "job-listings-table-header",
 		accessor: "jobId",
-		width: "10%",
+		width: "15%",
 		render: (value) => (
 			<span
 				className="link font-mono job-listings-table-row underline hover:text-indigo-800"
@@ -47,7 +47,7 @@ export const JOB_TABLE_COLUMNS = (navigate) => [
 		header: "Job Name",
 		headerClassName: "job-listings-table-header",
 		accessor: "project_name",
-		width: "20%",
+		width: "12%",
 		render: (value, row) => (
 			<div className="flex flex-col cursor-default" title={value}>
 				<span className="job-listings-table-row truncate font-medium ">{value}</span>
@@ -59,7 +59,7 @@ export const JOB_TABLE_COLUMNS = (navigate) => [
 		header: "Script",
 		headerClassName: "job-listings-table-header",
 		accessor: "job_script",
-		width: "20%",
+		width: "15%",
 		render: (value) => (
 			<span className="font-mono text-gray-600 job-listings-table-row" title={value}>
 				{value}
@@ -70,7 +70,7 @@ export const JOB_TABLE_COLUMNS = (navigate) => [
 		header: "Queue",
 		headerClassName: "job-listings-table-header",
 		accessor: "queue",
-		width: "10%",
+		width: "15%",
 		render: (value) => (
 			<span className="job-listings-table-row" title={value}>
 				{value}
@@ -78,9 +78,20 @@ export const JOB_TABLE_COLUMNS = (navigate) => [
 		),
 	},
 	{
-		header: "Start Time",
+		header: "Exec Time",
 		headerClassName: "job-listings-table-header",
 		accessor: "start_time",
+		width: "12%",
+		render: (value) => (
+			<span className="job-listings-table-row" title={formatDateTime(value)}>
+				{formatShortDate(value)}
+			</span>
+		),
+	},
+	{
+		header: "Upload Time",
+		headerClassName: "job-listings-table-header",
+		accessor: "upload_time",
 		width: "12%",
 		render: (value) => (
 			<span className="job-listings-table-row" title={formatDateTime(value)}>
@@ -107,14 +118,6 @@ export const JOB_TABLE_COLUMNS = (navigate) => [
 		cellClassName: "job-listings-table-row",
 		render: (value) => <span className={getWasteLevelClass(value)}>{value}</span>,
 	},
-	{
-		header: "Status",
-		accessor: "status",
-		width: "13%",
-		headerClassName: "job-listings-table-header",
-		cellClassName: "job-listings-table-row",
-		render: (value) => <span className={getStatusClass(value)}>{value}</span>,
-	},
 ];
 
 /**
@@ -139,9 +142,21 @@ export const COMPACT_JOB_TABLE_COLUMNS = (navigate) => [
 		),
 	},
 	{
-		header: "Start Time",
+		header: "Job Name",
 		headerClassName: "job-listings-table-header",
-		accessor: "start_time",
+		accessor: "project_name",
+		width: "20%",
+		render: (value, row) => (
+			<div className="flex flex-col cursor-default" title={value}>
+				<span className="job-listings-table-row truncate font-medium ">{value}</span>
+				<span className="text-xs text-gray-500">{row.project}</span>
+			</div>
+		),
+	},
+	{
+		header: "Upload Time",
+		headerClassName: "job-listings-table-header",
+		accessor: "upload_time",
 		width: "20%",
 		render: (value) => (
 			<span className="job-listings-table-row" title={formatDateTime(value)}>
@@ -153,7 +168,7 @@ export const COMPACT_JOB_TABLE_COLUMNS = (navigate) => [
 		header: "Queue",
 		headerClassName: "job-listings-table-header",
 		accessor: "queue",
-		width: "15%",
+		width: "20%",
 		render: (value) => (
 			<span className="job-listings-table-row" title={value}>
 				{value}
@@ -167,14 +182,6 @@ export const COMPACT_JOB_TABLE_COLUMNS = (navigate) => [
 		headerClassName: "job-listings-table-header",
 		cellClassName: "job-listings-table-row",
 		render: (value) => <span className={getWasteLevelClass(value)}>{value}</span>,
-	},
-	{
-		header: "Status",
-		accessor: "status",
-		width: "20%",
-		headerClassName: "job-listings-table-header",
-		cellClassName: "job-listings-table-row",
-		render: (value) => <span className={getStatusClass(value)}>{value}</span>,
 	},
 ];
 
@@ -194,29 +201,10 @@ export const getColumnsWithExpand = (columns, includeExpand = true) => {
 /**
  * Filter options configuration
  */
-export const FILTER_OPTIONS = {
-	wasteLevels: [
-		{ value: "Low", label: "🟢 Low", emoji: "🟢" },
-		{ value: "Medium", label: "🟡 Medium", emoji: "🟡" },
-		{ value: "High", label: "🔴 High", emoji: "🔴" },
-	],
-	statuses: [
-		{ value: "completed", label: "✅ Completed", emoji: "✅" },
-		{ value: "failed", label: "❌ Failed", emoji: "❌" },
-		{ value: "timeout", label: "⏱️ Timeout", emoji: "⏱️" },
-	],
-	projects: [
-		{ value: "fy29", label: "fy29" },
-		{ value: "abl2", label: "abl2" },
-		{ value: "wx78", label: "wx78" },
-		{ value: "gb02", label: "gb02" },
-		{ value: "ml45", label: "ml45" },
-	],
-	sortOptions: [
-		{ value: "newest", label: "⬇️ Newest First" },
-		{ value: "oldest", label: "⬆️ Oldest First" },
-		{ value: "waste_desc", label: "🔴 Most Wasteful" },
-		{ value: "waste_asc", label: "🟢 Most Efficient" },
-		{ value: "project_az", label: "📁 Project A-Z" },
-	],
-};
+export const SORT_OPTIONS = [
+	{ value: "newest", label: "Newest First" },
+	{ value: "oldest", label: "Oldest First" },
+	// { value: "waste_desc", label: "🔴 Most Wasteful" },
+	// { value: "waste_asc", label: "🟢 Most Efficient" },
+	// { value: "project_az", label: "📁 Project A-Z" },
+];

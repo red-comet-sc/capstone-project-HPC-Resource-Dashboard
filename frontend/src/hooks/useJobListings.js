@@ -1,6 +1,9 @@
 import { useState, useEffect, useCallback } from "react";
-import { jobsApi } from "../api/jobListingsApi";
-import { API_CONFIG } from "../config/apiConfig";
+
+import { fetchJobs as fetchJobsService } from "../services/jobsListingService";
+import { fetchJobMetadata as fetchJobMetadataService } from "../services/dropDownMetricsService";
+
+const DEFAULT_PAGE_SIZE = 10;
 
 /**
  * Custom hook for fetching and managing jobs
@@ -11,7 +14,7 @@ export const useJobs = (initialFilters = {}) => {
 		currentPage: 1,
 		totalPages: 1,
 		totalItems: 0,
-		itemsPerPage: API_CONFIG.DEFAULT_PAGE_SIZE,
+		itemsPerPage: DEFAULT_PAGE_SIZE,
 		hasNext: false,
 		hasPrevious: false,
 	});
@@ -37,9 +40,9 @@ export const useJobs = (initialFilters = {}) => {
 		setError(null);
 
 		try {
-			const data = await jobsApi.getJobs(filters.page, API_CONFIG.DEFAULT_PAGE_SIZE, filters);
+			const data = await fetchJobsService(filters.page, DEFAULT_PAGE_SIZE, filters);
 
-			setJobs(data.jobs);
+			setJobs(data.jobs || []);
 			setPagination(data.pagination);
 		} catch (err) {
 			setError(err.message);
@@ -100,5 +103,52 @@ export const useJobs = (initialFilters = {}) => {
 		clearFilters,
 		retry,
 		refetch: fetchJobs,
+	};
+};
+
+export const useJobMetadata = (jobId, enabled = true) => {
+	const [metadata, setMetadata] = useState(null);
+	const [isLoading, setIsLoading] = useState(false);
+	const [error, setError] = useState(null);
+
+	// Fetch metadata
+	const fetchMetadata = useCallback(async () => {
+		if (!jobId) {
+			setError("Job ID is required");
+			return;
+		}
+
+		setIsLoading(true);
+		setError(null);
+
+		try {
+			const data = await fetchJobMetadataService(jobId);
+			setMetadata(data);
+		} catch (err) {
+			setError(err.message);
+			console.error(`Error fetching metadata for job ${jobId}:`, err);
+			setMetadata(null);
+		} finally {
+			setIsLoading(false);
+		}
+	}, [jobId]);
+
+	// Auto-fetch when jobId changes (if enabled)
+	useEffect(() => {
+		if (enabled && jobId) {
+			fetchMetadata();
+		}
+	}, [jobId, enabled, fetchMetadata]);
+
+	// Refetch function
+	const refetch = useCallback(() => {
+		fetchMetadata();
+	}, [fetchMetadata]);
+
+	return {
+		metadata,
+		isLoading,
+		error,
+		refetch,
 	};
 };

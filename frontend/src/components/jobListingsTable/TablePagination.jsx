@@ -48,10 +48,6 @@ export const JobTablePagination = ({ pagination, onPageChange }) => {
 		return pages;
 	};
 
-	if (totalPages <= 1) {
-		return null; // Don't show pagination if only 1 page
-	}
-
 	return (
 		<div className="flex justify-between text-sm p-6">
 			{/* Info Text */}

@@ -190,6 +190,44 @@ def calculate_runtime_stats(
     }
 
 
+def build_gpu_stats(usage, allocation) -> dict | None:
+    """
+    Retrive GPU statistics from meta data.
+    """
+    if not usage or not allocation:
+        return None
+
+    ngpus = allocation.ngpus
+    gpu_pct = usage.gpu_percent
+    if ngpus in (None, 0) or gpu_pct is None:
+        return None
+    avg_pct = round(gpu_pct / ngpus, 2)
+    return {"ngpus": ngpus, "pct": avg_pct}
+
+
+def build_gpu_mem_stats(usage, allocation) -> dict | None:
+    """
+    Retrive GPU statistics from usage and allocation data.
+    """
+    if not usage or not allocation:
+        return None
+
+    used_bytes = usage.gpu_mem_bytes
+    allocated_bytes = allocation.gpu_mem
+
+    if used_bytes is None or allocated_bytes in (None, 0):
+        return None
+
+    pct = round((used_bytes / allocated_bytes) * 100, 2)
+    return {
+        "used_bytes": used_bytes,
+        "used_formatted": format_bytes(used_bytes),
+        "allocated_bytes": allocated_bytes,
+        "allocated_formatted": format_bytes(allocated_bytes),
+        "pct": pct,
+    }
+
+
 def _format_mapping(
     raw: dict[str, int | float | None],
     formatters: dict[str, Callable[[int], str | None]],
@@ -240,6 +278,8 @@ def get_job_metadata(job_id: str, db: Session = Depends(get_db)):
     mem_stats_raw = calculate_mem_stats(job.usage, job.allocation)
     fs_stats_raw = calculate_fs_stats(job.usage, job.allocation)
     runtime_stats_raw = calculate_runtime_stats(job.usage, job.allocation)
+    gpu_stats = build_gpu_stats(job.usage, job.allocation)
+    gpu_mem_stats = build_gpu_mem_stats(job.usage, job.allocation)
 
     # Always include both raw and formatted values
     mem_stats = None
@@ -298,8 +338,8 @@ def get_job_metadata(job_id: str, db: Session = Depends(get_db)):
     energy_kwh: float | None = None
     try:
         PUE = float(os.getenv("ENERGY_PUE", "1.2"))
-        CPU_W = float(os.getenv("ENERGY_CPU_W_PER_CORE", "10"))            # Watts per core
-        GPU_W = float(os.getenv("ENERGY_GPU_W_PER_BOARD", "300"))          # Watts per GPU
+        CPU_W = float(os.getenv("ENERGY_CPU_W_PER_CORE", "10"))  # Watts per core
+        GPU_W = float(os.getenv("ENERGY_GPU_W_PER_BOARD", "300"))  # Watts per GPU
 
         # CPU component
         cpu_kwh = 0.0
@@ -371,6 +411,8 @@ def get_job_metadata(job_id: str, db: Session = Depends(get_db)):
         "mem_stats": mem_stats,
         "fs_stats": fs_stats,
         "runtime_stats": runtime_stats,
+        "gpu_stats": gpu_stats,
+        "gpu_mem_stats": gpu_mem_stats,
     }
 
 

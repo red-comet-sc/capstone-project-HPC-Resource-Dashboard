@@ -9,6 +9,7 @@ import {
 	Cpu,
 	HardDrive,
 	Database,
+	Zap, // For GPU icon
 } from "lucide-react";
 import { getWasteLevelClass, get3LevelColor } from "../../utils/classScheme";
 import { formatDateTime } from "../../utils/tableDataFormatters";
@@ -100,7 +101,7 @@ const ComparisonRow = ({ label, value1, value2, unit = "", icon: Icon, color = t
 
 	return (
 		<div
-			className="grid grid-cols-3 gap-6 hover:bg-indigo-50/50 transition-colors duration-300 border-b border-gray-100 last:border-0"
+			className="grid grid-cols-3 gap-6 hover:bg-[var(--table-row-hover-bg)] transition-colors duration-200 border-b border-gray-100 last:border-0 rounded-lg"
 			style={{ padding: "5px 10px", margin: "0 15px" }}
 		>
 			{/* Label Column */}
@@ -119,14 +120,23 @@ const ComparisonRow = ({ label, value1, value2, unit = "", icon: Icon, color = t
 								: value1Higher
 								? "text-emerald-700"
 								: "text-red-700"
-							: "text-black"
+							: "text-[var(--app-fg)]"
 					}`}
 				>
-					{value1 ?? <span className="text-gray-400 font-normal">N/A</span>}
-					{value1 != null && unit && (
-						<span className="text-sm font-semibold" style={{ marginLeft: "3px" }}>
-							{unit}
-						</span>
+					{value1 != null ? (
+						<>
+							{value1}
+							{unit && (
+								<span
+									className="text-sm font-semibold"
+									style={{ marginLeft: "3px" }}
+								>
+									{unit}
+								</span>
+							)}
+						</>
+					) : (
+						<span className="text-[var(--muted-fg)] font-normal">N/A</span>
 					)}
 				</span>
 			</div>
@@ -141,14 +151,23 @@ const ComparisonRow = ({ label, value1, value2, unit = "", icon: Icon, color = t
 								: value2Higher
 								? "text-emerald-700"
 								: "text-red-700"
-							: "text-black"
+							: "text-[var(--app-fg)]"
 					}`}
 				>
-					{value2 ?? <span className="text-gray-400 font-normal">N/A</span>}
-					{value2 != null && unit && (
-						<span className="text-sm font-semibold" style={{ marginLeft: "3px" }}>
-							{unit}
-						</span>
+					{value2 != null ? (
+						<>
+							{value2}
+							{unit && (
+								<span
+									className="text-sm font-semibold"
+									style={{ marginLeft: "3px" }}
+								>
+									{unit}
+								</span>
+							)}
+						</>
+					) : (
+						<span className="text-[var(--muted-fg)] font-normal">N/A</span>
 					)}
 				</span>
 			</div>
@@ -160,8 +179,8 @@ const ComparisonRow = ({ label, value1, value2, unit = "", icon: Icon, color = t
  * A section header for grouping comparisons
  */
 const ComparisonSection = ({ title, icon: Icon }) => (
-	<div style={{ margin: "5px 25px" }}>
-		<div className="flex items-center gap-3 pb-3 border-b-2 border-gray-200">
+	<div style={{ padding: "15px 20px 0px 20px", margin: "5px" }}>
+		<div className="flex items-center gap-3 border-b-2 border-gray-200">
 			{Icon && <Icon size={22} className="text-gray-600" />}
 			<h3 className="text-xl font-bold text-gray-900">{title}</h3>
 		</div>
@@ -194,7 +213,6 @@ const JobInfoCard = ({ job, waste, position }) => {
 				</span>
 			</div>
 			<h3 className="text-lg font-bold text-gray-900 truncate">{job.project_name}</h3>
-			{/* FIX: Incorrect onClick usage - should use proper click handler */}
 			<p
 				className="text-xs font-mono text-gray-500 bg-gray-100 rounded inline-block cursor-pointer hover:bg-gray-200 transition-colors "
 				onClick={() => navigate(`/job-explorer/${job.job_id}`)}
@@ -332,6 +350,13 @@ const ResultSection = () => {
 		);
 	}
 
+	// Check if either job has GPU stats (to determine if we should show GPU section)
+	const hasGpuStats =
+		(job1.gpu_stats && job1.gpu_stats.ngpus > 0) ||
+		(job2.gpu_stats && job2.gpu_stats.ngpus > 0) ||
+		job1.gpu_mem_stats ||
+		job2.gpu_mem_stats;
+
 	return (
 		<div className="w-full flex flex-col gap-4 max-w-7xl justify-center items-center">
 			{/* Job Info Cards */}
@@ -427,6 +452,43 @@ const ResultSection = () => {
 					value2={job2.cpu_stats?.pct}
 					unit="%"
 				/>
+
+				{/* GPU Stats Section - Only show if at least one job has GPU */}
+				{hasGpuStats && (
+					<>
+						<ComparisonSection title="GPU Statistics" />
+						<ComparisonRow
+							label="Number of GPUs"
+							value1={job1.gpu_stats?.ngpus}
+							value2={job2.gpu_stats?.ngpus}
+							color={false}
+						/>
+						<ComparisonRow
+							label="GPU Utilization"
+							value1={job1.gpu_stats?.pct}
+							value2={job2.gpu_stats?.pct}
+							unit="%"
+						/>
+						<ComparisonRow
+							label="GPU Memory Used"
+							value1={job1.gpu_mem_stats?.used_formatted}
+							value2={job2.gpu_mem_stats?.used_formatted}
+							color={false}
+						/>
+						<ComparisonRow
+							label="GPU Memory Allocated"
+							value1={job1.gpu_mem_stats?.allocated_formatted}
+							value2={job2.gpu_mem_stats?.allocated_formatted}
+							color={false}
+						/>
+						<ComparisonRow
+							label="GPU Memory Utilization"
+							value1={job1.gpu_mem_stats?.pct}
+							value2={job2.gpu_mem_stats?.pct}
+							unit="%"
+						/>
+					</>
+				)}
 
 				{/* Memory Stats Section */}
 				<ComparisonSection title="Memory Statistics" />

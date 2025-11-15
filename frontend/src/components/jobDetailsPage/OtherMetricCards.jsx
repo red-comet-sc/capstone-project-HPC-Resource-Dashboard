@@ -11,7 +11,7 @@ const OtherMetricCards = ({ metaData }) => {
 	return (
 		<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
 			<QueueCard queue={metaData.queue} queueTime={metaData.queue_time} />
-			<SUCard suStats={suStats} />
+			<SUCard metaData={metaData} />
 			<EnergyCard metaData={metaData} />
 		</div>
 	);

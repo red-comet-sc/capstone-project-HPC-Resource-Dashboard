@@ -1,34 +1,41 @@
 import React, { useState } from "react";
 import ResourceAllocationChart from "./ResourceAllocationChart";
-import { Cpu, HardDrive, Clock, Database } from "lucide-react";
+import { Cpu, HardDrive, Clock, Database, MemoryStick } from "lucide-react";
 
 const METRICS_CONFIG = [
 	{
 		id: "cpu",
 		icon: <Cpu size={20} />,
 		label: "CPU",
-		title: "CPU Cores Requested vs Allocated",
+		title: "CPU Cores Requested vs Actually Used",
 		textY: "CPU Cores",
+	},
+	{
+		id: "gpu",
+		icon: <MemoryStick size={20} />,
+		label: "GPU",
+		title: "GPU Cores Requested vs Actually Used",
+		textY: "GPU Cores",
 	},
 	{
 		id: "memory",
 		icon: <HardDrive size={20} />,
 		label: "Memory",
-		title: "Memory Requested vs Allocated",
+		title: "Memory Requested vs Actually Used",
 		textY: "Memory Bytes",
 	},
 	{
 		id: "walltime",
 		icon: <Clock size={20} />,
 		label: "Walltime",
-		title: "Walltime Requested vs Allocated",
+		title: "Walltime Requested vs Actually Used",
 		textY: "Time",
 	},
 	{
 		id: "storage",
 		icon: <Database size={20} />,
 		label: "Storage",
-		title: "Storage Requested vs Allocated",
+		title: "Storage Requested vs Actually Used",
 		textY: "Storage Bytes",
 	},
 ];
@@ -38,7 +45,7 @@ const TabbedCard = ({ metrics = METRICS_CONFIG, data }) => {
 	const activeMetric = metrics.find((metric) => metric.id === activeTab);
 
 	return (
-		<div className="w-full shadow-lg shadow-indigo-100/50">
+		<div className="w-full ">
 			{/* Tab Container */}
 			<div className="pt-2 px-2 rounded-t-lg">
 				<div className="flex gap-2">
@@ -59,7 +66,7 @@ const TabbedCard = ({ metrics = METRICS_CONFIG, data }) => {
                                     min-w-[140px]
                                     ${
 										isActive
-											? "bg-white text-slate-800  z-10 font-semibold rounded-t-xl"
+											? "bg-[var(--card-bg)] text-[var(--card-fg)]  z-10 font-semibold rounded-t-xl"
 											: "bg-gray-100 text-slate-600 hover:bg-indigo-300/30 rounded-t-lg"
 									}
                                 `}
@@ -83,7 +90,10 @@ const TabbedCard = ({ metrics = METRICS_CONFIG, data }) => {
 			</div>
 
 			{/* Tab Content */}
-			<div className="bg-white rounded-b-lg" style={{ paddingTop: "20px" }}>
+			<div
+				className="bg-[var(--card-bg)] rounded-b-lg shadow-[var(--card-shadow)] hover:shadow-[var(--card-shadow-hover)]"
+				style={{ paddingTop: "20px" }}
+			>
 				{activeMetric && (
 					<ResourceAllocationChart
 						jobData={data[activeMetric.id]}

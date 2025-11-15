@@ -1,253 +1,379 @@
 // frontend/src/pages/SettingsPage.jsx
-import React, { useMemo, useState, useEffect } from "react";
-import apiClient from "../api/client";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import apiClient, { jobsAPI } from "../api/client";
 import {
-  Trash2,
-  ShieldAlert,
-  CheckCircle2,
-  XCircle,
-  Info,
-  Settings as SettingsIcon,
-  AlertTriangle,
-  Lock,
-  Unlock,
+	Trash2,
+	ShieldAlert,
+	CheckCircle2,
+	XCircle,
+	Info,
+	Settings as SettingsIcon,
+	AlertTriangle,
+	RefreshCw,
 } from "lucide-react";
+import RBreadCrumb from "../components/reusables/RBreadCrumb";
+import { FilterDropdown } from "../components/jobListingsTable/FilterDropdown";
+
+// Drop-down option: Number of recently uploaded items
+const LIMIT_OPTIONS = [
+	{ value: "5", label: "5" },
+	{ value: "10", label: "10" },
+	{ value: "20", label: "20" },
+	{ value: "50", label: "50" },
+];
 
 const SettingsPage = () => {
-  const [jobId, setJobId] = useState("");
-  const [confirm, setConfirm] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [msg, setMsg] = useState(null);
-  const [err, setErr] = useState(null);
-  const [inputFocused, setInputFocused] = useState(false);
+	// Recent Job List
+	const [rows, setRows] = useState([]);
+	const [listLoading, setListLoading] = useState(false);
+	const [limit, setLimit] = useState(10);
 
-  const canDelete = useMemo(
-    () => jobId.trim().length > 0 && confirm && !loading,
-    [jobId, confirm, loading]
-  );
+	// Delete related
+	const [selectedJobId, setSelectedJobId] = useState("");
+	const [confirm, setConfirm] = useState(false);
+	const [deleting, setDeleting] = useState(false);
 
-  const resetFeedback = () => {
-    setMsg(null);
-    setErr(null);
-  };
+	// hints
+	const [msg, setMsg] = useState(null);
+	const [err, setErr] = useState(null);
 
-  useEffect(() => {
-    if (msg || err) {
-      const timer = setTimeout(() => resetFeedback(), 5000);
-      return () => clearTimeout(timer);
-    }
-  }, [msg, err]);
+	const busy = listLoading || deleting;
 
-  const handleDelete = async () => {
-    resetFeedback();
-    const id = jobId.trim();
-    if (!id) {
-      setErr("Please enter a Job ID.");
-      return;
-    }
-    if (!confirm) {
-      setErr("Please tick the confirmation checkbox.");
-      return;
-    }
-    setLoading(true);
-    try {
-      await apiClient.jobs.deleteJob(id);
-      setMsg(`Job ${id} has been deleted successfully.`);
-      setJobId("");
-      setConfirm(false);
-    } catch (e) {
-      const detail = e?.message || "Deletion failed.";
-      setErr(`Failed to delete job: ${detail}`);
-    } finally {
-      setLoading(false);
-    }
-  };
+	const resetFeedback = () => {
+		setMsg(null);
+		setErr(null);
+	};
 
-  const onKeyDown = (e) => {
-    if (e.key === "Enter" && canDelete) {
-      e.preventDefault();
-      handleDelete();
-    }
-  };
+	const canDelete = useMemo(
+		() => !!selectedJobId && confirm && !deleting,
+		[selectedJobId, confirm, deleting]
+	);
 
-  const clearInput = () => {
-    setJobId("");
-    setConfirm(false);
-    resetFeedback();
-  };
+	// Convert to table rows
+	const normalize = (item) => {
+		const id = String(item.id ?? item.job_id ?? "");
+		const info = item.info || item.metadata || {};
 
-  return (
-    <div className="flex flex-col gap-8 overflow-auto pb-10">
-      {/* Header —— 与 ExportPage 对齐 */}
-      <div className="header-container">
-        <h1 className="header-text flex items-center gap-2">
-          <SettingsIcon className="w-6 h-6 text-indigo-600" />
-          Settings
-        </h1>
-        <div className="header-info">
-          <p className="p-info">Manage your HPC job data and system preferences.</p>
-          <p className="p-info">
-            Configure cleanup and deletion options.
-          </p>
-        </div>
-      </div>
+		const jobName = info.job_name || "-";
+		const project = info.project || "-";
 
-      {/* 主卡片 —— 与 ExportPage 使用同样的卡片宽度与层级 */}
-      <div className="card mt-2 max-w-3xl w-full mx-auto text-left">
-        <h2 className="text-xl font-semibold text-gray-900 mb-1">Danger Zone</h2>
-        <p className="text-gray-600 mb-4">
-          Permanently delete a job from the database.{" "}
-          <span className="font-medium text-red-600">This action cannot be undone.</span>
-        </p>
+		let resources = "-";
+		const res = info.resources;
+		if (res) {
+			const parts = [];
+			if (res.ncpus != null) parts.push(`${res.ncpus} CPUs`);
+			if (res.mem_bytes) parts.push(`${res.mem_bytes}`);
+			if (res.walltime_seconds) parts.push(`${res.walltime_seconds}`);
+			if (parts.length > 0) resources = parts.join(" · ");
+		}
 
-        {/* 警示条（与 ExportPage 的 alert 风格保持一致） */}
-        <div className="alert alert-danger mb-6">
-          <ShieldAlert className="w-5 h-5" />
-          <div>
-            <div className="font-semibold">Irreversible Action</div>
-            <div className="text-sm">
-              Deleting a job removes all associated logs, metrics, and generated reports.
-            </div>
-          </div>
-        </div>
+		const uploadTime = info.upload_time || info.created_at || "-";
+		const waste_level = info.overall_level || "-";
 
-        {/* 表单区：使用与 ExportPage 相同的 grid 对齐方式 */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-          {/* Job ID 标签 */}
-          <label className="md:col-span-3 text-gray-700 font-medium flex items-center gap-2">
-            <Lock className={`w-4 h-4 ${inputFocused ? "text-indigo-600" : "text-gray-400"}`} />
-            Job ID to Delete
-          </label>
+		return { id, jobName, project, resources, uploadTime, waste_level };
+	};
 
-          {/* 输入框 */}
-          <div className="md:col-span-9">
-            <div className="relative">
-              <input
-                type="text"
-                value={jobId}
-                onChange={(e) => setJobId(e.target.value)}
-                onKeyDown={onKeyDown}
-                onFocus={() => setInputFocused(true)}
-                onBlur={() => setInputFocused(false)}
-                placeholder="e.g., 150844809.gadi-pbs"
-                className={`w-full px-3 py-2 rounded-lg border outline-none transition-all
-                ${inputFocused ? "border-indigo-500 ring-1 ring-indigo-200 bg-white" : "border-gray-300 bg-gray-50 hover:border-gray-400"}`}
-                aria-label="Job ID"
-                disabled={loading}
-              />
-              {jobId && (
-                <button
-                  type="button"
-                  onClick={clearInput}
-                  className="absolute inset-y-0 right-2 my-auto h-7 px-2 rounded-md text-xs text-gray-600 hover:bg-gray-200"
-                  aria-label="Clear Job ID"
-                >
-                  Clear
-                </button>
-              )}
-            </div>
-          </div>
+	const fmtDateTime = (iso) => {
+		if (!iso || iso === "-") return "-";
+		try {
+			const d = new Date(iso);
+			const p = (n) => String(n).padStart(2, "0");
+			return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(
+				d.getHours()
+			)}:${p(d.getMinutes())}`;
+		} catch {
+			return iso;
+		}
+	};
 
-          {/* 说明条 */}
-          <div className="md:col-span-12">
-            <div className="flex items-start gap-3 p-3 bg-amber-50 border border-amber-200 rounded-lg leading-snug">
-              <AlertTriangle className="w-5 h-5 text-amber-600 mt-0.5 flex-shrink-0" />
-              <div className="text-sm text-amber-800">
-                <strong className="font-semibold">Warning:</strong> This will permanently remove all data associated with this job.
-              </div>
-            </div>
-          </div>
+	// Pull recent jobs
+	const fetchRows = useCallback(async () => {
+		resetFeedback();
+		setListLoading(true);
+		try {
+			const data = await jobsAPI.listRecent(Math.min(Math.max(limit, 1), 50));
+			const list = Array.isArray(data) ? data : data?.items ?? [];
+			const normalized = list.map(normalize);
+			setRows(normalized);
 
-          {/* 勾选确认 */}
-          <div className="md:col-span-12">
-            <label
-              className={`flex items-center gap-3 p-4 rounded-lg border cursor-pointer transition-all
-              ${confirm ? "bg-red-50 border-red-300" : "bg-white border-gray-200 hover:border-gray-300"}`}
-            >
-              <input
-                type="checkbox"
-                checked={confirm}
-                onChange={(e) => setConfirm(e.target.checked)}
-                className="w-5 h-5 text-red-600 rounded focus:ring-red-500 focus:ring-offset-2 focus:ring-2"
-                disabled={loading}
-              />
-              <span className={`text-sm font-medium ${confirm ? "text-red-700" : "text-gray-700"}`}>
-                {confirm ? (
-                  <span className="flex items-center gap-2">
-                    <Unlock className="w-4 h-4" />
-                    Confirmed — Ready to delete
-                  </span>
-                ) : (
-                  <span className="flex items-center gap-2">
-                    <Lock className="w-4 h-4" />
-                    I understand this action is permanent
-                  </span>
-                )}
-              </span>
-            </label>
-          </div>
-        </div>
+			setSelectedJobId((prev) => (normalized.some((r) => r.id === prev) ? prev : ""));
+		} catch (e) {
+			const message = e?.message || "Failed to load recent jobs.";
+			setErr(message);
+			setRows([]);
+			setSelectedJobId("");
+		} finally {
+			setListLoading(false);
+		}
+	}, [limit]);
 
-        {/* 操作按钮 —— 与 ExportPage 的主操作一致（左图标 + 文案） */}
-        <div className="flex items-center gap-3 mt-6">
-          <button
-            onClick={handleDelete}
-            disabled={!canDelete}
-            className={`btn ${canDelete ? "btn-danger" : "bg-gray-300 text-gray-500 cursor-not-allowed opacity-60"} inline-flex items-center gap-2`}
-            title="Permanently delete this job"
-          >
-            {loading ? (
-              <>
-                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                Deleting...
-              </>
-            ) : (
-              <>
-                <Trash2 className="w-4 h-4" />
-                Delete Job Permanently
-              </>
-            )}
-          </button>
-          <span className="text-gray-500 text-sm">
-            This cannot be undone.
-          </span>
-        </div>
+	useEffect(() => {
+		fetchRows();
+	}, [fetchRows]);
 
-        {/* 反馈条 —— 与 ExportPage 信息/错误提示同层级 */}
-        {(msg || err) && (
-          <div className="mt-6">
-            {msg && (
-              <div className="alert alert-success">
-                <CheckCircle2 className="w-5 h-5" />
-                <div className="text-sm">{msg}</div>
-              </div>
-            )}
-            {err && (
-              <div className="alert alert-danger">
-                <XCircle className="w-5 h-5" />
-                <div className="text-sm">{err}</div>
-              </div>
-            )}
-          </div>
-        )}
-      </div>
+	// Delete the currently selected Job
+	const handleDelete = async () => {
+		resetFeedback();
+		const id = selectedJobId.trim();
+		if (!id) {
+			setErr("Please select a job to delete.");
+			return;
+		}
+		if (!confirm) {
+			setErr("Please tick the confirmation checkbox.");
+			return;
+		}
 
-      {/* 帮助区 —— 与 ExportPage 的“Tip/Info”统一为信息卡片 */}
-      <div className="card max-w-3xl w-full mx-auto text-left">
-        <div className="alert alert-info">
-          <Info className="w-5 h-5" />
-          <div className="text-sm">
-            <div className="font-semibold mb-0.5">Need help finding Job IDs?</div>
-            <p>
-              You can find Job IDs on the{" "}
-              <a href="/" className="link-text font-medium">Home page</a> in the <strong>Recent Uploads</strong> table, or browse all jobs in the{" "}
-              <a href="/job-explorer" className="link-text font-medium">Job Explorer</a>.
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+		setDeleting(true);
+		try {
+			await apiClient.jobs.deleteJob(id);
+			setMsg(`Job ${id} has been deleted successfully.`);
+			setConfirm(false);
+			setSelectedJobId("");
+			await fetchRows();
+		} catch (e) {
+			const message =
+				e?.response?.data?.detail || e?.message || `Failed to delete job ${id}.`;
+			setErr(message);
+		} finally {
+			setDeleting(false);
+		}
+	};
+
+	const breadcrumbItems = [
+		{ name: "Home", path: "/" },
+		{ name: "Settings", path: "/settings" },
+	];
+
+	return (
+		<div className="flex flex-col gap-6 overflow-auto pb-10">
+			<RBreadCrumb items={breadcrumbItems} />
+
+			{/* Header */}
+			<div className="header-container">
+				<h1 className="header-text flex items-center gap-2">Settings & Data Management</h1>
+				<div className="header-info">
+					<p className="p-info">
+						Review your <strong>recent uploads</strong> and safely delete jobs from the
+						database.
+					</p>
+					<p className="p-info">
+						Select a job from the list, confirm deletion, then click{" "}
+						<strong>Delete selected job</strong>. This operation is{" "}
+						<strong>irreversible</strong>.
+					</p>
+				</div>
+			</div>
+
+			<div className="main-content">
+				<div className="card max-w-6xl w-full mx-auto text-left gap-4">
+					{/* top warning */}
+					<div className="alert alert-warning">
+						<ShieldAlert className="w-5 h-5" />
+						<div>
+							<div className="font-semibold">Deleting jobs is permanent</div>
+							<p className="text-sm mt-1">
+								Deleting a job will remove its metadata, resource usage, and
+								analytics data from the database.
+							</p>
+							<p className="text-sm mt-1">
+								Export any reports you need before deletion.
+							</p>
+						</div>
+					</div>
+
+					{/* Recent uploads + dropdown count */}
+					<div
+						className="flex flex-wrap items-center justify-between gap-3 bg-gray-200/80 rounded-xl mt-2"
+						style={{ padding: "10px" }}
+					>
+						<div className="flex flex-wrap items-center gap-2 text-sm text-gray-600">
+							<span className="font-medium">Inspect</span>
+
+							<FilterDropdown
+								label=""
+								value={String(limit)}
+								options={LIMIT_OPTIONS}
+								onChange={(val) => setLimit(Number(val) || 10)}
+								placeholder="10"
+								disabled={busy}
+							/>
+
+							<span className="font-medium">Rows in Recent Upload Table</span>
+						</div>
+
+						<button
+							type="button"
+							onClick={fetchRows}
+							disabled={busy}
+							className="btn btn-secondary flex items-center gap-1 text-sm"
+							title="Refresh recent uploads"
+						>
+							<RefreshCw className={`w-4 h-4 ${listLoading ? "animate-spin" : ""}`} />
+							<span>{listLoading ? "Refreshing..." : "Refresh"}</span>
+						</button>
+					</div>
+
+					{/* list */}
+					<div className="w-full overflow-x-auto mt-3">
+						<div className="min-w-[720px]">
+							<table className="recent-uploads-table">
+								<colgroup>
+									<col style={{ width: "5%" }} />
+									<col style={{ width: "20%" }} />
+									<col style={{ width: "15%" }} />
+									<col style={{ width: "10%" }} />
+									<col style={{ width: "22%" }} />
+									<col style={{ width: "15%" }} />
+									<col style={{ width: "12%" }} />
+								</colgroup>
+								<thead>
+									<tr>
+										<th></th>
+										<th>Job ID</th>
+										<th>Name</th>
+										<th>Project</th>
+										<th>Resources</th>
+										<th>Upload Time</th>
+										<th>Waste</th>
+									</tr>
+								</thead>
+								<tbody>
+									{listLoading && (
+										<tr>
+											<td colSpan={7}>
+												<div className="flex items-center justify-center py-6 text-sm text-gray-500 gap-2">
+													<RefreshCw className="w-4 h-4 animate-spin" />
+													<span>Loading recent uploads...</span>
+												</div>
+											</td>
+										</tr>
+									)}
+
+									{!listLoading && rows.length === 0 && !err && (
+										<tr>
+											<td colSpan={7}>
+												<div className="flex flex-col items-center justify-center py-8 text-sm text-gray-500 gap-1">
+													<Info className="w-5 h-5" />
+													<span>
+														No recent uploads found. Try uploading a job
+														first.
+													</span>
+												</div>
+											</td>
+										</tr>
+									)}
+
+									{!listLoading &&
+										rows.length > 0 &&
+										rows.map((r) => (
+											<tr key={r.id}>
+												<td>
+													<input
+														type="checkbox"
+														className="cursor-pointer"
+														checked={selectedJobId === r.id}
+														disabled={deleting}
+														onChange={() => {
+															setConfirm(false);
+															resetFeedback();
+															setSelectedJobId((prev) =>
+																prev === r.id ? "" : r.id
+															);
+														}}
+													/>
+												</td>
+												<td>{r.id}</td>
+												<td>{r.jobName}</td>
+												<td>{r.project}</td>
+												<td>{r.resources}</td>
+												<td>{fmtDateTime(r.uploadTime)}</td>
+												<td>{r.waste_level}</td>
+											</tr>
+										))}
+								</tbody>
+							</table>
+						</div>
+					</div>
+
+					{/* Select information + Confirm + Delete */}
+					<div className="flex flex-col gap-3" style={{ marginTop: "10px" }}>
+						<div className="flex flex-wrap items-center gap-2 text-sm">
+							<span className="font-medium text-gray-700">Selected job:</span>
+							{selectedJobId ? (
+								<span
+									className="inline-flex items-center gap-1 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs"
+									style={{ padding: "2px 5px" }}
+								>
+									<CheckCircle2 className="w-3 h-3" />
+									{selectedJobId}
+								</span>
+							) : (
+								<span className="text-gray-400">No job selected</span>
+							)}
+						</div>
+
+						<label
+							className="flex items-center gap-2 text-sm text-gray-700"
+							style={{ marginTop: "10px" }}
+						>
+							<input
+								type="checkbox"
+								checked={confirm}
+								onChange={(e) => setConfirm(e.target.checked)}
+								disabled={deleting}
+							/>
+							<span>
+								I understand that deleting the selected job will permanently remove
+								its data from the database.
+							</span>
+						</label>
+
+						<div className="flex flex-wrap items-center gap-3">
+							<button
+								type="button"
+								className="btn btn-danger flex items-center gap-2"
+								onClick={handleDelete}
+								disabled={!canDelete}
+							>
+								<Trash2 className="w-4 h-4" />
+								{deleting ? "Deleting..." : "Delete selected job"}
+							</button>
+							<span className="text-xs text-gray-500 flex items-center gap-1">
+								<AlertTriangle className="w-4 h-4 text-amber-500" />
+								This cannot be undone.
+							</span>
+						</div>
+					</div>
+
+					{/* Error/Success Message */}
+					{err && (
+						<div className="alert alert-danger mt-4">
+							<XCircle className="w-5 h-5" />
+							<div>
+								<div className="font-semibold">Failed to perform operation</div>
+								<p className="text-sm mt-1 whitespace-pre-wrap">{err}</p>
+								<p className="text-xs mt-1 text-gray-600">
+									API_BASE_URL ={" "}
+									{import.meta.env.VITE_API_BASE_URL || "http://localhost:8000"}
+								</p>
+							</div>
+						</div>
+					)}
+
+					{msg && (
+						<div className="alert alert-success mt-4">
+							<CheckCircle2 className="w-5 h-5" />
+							<div>
+								<div className="font-semibold">Operation succeeded</div>
+								<p className="text-sm mt-1">{msg}</p>
+							</div>
+						</div>
+					)}
+				</div>
+			</div>
+		</div>
+	);
 };
 
 export default SettingsPage;

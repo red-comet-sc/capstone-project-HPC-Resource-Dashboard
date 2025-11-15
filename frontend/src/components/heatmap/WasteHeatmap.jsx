@@ -44,7 +44,7 @@ const WasteHeatmap = ({ data, title = "Resource Waste Heatmap" }) => {
 	}
 
 	const { jobs, values } = data;
-	const wastes = ["CPU", "Memory", "Walltime", "Storage"];
+	const wastes = ["CPU", "Memory", "Walltime", "Storage", "GPU"];
 
 	// Chart dimensions
 	const chartWidth = dimensions.width;
@@ -103,7 +103,7 @@ const WasteHeatmap = ({ data, title = "Resource Waste Heatmap" }) => {
 	return (
 		<div ref={containerRef} className="card w-full">
 			{/* Title */}
-			<h2 className="text-lg font-semibold text-slate-800 mb-4">{title}</h2>
+			<h2 className="text-lg font-semibold text-[var(--app-fg)] mb-4">{title}</h2>
 
 			{/* Scrollable Chart */}
 			<div
@@ -254,8 +254,11 @@ const WasteHeatmap = ({ data, title = "Resource Waste Heatmap" }) => {
 							{wastes[hoveredCell.wasteIdx]}
 						</div>
 						<div className="text-sm font-bold">
-							{(values[hoveredCell.wasteIdx][hoveredCell.jobIdx] * 100).toFixed(1)}%
-							waste
+							{values[hoveredCell.wasteIdx][hoveredCell.jobIdx] !== 0
+								? `${(
+										values[hoveredCell.wasteIdx][hoveredCell.jobIdx] * 100
+								  ).toFixed(1)}% Waste`
+								: `No ${wastes[hoveredCell.wasteIdx]} used`}
 						</div>
 
 						{/* Tooltip arrow */}
@@ -266,23 +269,25 @@ const WasteHeatmap = ({ data, title = "Resource Waste Heatmap" }) => {
 
 			{/* Info Footer */}
 			<div
-				className="flex items-center gap-4 text-sm text-slate-600 pt-4 bg-slate-50 p-3 mx-5 rounded-lg hover:bg-emerald-50/80 transition-colors duration-300"
+				className="flex items-center gap-4 text-sm text-slate-600 pt-4 bg-[var(--tip-bg-emerald)] p-3 mx-5 rounded-lg hover:bg-[var(--tip-bg-emerald-hover)] transition-colors duration-300"
 				style={{
 					marginLeft: "20px",
 					marginRight: "20px",
 					padding: "10px",
-					marginTop: "5px",
+					marginTop: "20px",
 				}}
 			>
-				<div className="text-emerald-600 flex-shrink-0">
+				<div className="text-[var(--tip-icon-emerald)] flex-shrink-0">
 					<Info size={20} />
 				</div>
-				<div className="text-left flex flex-col gap-1 text-slate-500">
-					<div className="font-semibold text-slate-700">Waste Percentage</div>
+				<div className="text-left flex flex-col gap-1 text-[var(--tip-text-slate)]">
+					<div className="font-semibold text-[var(--tip-title-slate)]">
+						Waste Percentage
+					</div>
 					<div className="text-xs">
 						Measures the proportion of requested resources that went unused
 					</div>
-					<div className="font-mono text-xs text-slate-600 bg-white px-2 py-1 mt-1 rounded border border-slate-200 inline-block">
+					<div className="font-mono text-xs font-semibold bg-[var(--tip-formula-bg-white)] rounded border border-[var(--tip-formula-border-slate)]">
 						waste_pct % = (1 - Allocated / Requested) * 100
 					</div>
 				</div>

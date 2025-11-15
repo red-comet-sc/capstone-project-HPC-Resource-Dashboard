@@ -17,27 +17,6 @@ export const getWasteLevelClass = (level) => {
 };
 
 /**
- * Get CSS class for status badge
- * @param {string} status - Job status
- * @returns {string} CSS class name
- */
-export const getStatusClass = (status) => {
-	// const classes = {
-	// 	completed: "badge badge-success",
-	// 	failed: "badge badge-error",
-	// 	timeout: "badge badge-warning",
-	// 	running: "badge badge-info",
-	// };
-	const classes = {
-		completed: "badge badge2-success",
-		failed: "badge badge2-error",
-		timeout: "badge badge2-warning",
-		running: "badge badge2-info",
-	};
-	return classes[status] || "badge";
-};
-
-/**
  * Combine multiple class names (utility helper)
  * @param  {...string} classes - Class names to combine
  * @returns {string} Combined class string

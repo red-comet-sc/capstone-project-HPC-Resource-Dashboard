@@ -105,7 +105,11 @@ export const detectMetricType = (metricName) => {
 		return "bytes";
 	} else if (lowerName.includes("time") || lowerName.includes("wall")) {
 		return "time";
-	} else if (lowerName.includes("cpu") || lowerName.includes("core")) {
+	} else if (
+		lowerName.includes("cpu") ||
+		lowerName.includes("core") ||
+		lowerName.includes("gpu")
+	) {
 		return "cores";
 	}
 
@@ -130,7 +134,7 @@ export const formatValueByMetric = (value, metricType) => {
 			return value % 1 === 0 ? value.toString() : value.toFixed(1);
 
 		default:
-			return formatNumberWithUnit(value);
+			return value;
 	}
 };
 

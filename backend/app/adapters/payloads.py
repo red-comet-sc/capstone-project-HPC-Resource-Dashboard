@@ -137,6 +137,9 @@ def to_payload(snapshot: Dict[str, Any], project_name:str|None) -> JobCreatePayl
             "jobfs_bytes": _to_bytes(resource_list.get("jobfs")),
             "walltime_seconds": _to_seconds(resource_list.get("walltime")),
             "storage": resource_list.get("storage"),
+            # GPU allocation
+            "ngpus": _to_int(resource_list.get("ngpus")),
+            "gpu_mem": _to_bytes(resource_list.get("gpumem")),
         }
         if not any(v is not None for v in allocation.values()):
             allocation = None
@@ -151,6 +154,9 @@ def to_payload(snapshot: Dict[str, Any], project_name:str|None) -> JobCreatePayl
             "vmem_bytes": _to_bytes(resources_used.get("vmem")),
             "jobfs_bytes": _to_bytes(resources_used.get("jobfs")),
             "walltime_seconds": _to_seconds(resources_used.get("walltime")),
+            # GPU usage
+            "gpu_percent": _to_int(resources_used.get("gpupercent")),
+            "gpu_mem_bytes": _to_bytes(resources_used.get("gpumem")),
         }
         if not any(v is not None for v in usage.values()):
             usage = None

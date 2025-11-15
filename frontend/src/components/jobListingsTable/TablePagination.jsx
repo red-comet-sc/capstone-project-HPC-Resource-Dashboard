@@ -51,7 +51,7 @@ export const JobTablePagination = ({ pagination, onPageChange }) => {
 	return (
 		<div className="flex justify-between text-sm p-6">
 			{/* Info Text */}
-			<div className="text-gray-400">
+			<div className="text-gray-400 job-table-pagination-info">
 				Showing {startItem} to {endItem} of {totalItems} jobs
 			</div>
 

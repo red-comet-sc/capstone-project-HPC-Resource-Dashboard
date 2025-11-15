@@ -1,12 +1,22 @@
 import React from "react";
-import { Cpu, HardDrive, Clock, Database, CircleDollarSign, HandPlatter } from "lucide-react";
+import {
+	Cpu,
+	HardDrive,
+	Clock,
+	Database,
+	CircleDollarSign,
+	HandPlatter,
+	Zap,
+	MemoryStick,
+	Microchip,
+} from "lucide-react";
 import { useJobMetadata } from "../../hooks/useJobListings";
 import {
 	calcGadiCost,
 	getMetaStats,
 	calculateEnergyMetrics,
+	getsuStats,
 } from "../../utils/jobDataTransformers";
-import { getWasteLevelClass, getStatusClass } from "../../utils/classScheme";
 import DropDownMetricCard from "./DropDownMetricCard";
 import DropDownWarningDiv from "./DropDownWarningDiv";
 
@@ -38,7 +48,8 @@ export const DropDownMetricsPanel = ({ job, onClose, isCompact, isNarrowScreen }
 	}
 
 	const stats = getMetaStats(metadata);
-	const costStats = calcGadiCost(stats);
+	// const costStats = calcGadiCost(stats);
+	const suStats = getsuStats(metadata);
 	const energyStats = calculateEnergyMetrics(metadata);
 
 	// Determine grid class based on view mode
@@ -85,27 +96,49 @@ export const DropDownMetricsPanel = ({ job, onClose, isCompact, isNarrowScreen }
 					efficiency={metadata.runtime_stats.pct}
 				/>
 
-				{/* FS Metrics */}
-				<DropDownMetricCard
-					icon={<Database size={18} />}
-					label="Storage"
-					used={metadata.fs_stats.used_formatted}
-					requested={metadata.fs_stats.allocated_formatted}
-					efficiency={metadata.fs_stats.pct}
-				/>
+				{/* FS Metrics or GPU */}
+				{metadata.gpu_stats?.ngpus == null ? (
+					// no gpu -> show fs
+					<DropDownMetricCard
+						icon={<Database size={18} />}
+						label="Storage"
+						used={metadata.fs_stats.used_formatted}
+						requested={metadata.fs_stats.allocated_formatted}
+						efficiency={metadata.fs_stats.pct}
+					/>
+				) : metadata.gpu_mem_stats != null ? (
+					// has gpu mem -> show gpu mem metric
+					<DropDownMetricCard
+						icon={<MemoryStick size={18} />}
+						label="GPU Memory"
+						used={metadata.gpu_mem_stats.used_formatted}
+						requested={metadata.gpu_mem_stats.allocated_formatted}
+						efficiency={metadata.gpu_mem_stats.pct}
+					/>
+				) : (
+					// no mem data -> show stats only
+					<div className="flex flex-col gap-1 text-sm 2xl:text-base">
+						{/* header */}
+						<div
+							className={`flex gap-2 items-center bg-gray-300/30 rounded-md`}
+							style={{ padding: "4px" }}
+						>
+							<Microchip size={18} />
+							<span className="font-semibold">GPU Stats</span>
+						</div>
+						{/* context */}
+						<div style={{ padding: "0 5px" }} className="text-xs flex flex-col gap-3">
+							<div className="text-wrap wrap-break-word">
+								GPUs Count: <b>{metadata.gpu_stats.ngpus}</b>
+							</div>
+							<div className="text-wrap wrap-break-word">
+								GPU Utilization: <b>{metadata.gpu_stats.pct}</b>
+							</div>
+						</div>
+					</div>
+				)}
 
 				{/* SU */}
-				<DropDownMetricCard
-					icon={<HandPlatter size={18} />}
-					label="Service Unit"
-					used={costStats.su.total_used}
-					requested={costStats.su.total_charged}
-					efficiency={(
-						(costStats.su.total_used / costStats.su.total_charged) *
-						100
-					).toFixed(2)}
-				/>
-				{/* Energy */}
 				<div className="flex flex-col gap-1 text-sm 2xl:text-base">
 					{/* header */}
 					<div
@@ -113,6 +146,28 @@ export const DropDownMetricsPanel = ({ job, onClose, isCompact, isNarrowScreen }
 						style={{ padding: "4px" }}
 					>
 						<CircleDollarSign size={18} />
+						<span className="font-semibold">Service Unit</span>
+					</div>
+					{/* context */}
+					<div style={{ padding: "0 5px" }} className="text-xs">
+						<div className="text-wrap wrap-break-word">
+							SU Charged:
+							<div className="font-semibold">{suStats.su.toFixed(2)}</div>
+						</div>
+						<div className="text-wrap wrap-break-word">
+							Cost:
+							<div className="font-semibold">${suStats.cost.toFixed(2)} AUD</div>
+						</div>
+					</div>
+				</div>
+				{/* Energy */}
+				<div className="flex flex-col gap-1 text-sm 2xl:text-base">
+					{/* header */}
+					<div
+						className={`flex gap-2 items-center bg-gray-300/30 rounded-md`}
+						style={{ padding: "4px" }}
+					>
+						<Zap size={18} />
 						<span className="font-semibold">Energy</span>
 					</div>
 					{/* context */}

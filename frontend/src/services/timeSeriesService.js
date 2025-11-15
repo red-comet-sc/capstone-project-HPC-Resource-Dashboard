@@ -157,6 +157,36 @@ export const fetchCpuTimeSeries = async (jobId) => {
 	}
 };
 
+export const fetchGpuTimeSeries = async (jobId) => {
+	try {
+		const response = await fetch(`${API_BASE}/jobs/${jobId}/gpu-timeseries`, {
+			method: "GET",
+			headers: {
+				"Content-Type": "application/json",
+			},
+		});
+
+		if (!response.ok) {
+			const errorText = await response.text();
+			throw new Error(`Failed to fetch GPU timeseries: ${response.status} - ${errorText}`);
+		}
+
+		const data = await response.json();
+
+		// Validate data structure
+		if (!Array.isArray(data)) {
+			throw new Error("Invalid data format: expected an array");
+		}
+
+		console.log("Fetched gpu time-series data successfully!");
+		// console.log("cpu timeseries data:", data);
+		return data;
+	} catch (error) {
+		console.error("Error fetching GPU timeseries:", error);
+		throw error;
+	}
+};
+
 /**
  * Transform raw timeseries data for chart display
  * @param {Array} rawData - Raw timeseries data from API
@@ -184,6 +214,28 @@ export const transformTimeSeriesData = (rawData) => {
 	}));
 };
 
+export const transformGPUTimeSeriesData = (rawData) => {
+	if (!Array.isArray(rawData) || rawData.length === 0) {
+		return [];
+	}
+
+	return rawData.map((point) => ({
+		timestamp: new Date(point.observed_at).getTime(),
+		time: new Date(point.observed_at).toLocaleTimeString("en-US", {
+			hour: "2-digit",
+			minute: "2-digit",
+			second: "2-digit",
+		}),
+		gpu_usage: point.gpu_utilization || 0,
+		formattedTime: new Date(point.observed_at).toLocaleString("en-US", {
+			month: "short",
+			day: "numeric",
+			hour: "2-digit",
+			minute: "2-digit",
+		}),
+	}));
+};
+
 /**
  * Calculate statistics from timeseries data
  * @param {Array} data - Timeseries data
@@ -194,7 +246,7 @@ export const calculateTimeSeriesStats = (data) => {
 		return { avg: 0, max: 0, min: 0, count: 0 };
 	}
 
-	const values = data.map((point) => point.cpu_pct_sum || 0);
+	const values = data.map((point) => point.gpu_utilization || point.cpu_pct_sum || 0);
 	const sum = values.reduce((acc, val) => acc + val, 0);
 	const avg = sum / values.length;
 	const max = Math.max(...values);
@@ -202,8 +254,8 @@ export const calculateTimeSeriesStats = (data) => {
 
 	return {
 		avg: parseFloat(avg.toFixed(2)),
-		max,
-		min,
+		max: parseFloat(max.toFixed(2)),
+		min: parseFloat(min.toFixed(2)),
 		count: values.length,
 	};
 };

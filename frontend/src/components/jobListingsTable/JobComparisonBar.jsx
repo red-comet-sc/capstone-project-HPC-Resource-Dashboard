@@ -27,7 +27,7 @@ const JobComparisonBar = ({ selectedIds, onCompare, onClear }) => {
             `}
 		>
 			<div
-				className="bg-gray-900 text-white rounded-lg shadow-2xl flex items-center justify-between gap-4"
+				className="bg-[var(--app-fg)] text-[var(--app-bg)] rounded-lg shadow-2xl flex items-center justify-between gap-4"
 				style={{ padding: "10px 20px" }}
 			>
 				{/* Message */}

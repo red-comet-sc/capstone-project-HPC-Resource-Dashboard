@@ -2,7 +2,9 @@ import { useState, useEffect } from "react";
 import {
 	uploadMultipleTimeSeriesFiles,
 	fetchCpuTimeSeries,
+	fetchGpuTimeSeries,
 	transformTimeSeriesData,
+	transformGPUTimeSeriesData,
 	calculateTimeSeriesStats,
 } from "../services/timeSeriesService";
 
@@ -245,6 +247,62 @@ export const useCpuTimeSeries = (jobId, autoFetch = true) => {
 			console.log("stats data:", statistics);
 		} catch (err) {
 			setError(err.message || "Failed to fetch CPU timeseries data");
+			setData([]);
+			setChartData([]);
+			setStats({ avg: 0, max: 0, min: 0, count: 0 });
+		} finally {
+			setLoading(false);
+		}
+	};
+
+	useEffect(() => {
+		if (autoFetch && jobId) {
+			fetchData();
+		}
+	}, [jobId, autoFetch]);
+
+	return {
+		data,
+		chartData,
+		stats,
+		loading,
+		error,
+		refetch: fetchData,
+	};
+};
+
+export const useGpuTimeSeries = (jobId, autoFetch = true) => {
+	const [data, setData] = useState([]);
+	const [chartData, setChartData] = useState([]);
+	const [stats, setStats] = useState({ avg: 0, max: 0, min: 0, count: 0 });
+	const [loading, setLoading] = useState(false);
+	const [error, setError] = useState(null);
+
+	const fetchData = async () => {
+		if (!jobId) {
+			setError("No job ID provided");
+			return;
+		}
+
+		setLoading(true);
+		setError(null);
+
+		try {
+			const rawData = await fetchGpuTimeSeries(jobId);
+			setData(rawData);
+			console.log("raw data:", rawData);
+
+			// Transform data for chart
+			const transformed = transformGPUTimeSeriesData(rawData);
+			setChartData(transformed);
+			console.log("transformed gpu data:", transformed);
+
+			// Calculate statistics
+			const statistics = calculateTimeSeriesStats(rawData);
+			setStats(statistics);
+			console.log("gpu stats data:", statistics);
+		} catch (err) {
+			setError(err.message || "Failed to fetch GPU timeseries data");
 			setData([]);
 			setChartData([]);
 			setStats({ avg: 0, max: 0, min: 0, count: 0 });

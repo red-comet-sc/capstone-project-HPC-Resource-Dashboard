@@ -16,36 +16,42 @@ const HomePage = () => {
 		setRecentRefreshKey((k) => k + 1);
 	};
 	return (
-			<div className="flex flex-col gap-6 overflow-auto">
-				<div className="header-container">
-					<h1 className="header-text">Welcome to PBSPulse - your HPC job analyzer</h1>
-					<div className="header-info">
-						<p className="p-info">Drop your job files here or check out your history.</p>
-						<p className="p-info">Let's see how we can optimize those resources!</p>
+		<div className="flex flex-col gap-8 overflow-auto">
+			<div className="header-container" style={{ marginTop: "40px" }}>
+				<h1 className="header-text">Welcome to PBSPulse</h1>
+				<div className="header-info">
+					<p className="p-info">
+						- Visualize job efficiency, track resource usage, and maximize your HPC
+						potential !
+					</p>
+				</div>
+			</div>
+
+			<div className="flex flex-col gap-10 w-full items-center">
+				{/* Upload Card */}
+				<div className="card w-full max-w-6xl">
+					<div className="flex items-center justify-between">
+						<div className="text-left">
+							<h3 className="text-xl font-semibold text-gray-900">Upload Files</h3>
+							<p className="text-gray-600 mt-1">
+								Upload your final snapshot file, then add any additional log files.
+							</p>
+						</div>
+						<button className="btn btn-primary" onClick={() => navigate("/upload")}>
+							Start Upload
+						</button>
 					</div>
 				</div>
 
-			{/* Upload Card */}
-			<div className="card file-upload-card">
-				<div className="flex items-center justify-between">
-					<div className="text-left">
-						<h3 className="text-xl font-semibold text-gray-900">Upload Wizard</h3>
-						<p className="text-gray-600 mt-1">Import your final snapshot first, then add extra outputs.</p>
-					</div>
-					<button className="btn btn-primary" onClick={() => navigate("/upload")}>
-						Start Upload
-					</button>
+				{/* RecentUploads */}
+				<div className="w-full flex flex-col items-center">
+					<RecentUploads
+						key={recentRefreshKey}
+						limit={10}
+						autoRefresh
+						refreshInterval={30000}
+					/>
 				</div>
-			</div>
-			
-			{/* RecentUploads */}
-			<div className="card grid grid-cols-1 items-center justify-center w-full">
-				<RecentUploads
-					key={recentRefreshKey}
-					limit={10}
-					autoRefresh
-					refreshInterval={30000}
-				/>
 			</div>
 		</div>
 	);

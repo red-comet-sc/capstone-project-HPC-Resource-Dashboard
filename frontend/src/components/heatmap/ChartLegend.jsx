@@ -14,7 +14,7 @@ const ChartLegend = ({ colorScheme, efficiencyThreshold }) => {
 					flexShrink: 0,
 				}}
 			/>
-			<span style={{ color: "#475569", fontSize: "12px" }}>{label}</span>
+			<span style={{ color: "var(--card-fg)", fontSize: "12px" }}>{label}</span>
 		</div>
 	);
 
@@ -24,7 +24,7 @@ const ChartLegend = ({ colorScheme, efficiencyThreshold }) => {
 				position: "absolute",
 				top: "10px",
 				right: "10px",
-				backgroundColor: "white",
+				backgroundColor: "var(--card-bg)",
 				padding: "12px 16px",
 				borderRadius: "8px",
 				border: "1px solid #e2e8f0",
@@ -32,9 +32,11 @@ const ChartLegend = ({ colorScheme, efficiencyThreshold }) => {
 				boxShadow: "0 2px 4px rgba(0, 0, 0, 0.05)",
 			}}
 		>
-			<div style={{ fontWeight: "600", marginBottom: "10px", color: "#1e293b" }}>Legend</div>
+			<div style={{ fontWeight: "600", marginBottom: "10px", color: "var(--card-fg)" }}>
+				Legend
+			</div>
 			<div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-				<LegendItem color={colorScheme.allocated} label="Allocated" />
+				<LegendItem color={colorScheme.allocated} label="Used" />
 				<LegendItem color={colorScheme.requested} label="Requested" />
 				{/* <LegendItem
 					color={colorScheme.efficient}

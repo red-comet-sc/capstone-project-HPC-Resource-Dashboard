@@ -37,6 +37,9 @@ class ResourceAllocationIn(BaseModel):
     jobfs_bytes: int | None = None
     walltime_seconds: int | None = None
     storage: str | None = None
+    # GPU allocation
+    ngpus: int | None = None
+    gpu_mem: int | None = None
 
 
 class ResourceUsageIn(BaseModel):
@@ -47,6 +50,9 @@ class ResourceUsageIn(BaseModel):
     vmem_bytes: int | None = None
     jobfs_bytes: int | None = None
     walltime_seconds: int | None = None
+    # GPU usage
+    gpu_percent: int | None = None
+    gpu_mem_bytes: int | None = None
 
 
 class JobCreatePayload(BaseModel):

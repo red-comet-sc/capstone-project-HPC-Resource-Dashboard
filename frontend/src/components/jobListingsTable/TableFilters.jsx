@@ -22,14 +22,14 @@ export const JobTableFilters = ({ filters, onFilterChange, onClearFilters, jobs 
 
 	return (
 		<div>
-			<div className="job-table-filters">
+			<div className="job-table-filters flex-nowrap">
 				{/* Search */}
 				<div className="filter-search-wrapper">
 					<div className="filter-search">
 						<Search size={16} className="search-icon" />
 						<input
 							type="text"
-							placeholder="Search by Job ID, Name, Script..."
+							placeholder="Search Anything ..."
 							value={filters.search || ""}
 							onChange={(e) => onFilterChange({ search: e.target.value })}
 							className="search-input"

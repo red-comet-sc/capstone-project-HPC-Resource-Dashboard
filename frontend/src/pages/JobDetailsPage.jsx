@@ -12,8 +12,10 @@ import RErrorDiv from "../components/reusables/RErrorDiv";
 import NotFoundErrorDisplay from "../components/jobDetailsPage/NotFoundErrorDisplay";
 import OtherMetricCards from "../components/jobDetailsPage/OtherMetricCards";
 import TimeSeriesUpload from "../components/jobDetailsPage/TimeseriesUpload";
+import GPUTimeSeriesUpload from "../components/jobDetailsPage/GpuTimeseriesUpload";
 import CpuUsageLineChart from "../components/jobDetailsPage/CpuUsageLineChart";
-import { useJobData, useCpuTimeSeries } from "../hooks/useJobData";
+import GpuUsageLineChart from "../components/jobDetailsPage/GpuUsageLineChart";
+import { useJobData, useCpuTimeSeries, useGpuTimeSeries } from "../hooks/useJobData";
 import {
 	getMetaStats,
 	createAllMetricCards,
@@ -33,10 +35,21 @@ const JobDetailsPage = () => {
 		refetch: timeRefetch,
 	} = useCpuTimeSeries(jobId);
 
+	const {
+		data: gpuTimeData,
+		chartData: gpuChartData,
+		stats: gpuStats,
+		loading: gpuTimeLoading,
+		error: gpuTimeError,
+		refetch: gpuTimeRefetch,
+	} = useGpuTimeSeries(jobId);
+
 	// Check if time-series data exists (not loading, no error, and has data)
 	const hasTimeLog = !timeLoading && !timeError && timeData && timeData.length > 0;
+	const hasGPUTimeLog = !gpuTimeLoading && !gpuTimeError && gpuTimeData && gpuTimeData.length > 0;
 
 	console.log("hasTimeLog:", hasTimeLog, "timeData length:", timeData?.length);
+	console.log("hasGPUTimeLog:", hasGPUTimeLog, "gpuTimeData length:", gpuTimeData?.length);
 
 	let mainContent;
 	let jobName = "404 Not Found";
@@ -46,6 +59,7 @@ const JobDetailsPage = () => {
 		// Refetch both job data and time-series data
 		refetch();
 		timeRefetch();
+		gpuTimeRefetch();
 	};
 
 	//! Loading state
@@ -104,25 +118,32 @@ const JobDetailsPage = () => {
 		const { metaData, suggestionData } = jobData;
 		jobName = metaData.project_name || "404 Not Found";
 		const stats = getMetaStats(metaData);
+		console.log("metadata:", metaData);
+		console.log("stats:", stats);
 
 		// Create pie chart data
 		const charts = createAllPieCharts(stats);
+		console.log("charts:", charts);
 		// Create metric cards
 		const metricCards = createAllMetricCards(stats);
+		console.log("metricCards:", metricCards);
 
 		mainContent = (
 			<>
 				{/* Header */}
 				<div className="header-container">
-					<div className="header-text-container flex justify-between">
+					<div className="header-text-container flex justify-between items-center">
 						<div className="header-text">{jobName}</div>
 						{/* Only show upload button if no time-series data */}
-						{!hasTimeLog && (
-							<TimeSeriesUpload
-								jobId={metaData.job_id}
-								onUploadComplete={handleUploadComplete}
-							/>
-						)}
+						<div className="flex flex-col gap-2">
+							{/* CPU time-series upload - show if no CPU data */}
+							{!hasTimeLog && (
+								<TimeSeriesUpload
+									jobId={metaData.job_id}
+									onUploadComplete={handleUploadComplete}
+								/>
+							)}
+						</div>
 					</div>
 					<div className="header-info">
 						<JobInfoSection metaData={metaData} />
@@ -134,24 +155,92 @@ const JobDetailsPage = () => {
 					{/* Other metrics */}
 					<OtherMetricCards metaData={metaData} />
 
+					<hr className="text-indigo-300/30" />
+
 					{/* Metrics Cards */}
-					<div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-						<RMetricCard {...metricCards.cpu} />
-						<RMetricCard {...metricCards.memory} />
-						<RMetricCard {...metricCards.time} />
-						<RMetricCard {...metricCards.storage} />
-					</div>
+					{!metaData.gpu_stats?.ngpus ? (
+						// Without GPU: 4 cards in one line
+						<div className="grid grid-cols-2 md:grid-cols-4 2xl:grid-cols-4 gap-4">
+							<RMetricCard {...metricCards.cpu} />
+							<RMetricCard {...metricCards.memory} />
+							<RMetricCard {...metricCards.time} />
+							<RMetricCard {...metricCards.storage} />
+						</div>
+					) : !metaData.gpu_mem_stats?.used_bytes ? (
+						// With GPU stats only: 2+3 layout
+						<div className="grid gap-4">
+							<div className="grid grid-cols-2 gap-4">
+								<RMetricCard {...metricCards.cpu} />
+								{/* <RMetricCard {...metricCards.gpu} /> */}
+								<div className="card gap-1 text-sm">
+									<div className="text-xs text-gray-500">GPU Stats</div>
+									<div>
+										GPUs Count:{" "}
+										<span className="font-semibold text-base">
+											{metaData.gpu_stats.ngpus}
+										</span>
+									</div>
+									<div>
+										GPU Utilization:{" "}
+										<span className="font-semibold text-base">
+											{metaData.gpu_stats.pct}%
+										</span>
+									</div>
+								</div>
+							</div>
+							<div className="grid grid-cols-3 gap-4">
+								<RMetricCard {...metricCards.memory} />
+								<RMetricCard {...metricCards.time} />
+								<RMetricCard {...metricCards.storage} />
+							</div>
+						</div>
+					) : (
+						// With GPU and mem: 3+3 layout
+						<div className="grid gap-4">
+							<div className="grid grid-cols-3 gap-4">
+								<RMetricCard {...metricCards.cpu} />
+								{/* <RMetricCard {...metricCards.gpu} /> */}
+								<div className="card gap-1 text-sm">
+									<div className="text-xs text-gray-500">GPU Stats</div>
+									<div>
+										GPUs Count:{" "}
+										<span className="font-semibold text-base">
+											{metaData.gpu_stats.ngpus}
+										</span>
+									</div>
+									<div>
+										GPU Utilization:{" "}
+										<span className="font-semibold text-base">
+											{metaData.gpu_stats.pct}%
+										</span>
+									</div>
+								</div>
+								<RMetricCard {...metricCards.gpu_mem} />
+							</div>
+							<div className="grid grid-cols-3 gap-4">
+								<RMetricCard {...metricCards.memory} />
+								<RMetricCard {...metricCards.time} />
+								<RMetricCard {...metricCards.storage} />
+							</div>
+						</div>
+					)}
 
 					{/* Charts */}
-					<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+					<div className="grid gap-4 grid-cols-1 md:grid-cols-2 2xl:grid-cols-4">
 						<RPieChart {...charts.cpu} />
 						<RPieChart {...charts.memory} />
 						<RPieChart {...charts.time} />
 						<RPieChart {...charts.storage} />
 					</div>
 
+					<hr className="text-indigo-300/30" />
+
 					{/* Line chart - Only show if data exists */}
 					{hasTimeLog && <CpuUsageLineChart jobId={metaData.job_id} />}
+					{metaData.gpu_stats != null && hasGPUTimeLog && (
+						<GpuUsageLineChart jobId={metaData.job_id} />
+					)}
+					{hasTimeLog && <hr className="text-indigo-300/30" />}
 
 					{/* Suggestions */}
 					{suggestionData && <SuggestionCard suggestionData={suggestionData} />}

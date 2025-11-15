@@ -105,6 +105,9 @@ class ResourceAllocation(Base):
     mem_bytes = Column(BigInteger, comment="Requested memory in bytes")
     jobfs_bytes = Column(BigInteger, comment="Requested JobFS space in bytes")
     walltime_seconds = Column(Integer, comment="Requested walltime in seconds")
+    # GPU related
+    gpu_mem = Column(BigInteger, comment="Allocated gpu memory")
+    ngpus = Column(Integer, comment="Number of allocated GPU cores")
 
     # Configuration Details
     storage = Column(
@@ -140,6 +143,9 @@ class ResourceUsage(Base):
     vmem_bytes = Column(BigInteger, comment="Virtual memory used in bytes")
     jobfs_bytes = Column(BigInteger, comment="JobFS space used in bytes")
     walltime_seconds = Column(Integer, comment="Elapsed walltime in seconds")
+    # Gpu related
+    gpu_percent = Column(Integer, comment="CPU usage percentage")
+    gpu_mem_bytes = Column(BigInteger, comment="GPU Memory used in bytes")
 
     # Relationship
     job = relationship(

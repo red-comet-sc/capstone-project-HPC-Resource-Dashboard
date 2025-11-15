@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { RefreshCw, AlertCircle } from "lucide-react";
 import { jobsAPI } from "../api/client";
 import "../styles/table.css";
-import RTable from "./reusables/RTable";
+import { getWasteLevelClass } from "../utils/classScheme";
 
 /**
  * RecentUploads
@@ -54,7 +54,7 @@ const RecentUploads = ({
 		const info = item.info;
 
 		const jobName = info.job_name || "-";
-		// TODO: set first char uppercase
+		// TODO: set first char uppercase -> done in css
 		const project = info.project || "-";
 
 		// Resource string: prioritize the combination of three fields in info.resources
@@ -111,10 +111,10 @@ const RecentUploads = ({
 	};
 
 	return (
-		<div className="card flex flex-col gap-8 w-full md: max-w-5xl">
+		<div className="card gap-4 w-full md:max-w-6xl">
 			{/* Header */}
 			<div className="flex justify-between items-center">
-				<h3 className="text-xl font-semibold text-gray-900">Recent uploads</h3>
+				<h3 className="text-xl font-semibold text-gray-900">Recent Uploads</h3>
 				<button
 					className="btn btn-secondary  transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
 					onClick={fetchRows}
@@ -158,10 +158,10 @@ const RecentUploads = ({
 					<div className="table-wrapper">
 						<table className="recent-uploads-table">
 							<colgroup>
-								<col style={{ width: "20%" }} />
 								<col style={{ width: "10%" }} />
 								<col style={{ width: "10%" }} />
-								<col style={{ width: "20%" }} />
+								<col style={{ width: "10%" }} />
+								<col style={{ width: "25%" }} />
 								<col style={{ width: "20%" }} />
 								<col style={{ width: "10%" }} />
 							</colgroup>
@@ -181,12 +181,12 @@ const RecentUploads = ({
 								{rows.map((r) => (
 									<tr key={r.id} onClick={() => onRowClick(r.id)}>
 										<td>{r.id}</td>
-										<td>{r.jobName}</td>
+										<td className="capitalize">{r.jobName}</td>
 										<td>{r.project}</td>
 										<td>{r.resources}</td>
 										<td>{fmtDateTime(r.uploadTime)}</td>
 										<td>
-											<span className={statusCls(r.waste_level)}>
+											<span className={getWasteLevelClass(r.waste_level)}>
 												{r.waste_level}
 											</span>
 										</td>

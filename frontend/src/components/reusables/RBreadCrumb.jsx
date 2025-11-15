@@ -20,12 +20,20 @@ const RBreadCrumb = ({ items = [] }) => {
 									{item.name}
 								</Link>
 							) : (
-								<span className={isLast ? "text-gray-400" : "breadcrumb-nav-text"}>
+								<span
+									className={
+										isLast
+											? "text-[var(--color-text-light-gray)]"
+											: "breadcrumb-nav-text"
+									}
+								>
 									{item.name}
 								</span>
 							)}
 
-							{!isLast && <ChevronRight className="w-4 h-4" />}
+							{!isLast && (
+								<ChevronRight className="w-4 h-4 text-[var(--color-text-lighter-gray)]" />
+							)}
 						</React.Fragment>
 					);
 				})}

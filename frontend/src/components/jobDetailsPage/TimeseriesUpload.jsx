@@ -38,7 +38,7 @@ const TimeSeriesUpload = ({ jobId, onUploadComplete }) => {
 			{/* Button */}
 			<div
 				onClick={handleButtonClick}
-				className={`flex items-center gap-2 bg-white text-slate-600 text-base rounded-lg hover:bg-indigo-200 hover:text-black transition-colors duration-400 cursor-pointer shadow-sm ${
+				className={`flex items-center gap-2 bg-[var(--color-bg-light-btn)] text-[var(--app-fg)] text-xs lg:text-sm 2xl:text-[17px] rounded-lg hover:bg-indigo-200 hover:text-black transition-colors duration-400 cursor-pointer shadow-sm ${
 					uploading ? "opacity-50 cursor-not-allowed" : ""
 				}`}
 				style={{ padding: "10px" }}
@@ -59,12 +59,12 @@ const TimeSeriesUpload = ({ jobId, onUploadComplete }) => {
 					? "Upload Successful!"
 					: uploadStatus === "error"
 					? "Upload Failed"
-					: "Upload Time-series Logs"}
+					: "Upload Time-series Log File"}
 			</div>
 
 			{/* Tooltip hint */}
 			<div
-				className="absolute left-2 top-full text-xs text-gray-500 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
+				className="absolute left-1/2 -translate-x-1/2 top-full text-xs text-gray-500 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
 				style={{ marginTop: "5px" }}
 			>
 				Upload .log file for detailed analysis

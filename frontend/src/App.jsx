@@ -17,37 +17,40 @@ import JobDetailsPage from "./pages/JobDetailsPage";
 import FileUpload from "./components/fileUpload/FileUploadAll";
 import UploadStep1 from "./pages/UploadStep1";
 import UploadStep2 from "./pages/UploadStep2";
+import { ThemeProvider } from "./context/ThemeContext";
 
 function App() {
 	return (
-		<BrowserRouter>
-			<div className="app flex h-screen w-screen bg-gray-50">
-				{/* persistent */}
-				<Navbar />
+		<ThemeProvider>
+			<BrowserRouter>
+				<div className="app flex h-full w-screen">
+					{/* persistent */}
+					<Navbar />
 
-				{/* changing content */}
-				<div className="content flex-1 overflow-auto">
-					<Routes>
-						<Route path="/" element={<HomePage />} />
-						<Route path="/upload" element={<UploadStep1 />} />
-						<Route path="/upload/next/:jobId" element={<UploadStep2 />} />
-						<Route path="/export" element={<ExportPage />} />
-						<Route path="/heatmaps" element={<HeatmapsPage />} />
-						<Route
-							path="/jobs/compare/:jobId1/:jobId2"
-							element={<JobComparsionPage />}
-						/>
-						{/* <Route path="/job-comparison" element={<JobComparsionPage />} /> */}
-						<Route path="/job-explorer" element={<JobExplorerPage />} />
-						<Route path="/jobs" element={<JobExplorerPage />} />
-						<Route path="/settings" element={<SettingsPage />} />
-						<Route path="/job-explorer/:id" element={<JobDetailsPage />} />
-						{/* safety guard */}
-						<Route path="*" element={<Navigate to="/" replace />} />
-					</Routes>
+					{/* changing content */}
+					<div className="content flex-1 overflow-auto">
+						<Routes>
+							<Route path="/" element={<HomePage />} />
+							<Route path="/upload" element={<UploadStep1 />} />
+							<Route path="/upload/next/:jobId" element={<UploadStep2 />} />
+							<Route path="/export" element={<ExportPage />} />
+							<Route path="/heatmaps" element={<HeatmapsPage />} />
+							<Route
+								path="/jobs/compare/:jobId1/:jobId2"
+								element={<JobComparsionPage />}
+							/>
+							{/* <Route path="/job-comparison" element={<JobComparsionPage />} /> */}
+							<Route path="/job-explorer" element={<JobExplorerPage />} />
+							<Route path="/jobs" element={<JobExplorerPage />} />
+							<Route path="/settings" element={<SettingsPage />} />
+							<Route path="/job-explorer/:id" element={<JobDetailsPage />} />
+							{/* safety guard */}
+							<Route path="*" element={<Navigate to="/" replace />} />
+						</Routes>
+					</div>
 				</div>
-			</div>
-		</BrowserRouter>
+			</BrowserRouter>
+		</ThemeProvider>
 	);
 }
 

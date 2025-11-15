@@ -3,8 +3,8 @@
 
 import React from "react";
 import { Zap } from "lucide-react";
-import RLineGraph from "./reusables/RLineGraph";
-import { useGpuTimeSeries } from "../hooks/useGpuTimeSeries";
+import RLineGraph from "../reusables/RLineGraph";
+import { useGpuTimeSeries } from "../../hooks/useJobData";
 
 /**
  * GPU Usage Over Time Line Chart Component
@@ -16,7 +16,7 @@ const GpuUsageLineChart = ({ jobId, height = 400, showStats = true }) => {
 	// Transform data to match RLineGraph expected format
 	const transformedData = chartData.map((point) => ({
 		time: point.time,
-		value: point.gpuUsage,
+		value: point.gpu_usage,
 		formattedTime: point.formattedTime,
 		timestamp: point.timestamp,
 	}));

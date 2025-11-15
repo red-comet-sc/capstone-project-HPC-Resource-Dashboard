@@ -55,43 +55,32 @@ const ExpandableTableRow = memo(
 				<tr
 					onClick={handleRowClick}
 					className={`
-                        group relative cursor-pointer hover:bg-gray-50 transition-colors
-                        ${isExpanded ? "bg-gray-50" : ""}
-                        ${
-							isSelected
-								? "bg-blue-50 hover:bg-blue-100" // Highlight if selected
-								: ""
-						}
+                        group relative cursor-pointer table-row-base
+                        ${isExpanded ? "" : ""}
+                        ${isSelected ? "" : ""}
                     `}
 				>
-					{/* --- NEW: Selection Checkbox Cell --- */}
+					{/* --- Selection Checkbox Cell --- */}
 					{onToggleSelection && (
 						<td
-							className="w-10 pl-4 pr-2"
-							// Add data-attribute to check in parent click handler
+							className="w-10 px-2" // Added padding for better click area
 							data-selection-cell="true"
 							onClick={(e) => {
-								e.stopPropagation(); // IMPORTANT: Prevents row expansion
+								e.stopPropagation(); // Prevents row expansion
 								onToggleSelection(row.jobId);
 							}}
 						>
-							<div
-								className={`
-                                flex items-center justify-center h-full
-                                transition-opacity
-                                ${
-									isSelected
-										? "opacity-100" // Always show if selected
-										: "opacity-0 group-hover:opacity-100 focus-within:opacity-100" // Show on hover
-								}
-                            `}
-							>
+							<div className="flex items-center justify-center h-full">
 								<input
 									type="checkbox"
 									checked={isSelected}
-									readOnly // We handle logic on the <td> click
-									onClick={(e) => e.stopPropagation()} // Stop propagation on input too
-									className="form-checkbox h-5 w-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"
+									onChange={() => {}} // Use onChange instead of readOnly
+									className={`
+					form-checkbox h-5 w-5 text-blue-600 border-gray-300 rounded 
+					focus:ring-blue-500 cursor-pointer
+					transition-opacity
+					${isSelected ? "opacity-100" : "opacity-0 group-hover:opacity-100 focus-within:opacity-100"}
+				`}
 								/>
 							</div>
 						</td>

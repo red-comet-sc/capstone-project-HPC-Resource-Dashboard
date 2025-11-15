@@ -33,7 +33,7 @@ const WasteChartTooltip = ({ visible, x, y, job, chartWidth, chartHeight, paddin
 
 	return (
 		<div
-			className="absolute bg-white border border-gray-200 rounded-md shadow-xl pointer-events-none z-50 transition-all duration-300 flex flex-col gap-2 text-left"
+			className="absolute bg-[var(--card-bg)] border border-gray-200 rounded-md shadow-xl pointer-events-none z-50 transition-all duration-300 flex flex-col gap-2 text-left"
 			style={{
 				left: `${tooltipX}px`,
 				top: `${tooltipY}px`,
@@ -43,7 +43,7 @@ const WasteChartTooltip = ({ visible, x, y, job, chartWidth, chartHeight, paddin
 		>
 			{/* Header */}
 			<div className="px-3 py-2 rounded-t-lg">
-				<div className="font-semibold text-slate-800 text-sm truncate">
+				<div className="font-semibold text-[var(--app-fg)] text-sm truncate">
 					Job #{job.job_id}
 				</div>
 			</div>
@@ -54,7 +54,7 @@ const WasteChartTooltip = ({ visible, x, y, job, chartWidth, chartHeight, paddin
 			<div className="flex flex-col gap-2">
 				{/* Waste Level */}
 				<div className="flex items-center justify-between">
-					<span className="text-xs text-slate-600">Waste Level:</span>
+					<span className="text-xs text-[var(--app-fg)]">Waste Level:</span>
 					<div className="flex items-center gap-2">
 						<div className="h-2 w-16 bg-gray-200 rounded-full overflow-hidden">
 							<div
@@ -87,7 +87,7 @@ const WasteChartTooltip = ({ visible, x, y, job, chartWidth, chartHeight, paddin
 								: "bg-green-500"
 						}`}
 					/>
-					<span className="text-xs text-slate-600">
+					<span className="text-xs text-[var(--app-fg)]">
 						{job.total_waste_level > 70
 							? "High waste"
 							: job.total_waste_level > 40

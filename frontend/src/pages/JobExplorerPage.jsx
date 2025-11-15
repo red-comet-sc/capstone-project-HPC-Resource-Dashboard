@@ -21,9 +21,7 @@ const JobExplorerPage = () => {
 				</div>
 			</div>
 			{/* job listings table */}
-			<div className="main-content">
-				<JobListingsTable />
-			</div>
+			<JobListingsTable />
 		</div>
 	);
 };

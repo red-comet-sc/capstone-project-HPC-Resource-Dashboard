@@ -19,21 +19,7 @@ const FileFormatHelp = ({ maxFileSize }) => {
 						script file to obtain this log.
 					</span>
 				</li>
-				{/* <li>
-					<div className="file-upload-help-li-header">
-						<CheckCircle size={14} className="text-green-600" />
-						<span>
-							<strong>Other Supporting Log Files:</strong> Must be in{" "}
-							<code>.log</code>, <code>.txt</code>, or <code>.o&lt;jobid&gt;</code>{" "}
-							format (e.g., <code>job.sh.o150844809</code>)
-						</span>
-					</div>
-					<span className="file-upload-help-li-sub">
-						Can be system default output file (ending in <code>.o</code>), or monitor
-						output log file (ending in <code>.log</code>), or other output files from
-						HPC :)
-					</span>
-				</li> */}
+
 				<li>
 					<div className="file-upload-help-li-header">
 						<CheckCircle size={14} className="text-green-600" />

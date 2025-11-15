@@ -7,6 +7,7 @@ import RangeSelector from "../components/heatmap/RangeSelector";
 import { useRvAData, useWasteTrendData, useWasteHeatmapData } from "../hooks/useHeatmapData";
 import {
 	createCPURvAData,
+	createGPURvAData,
 	createWalltimeRvAData,
 	createStorageRvAData,
 	createMemoryRvAData,
@@ -66,6 +67,7 @@ const HeatmapsPage = () => {
 
 	const ChartData = {
 		cpu: createCPURvAData(allocationData.data),
+		gpu: createGPURvAData(allocationData.data),
 		memory: createMemoryRvAData(allocationData.data),
 		walltime: createWalltimeRvAData(allocationData.data),
 		storage: createStorageRvAData(allocationData.data),

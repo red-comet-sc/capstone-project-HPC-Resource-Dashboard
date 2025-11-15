@@ -53,12 +53,9 @@ const ResourceWasteTrendChart = ({ jobData = [], title = "Resource Waste Trend" 
 	};
 
 	return (
-		<div
-			ref={containerRef}
-			className="card w-full bg-white rounded-xl shadow-sm p-6 border border-gray-100"
-		>
+		<div ref={containerRef} className="card w-full">
 			{/* Title */}
-			<h2 className="text-lg font-semibold text-slate-800 mb-4">{title}</h2>
+			<h2 className="text-lg font-semibold text-[var(--card-fg)] mb-4">{title}</h2>
 
 			{/* Chart */}
 			<div className="relative">
@@ -176,19 +173,21 @@ const ResourceWasteTrendChart = ({ jobData = [], title = "Resource Waste Trend" 
 
 				{/* tip div */}
 				<div
-					className="flex items-center gap-4 text-sm text-slate-600 mt-4 pt-4  bg-slate-50 p-3 rounded-lg hover:bg-indigo-50/80 transition-colors duration-300"
+					className="flex items-center gap-4 text-sm text-slate-600 mt-4 pt-4  bg-[var(--tip-bg-blue)] p-3 rounded-lg hover:bg-[var(--tip-bg-blue-hover)] transition-colors duration-300"
 					style={{ marginLeft: "20px", marginRight: "20px", padding: "10px" }}
 				>
-					<div className="text-indigo-400">
+					<div className="text-[var(--tip-icon-indigo)]">
 						<Info size={20} />
 					</div>
-					<div className="text-left flex flex-col gap-1 text-slate-500">
-						<div className="font-semibold">Total Waste Percentage</div>
+					<div className="text-left flex flex-col gap-1 text-[var(--tip-text-slate)]">
+						<div className="font-semibold text-[var(--tip-title-slate)]">
+							Total Waste Percentage
+						</div>
 						<div>
 							Average waste across all resource types - CPU, Memory, Walltime, Storage
 						</div>
 						<div>Measures the proportion of requested resources that went unused</div>
-						<div className="font-mono text-xs font-semibold bg-white rounded border border-slate-200">
+						<div className="font-mono text-xs font-semibold bg-[var(--tip-formula-bg-white)] rounded border border-[var(--tip-formula-border-slate)]">
 							total_waste_pct % = Avg[(1 - Allocated / Requested) * 100] for all
 							metrics
 						</div>

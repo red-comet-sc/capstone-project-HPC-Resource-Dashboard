@@ -6,7 +6,7 @@ const RangeSelector = ({
 	onLimitChange,
 	onRefresh,
 	actualCount = 0,
-	options = [10, 20, 50, 100, 200],
+	options = [10, 20, 50, 80],
 	showJobCount = true,
 }) => {
 	const [isRefreshing, setIsRefreshing] = useState(false);
@@ -22,40 +22,61 @@ const RangeSelector = ({
 
 	return (
 		<div
-			className={`bg-white rounded-xl shadow-sm shadow-indigo-100/80`}
-			style={{ padding: "10px" }}
+			className="bg-[var(--card-bg)] rounded-xl shadow-[var(--card-shadow)]"
+			style={{ padding: "5px 10px" }}
 		>
 			<div className="flex items-center justify-between gap-4 flex-wrap">
 				{/* Left side - Job count display */}
 				{showJobCount && (
 					<div className="flex items-center gap-3">
-						<div className="flex items-center justify-center w-10 h-10 bg-blue-50 rounded-lg">
-							<BarChart3 className="w-5 h-5 text-indigo-600" />
+						<div className="flex items-center justify-center w-10 h-10  rounded-lg transition-colors">
+							<BarChart3 className="w-5 h-5 text-[var(--color-primary)]" />
 						</div>
 						<div className="text-left">
-							<div className="text-sm font-semibold text-slate-700">Showing Jobs</div>
-							<div className="text-xs text-slate-500">
+							<div className="text-sm font-semibold text-[var(--app-fg)]">
+								Showing Jobs
+							</div>
+							<div className="text-xs text-[var(--muted-fg)]">
 								Displaying{" "}
-								<span className="font-bold text-blue-600">{actualCount}</span> of{" "}
-								{limit} jobs
+								<span className="font-bold text-[var(--color-primary)]">
+									{actualCount}
+								</span>{" "}
+								of {limit} jobs
 							</div>
 						</div>
 					</div>
 				)}
 
 				{/* Right side - Controls */}
-				<div className="flex items-center gap-3">
+				<div className="flex items-center gap-3 flex-wrap">
 					{/* Jobs selector */}
 					<div className="flex items-center gap-2">
-						<label className="text-sm font-medium text-slate-700">
+						<label className="text-sm font-medium text-[var(--app-fg)] whitespace-nowrap">
 							Jobs to display:
 						</label>
 						<select
 							value={limit}
 							onChange={(e) => onLimitChange?.(Number(e.target.value))}
 							disabled={isRefreshing}
-							className="bg-white border border-gray-300 rounded-md text-sm font-medium text-slate-700 hover:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-							style={{ padding: "2px 5px" }}
+							className="
+						px-3 py-1.5
+						bg-[var(--card-bg)] 
+						border border-[var(--color-gray-300)]
+						rounded-[var(--radius-md)]
+						text-sm font-medium 
+						text-[var(--app-fg)]
+						hover:border-[var(--color-primary)]
+						focus:outline-none 
+						focus:ring-2 
+						focus:ring-[var(--color-primary)] 
+						focus:ring-opacity-50
+						focus:border-[var(--color-primary)]
+						transition-all duration-200
+						cursor-pointer 
+						disabled:opacity-50 
+						disabled:cursor-not-allowed
+						shadow-sm
+					"
 						>
 							{options.map((option) => (
 								<option key={option} value={option}>
@@ -66,15 +87,34 @@ const RangeSelector = ({
 					</div>
 
 					{/* Refresh button */}
-					<div
-						className="flex gap-2 items-center text-base bg-white shadow-md shadow-indigo-100/80 rounded-md cursor-pointer hover:bg-indigo-200/50 transition-all duration-300"
-						style={{ padding: "3px 8px" }}
+					<button
 						onClick={handleRefresh}
 						disabled={isRefreshing}
+						className="
+							flex items-center gap-2
+							bg-[var(--card-bg)]
+							border border-[var(--color-gray-300)]
+							text-sm font-medium
+							text-[var(--app-fg)]
+							rounded-[var(--radius-md)]
+							shadow-sm
+							hover:bg-[var(--color-bg-hover)]
+							focus:outline-none
+							focus:ring-2
+							focus:ring-[var(--color-primary)]
+							focus:ring-opacity-50
+							transition-all duration-200
+							cursor-pointer
+							disabled:opacity-50
+							disabled:cursor-not-allowed
+							disabled:hover:bg-[var(--card-bg)]
+							disabled:hover:border-[var(--color-gray-300)]
+						"
+						style={{ padding: "5px 10px" }}
 					>
-						<RefreshCw size={16} />
-						{isRefreshing ? "Refreshing..." : "Refresh"}
-					</div>
+						<RefreshCw size={16} className={isRefreshing ? "animate-spin" : ""} />
+						<span>{isRefreshing ? "Refreshing..." : "Refresh"}</span>
+					</button>
 				</div>
 			</div>
 		</div>

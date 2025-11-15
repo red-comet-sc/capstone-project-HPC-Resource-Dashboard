@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Zap, ChevronDown, ChevronUp, Info, Leaf } from "lucide-react";
+import { Zap, ChevronDown, ChevronUp, Info, Leaf, TriangleAlert } from "lucide-react";
 import { calculateEnergyMetrics } from "../../utils/jobDataTransformers";
 
 const EnergyCard = ({ metaData }) => {
@@ -67,7 +67,7 @@ const EnergyCard = ({ metaData }) => {
 				{isInfoExpanded && (
 					<div
 						id="energy-info-section"
-						className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg z-50 transition-all duration-200 animate-in fade-in slide-in-from-top-2"
+						className="absolute top-full left-0 right-0 mt-1 bg-[var(--app-bg)] border border-gray-200 rounded-lg shadow-lg z-50 transition-all duration-200 animate-in fade-in slide-in-from-top-2"
 						style={{ padding: "20px", marginTop: "10px" }}
 					>
 						<div className="flex flex-col gap-3 text-left text-xs 2xl:text-base">
@@ -220,7 +220,7 @@ const EnergyCard = ({ metaData }) => {
 
 							{/* Calculation Info */}
 							<div
-								className="bg-gray-50 rounded text-[11px] text-gray-500"
+								className="bg-gray-100 rounded text-[11px] text-[var(--muted-fg)]"
 								style={{ padding: "5px" }}
 							>
 								<div className="font-medium mb-1">Configuration:</div>
@@ -237,6 +237,19 @@ const EnergyCard = ({ metaData }) => {
 										• PUE: {energyMetrics.config.pue} (datacenter efficiency)
 									</div>
 									<div>• Rate: ${energyMetrics.config.electricity_rate}/kWh</div>
+								</div>
+							</div>
+
+							{/* <hr className="text-gray-600/80" /> */}
+
+							{/* estimate warning */}
+							<div className="flex gap-2 text-indigo-500 text-[10px] 2xl:text-sm items-center">
+								<div>
+									<TriangleAlert size={16} />
+								</div>
+								<div>
+									This is an <b>approximation</b> based on job data value, actual
+									value may vary.
 								</div>
 							</div>
 						</div>

@@ -1,9 +1,11 @@
 import React, { useState } from "react";
-import { CircleDollarSign, ChevronDown, ChevronUp, Info } from "lucide-react";
+import { CircleDollarSign, ChevronDown, ChevronUp, Info, TriangleAlert } from "lucide-react";
 import { getSUCostColor } from "../../utils/classScheme";
 
-const SUCard = ({ suStats }) => {
+const SUCard = ({ metaData }) => {
 	const [isInfoExpanded, setIsInfoExpanded] = useState(false);
+
+	const GADI_COST = 0.04;
 
 	return (
 		<div className="card other-metric-card text-sm 2xl:text-lg gap-1 relative">
@@ -12,32 +14,13 @@ const SUCard = ({ suStats }) => {
 				<CircleDollarSign size={24} />
 				<div className="flex flex-col gap-1 text-left">
 					<div>
-						Service Unit Used / Charged:{" "}
-						<div>
-							<span
-								className={`font-semibold ${getSUCostColor(
-									suStats.su.total_used,
-									suStats.su.total_charged
-								)}`}
-							>
-								{suStats.su.total_used}
-							</span>
-							{" / "}
-							<span className="font-semibold">{suStats.su.total_charged}</span>
-						</div>
+						Service Unit Used:{" "}
+						<span className={`font-semibold`}>{metaData.service_unit.toFixed(2)}</span>
 					</div>
 					<div>
-						Total Cost: <span className="font-semibold">${suStats.cost.total} AUD</span>
-					</div>
-					<div>
-						<span className="font-semibold">Wasted Cost</span>:{" "}
-						<span
-							className={`font-semibold ${getSUCostColor(
-								suStats.cost.total - suStats.cost.wasted,
-								suStats.cost.total
-							)}`}
-						>
-							${suStats.cost.wasted} AUD
+						Total Cost:{" "}
+						<span className="font-semibold">
+							${(GADI_COST * metaData.service_unit).toFixed(2)} AUD
 						</span>
 					</div>
 				</div>
@@ -67,7 +50,7 @@ const SUCard = ({ suStats }) => {
 				{isInfoExpanded && (
 					<div
 						id="su-info-section"
-						className="absolute border-t border-gray-200 top-full left-0 right-0 mt-1 bg-white rounded-lg shadow-lg z-50 animate-in fade-in slide-in-from-top-2 duration-200"
+						className="absolute border border-gray-200 top-full left-0 right-0 mt-1 bg-[var(--app-bg)] rounded-lg shadow-lg z-50 animate-in fade-in slide-in-from-top-2 duration-200"
 						style={{ padding: "20px", marginTop: "10px" }}
 					>
 						<div className="flex flex-col gap-2 text-left text-gray-600 text-xs 2xl:text-base">
@@ -93,22 +76,46 @@ const SUCard = ({ suStats }) => {
 								</div>
 							</div>
 
-							<div>
-								<div className="font-medium text-gray-700 mb-1">Cost on Gadi:</div>
+							<div className="space-y-2">
+								<div className="font-medium text-gray-700">Cost on Gadi:</div>
 								<div
 									className="font-mono bg-gray-100 rounded"
-									style={{ padding: "4px 8px" }}
+									style={{ padding: "5px 7px" }}
 								>
 									$0.04 per SU (excl. GST)
+								</div>
+								<div className="text-xs text-gray-500" style={{ marginTop: "5px" }}>
+									<div>Last updated: 14 Nov 2025</div>
+									<div>
+										For the most accurate calculation, please refer to the{" "}
+										<a
+											href="https://nci.org.au/users/nci-terms-and-conditions-access#Value"
+											className="text-blue-600 hover:text-blue-800 underline"
+											target="_blank"
+											rel="noopener noreferrer"
+										>
+											official NCI website
+										</a>
+									</div>
 								</div>
 							</div>
 
 							<div
-								className="bg-blue-50 border-l-2 border-blue-400 rounded text-blue-700 text-[11px] mt-1"
+								className="bg-[var(--color-bg-blue)] border-l-2 border-blue-400 rounded text-[var(--color-text-blue)] text-[11px] mt-1"
 								style={{ padding: "6px 8px" }}
 							>
 								<span className="font-medium">Note:</span> You are charged for
 								whichever is higher: CPU-based or Memory-based SU
+							</div>
+							<hr />
+							<div className="flex gap-2 text-indigo-500 text-[10px] 2xl:text-sm items-center">
+								<div>
+									<TriangleAlert size={16} />
+								</div>
+								<div>
+									This is an <b>approximation</b> based on job data value, actual
+									value may vary.
+								</div>
 							</div>
 						</div>
 					</div>

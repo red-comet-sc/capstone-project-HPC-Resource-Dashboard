@@ -1,6 +1,6 @@
 import React, { useNavigate } from "react";
 import { formatDateTime, extractUsername } from "@/utils/tableDataFormatters";
-import { getWasteLevelClass, getStatusClass } from "@/utils/classScheme";
+import { getWasteLevelClass } from "@/utils/classScheme";
 import { render } from "@testing-library/react";
 import { formatShortDate } from "../../utils/tableDataFormatters";
 import { Link } from "react-router-dom";
@@ -30,7 +30,7 @@ export const JOB_TABLE_COLUMNS = (navigate) => [
 		header: "Job ID",
 		headerClassName: "job-listings-table-header",
 		accessor: "jobId",
-		width: "15%",
+		width: "10%",
 		render: (value) => (
 			<span
 				className="link font-mono job-listings-table-row underline hover:text-indigo-800"
@@ -204,7 +204,4 @@ export const getColumnsWithExpand = (columns, includeExpand = true) => {
 export const SORT_OPTIONS = [
 	{ value: "newest", label: "Newest First" },
 	{ value: "oldest", label: "Oldest First" },
-	// { value: "waste_desc", label: "🔴 Most Wasteful" },
-	// { value: "waste_asc", label: "🟢 Most Efficient" },
-	// { value: "project_az", label: "📁 Project A-Z" },
 ];

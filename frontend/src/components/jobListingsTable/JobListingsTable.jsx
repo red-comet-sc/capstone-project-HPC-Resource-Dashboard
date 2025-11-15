@@ -17,7 +17,7 @@ import { ViewToggleButton } from "./ViewToggleBtn";
 
 import ExpandableTable from "./ExpandableTable";
 import { DropDownMetricsPanel } from "./DropDownMetricsPanel";
-import JobComparisonBar from "../JobComparisonBar";
+import JobComparisonBar from "./JobComparisonBar";
 import "@/styles/jobExplorerPage.css";
 
 const JobListingsTable = () => {
@@ -125,7 +125,7 @@ const JobListingsTable = () => {
 	return (
 		<div className="w-full flex flex-col gap-4" ref={tableRef}>
 			{/* toggle btn -> show on narrow screen */}
-			<div className="flex text-gray-600 text-sm gap-4">
+			<div className="flex text-gray-600 text-sm gap-4 w-full justify-center">
 				{isNarrowScreen && (
 					<div className="toggle-div">
 						<span className="font-mono font-semibold">Toggle Table View</span>
@@ -139,7 +139,7 @@ const JobListingsTable = () => {
 			</div>
 
 			{/* main table container */}
-			<div className="card gap-6">
+			<div className="card gap-6 min-w-[900px]">
 				{/* table */}
 				<div
 					className={`w-full ${
@@ -154,7 +154,9 @@ const JobListingsTable = () => {
 						loading={isLoading}
 						error={error}
 						emptyMessage="No jobs found matching your filters"
-						className={!isCompact && isNarrowScreen ? "min-w-[1200px]" : ""}
+						className={
+							!isCompact && isNarrowScreen ? "min-w-[1200px]" : "min-w-[850px]"
+						}
 						renderExpandedContent={renderExpandedContent}
 						actions={
 							<JobTableFilters

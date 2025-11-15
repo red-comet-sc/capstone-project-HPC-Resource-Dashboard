@@ -13,19 +13,16 @@ const JobComparsionPage = () => {
 				]}
 			/>
 			<div className="header-container">
-				<div className="header-text">Job Comparisons</div>
+				<div className="header-text">Job Comparison</div>
 				<div className="header-info">
 					<p className="p-info">
-						Compare multiple jobs side by side to understand performance differences and
-						identify optimization opportunities.
-					</p>
-					<p className="p-info">
-						Select 2-4 jobs to compare their resource usage, efficiency, and costs.
+						Compare jobs side-by-side to identify performance differences and
+						optimization opportunities.
 					</p>
 				</div>
 			</div>
 			{/* content */}
-			<div className="w-full flex justify-center">
+			<div className="w-full flex justify-center" style={{ marginTop: "20px" }}>
 				<ResultSection />
 			</div>
 		</div>

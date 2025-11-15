@@ -27,6 +27,13 @@ export const getMetaStats = (metaData) => {
 			requested_formatted: metaData.fs_stats?.allocated_formatted || 0,
 			pct: metaData.fs_stats?.pct || 0,
 		},
+		gpu_mem: {
+			used: metaData.gpu_mem_stats?.used_bytes || 0,
+			used_formatted: metaData.gpu_mem_stats?.used_formatted || 0,
+			requested: metaData.gpu_mem_stats?.allocated_bytes || 0,
+			requested_formatted: metaData.gpu_mem_stats?.allocated_formatted || 0,
+			pct: metaData.gpu_mem_stats?.pct || 0,
+		},
 	};
 };
 
@@ -36,6 +43,10 @@ export const PIE_CHART_COLORS = {
 	cpu: {
 		used: "rgb(210, 150, 95)",
 		requested: "rgb(241, 203, 110)",
+	},
+	gpu: {
+		used: "rgb(236, 72, 153)", // pink-500
+		requested: "rgb(251, 182, 206)", // pink-300
 	},
 	memory: {
 		used: "rgb(134, 114, 243)",
@@ -85,7 +96,7 @@ export const createAllPieCharts = (stats) => {
 				"Average Used CPU Cores",
 				stats.cpu.requested,
 				stats.cpu.requested,
-				"Requested CPU",
+				"Requested CPU Cores",
 				PIE_CHART_COLORS.cpu
 			),
 			title: "CPU Allocated / Requested",
@@ -100,7 +111,7 @@ export const createAllPieCharts = (stats) => {
 				"Requested Memory",
 				PIE_CHART_COLORS.memory
 			),
-			title: "Memory Allocated / Requested",
+			title: "System Memory Allocated / Requested",
 		},
 		time: {
 			data: createPieChartData(
@@ -158,8 +169,16 @@ export const createAllMetricCards = (stats, threshold = 60) => {
 			stats.cpu.requested,
 			threshold
 		),
+		gpu_mem: createMetricCardData(
+			"GPU Memory",
+			stats.gpu_mem.used,
+			stats.gpu_mem.used_formatted,
+			stats.gpu_mem.requested,
+			stats.gpu_mem.requested_formatted,
+			threshold
+		),
 		memory: createMetricCardData(
-			"Memory",
+			"System Memory",
 			stats.memory.used,
 			stats.memory.used_formatted,
 			stats.memory.requested,
@@ -309,6 +328,16 @@ export const calcGadiCost = (stats) => {
 	};
 };
 
+export function getsuStats(metadata) {
+	const SU_COST = 0.04;
+	const su = metadata.service_unit; // charged
+	const cost = su * SU_COST; // in AUD
+	return {
+		su: su,
+		cost: cost,
+	};
+}
+
 export function calculateEnergyMetrics(metaData) {
 	// ========== CONFIGURATION ==========
 	const config = {
@@ -335,26 +364,16 @@ export function calculateEnergyMetrics(metaData) {
 
 	// ========== CPU ENERGY CALCULATION ==========
 
-	// Prefer actual CPU time (cput_seconds), fall back to allocated time
-	let cpu_hours;
+	let cpu_hours = 0;
 
-	if (metaData.cput_seconds && metaData.cput_seconds > 0) {
-		// Use actual CPU time if available
-		cpu_hours = metaData.cput_seconds / 3600;
-	} else if (metaData.cpu_stats?.avg_active_cores && metaData.runtime_stats?.used_seconds) {
-		// Use average active cores × actual runtime
+	// Use avg_active_cores × actual runtime (most accurate)
+	if (metaData.cpu_stats?.avg_active_cores && metaData.runtime_stats?.used_seconds) {
 		cpu_hours =
 			(metaData.cpu_stats.avg_active_cores * metaData.runtime_stats.used_seconds) / 3600;
 	} else if (metaData.cpu_stats?.allocated_cores && metaData.runtime_stats?.used_seconds) {
 		// Fallback: use allocated cores × actual runtime
 		cpu_hours =
 			(metaData.cpu_stats.allocated_cores * metaData.runtime_stats.used_seconds) / 3600;
-	} else if (metaData.cpu_stats?.allocated_cores && metaData.runtime_stats?.allocated_seconds) {
-		// Last resort: use allocated cores × allocated time
-		cpu_hours =
-			(metaData.cpu_stats.allocated_cores * metaData.runtime_stats.allocated_seconds) / 3600;
-	} else {
-		cpu_hours = 0;
 	}
 
 	// CPU energy in kWh
@@ -365,19 +384,16 @@ export function calculateEnergyMetrics(metaData) {
 	let gpu_kwh = 0;
 	let gpu_hours = 0;
 
-	if (metaData.gpu_stats?.avg_active_gpus && metaData.runtime_stats?.used_seconds) {
-		// Use average active GPUs × actual runtime
-		gpu_hours =
-			(metaData.gpu_stats.avg_active_gpus * metaData.runtime_stats.used_seconds) / 3600;
-		gpu_kwh = gpu_hours * (config.ENERGY_GPU_W_PER_BOARD / 1000);
-	} else if (metaData.gpu_stats?.allocated_gpus && metaData.runtime_stats?.used_seconds) {
-		// Fallback: use allocated GPUs × actual runtime
-		gpu_hours =
-			(metaData.gpu_stats.allocated_gpus * metaData.runtime_stats.used_seconds) / 3600;
-		gpu_kwh = gpu_hours * (config.ENERGY_GPU_W_PER_BOARD / 1000);
-	} else if (metaData.ngpus && metaData.runtime_stats?.used_seconds) {
-		// Another fallback if ngpus is directly available
-		gpu_hours = (metaData.ngpus * metaData.runtime_stats.used_seconds) / 3600;
+	if (metaData.gpu_stats?.ngpus && metaData.runtime_stats?.used_seconds) {
+		// Calculate GPU hours based on number of GPUs and runtime
+		gpu_hours = (metaData.gpu_stats.ngpus * metaData.runtime_stats.used_seconds) / 3600;
+
+		// Apply GPU utilization percentage if available
+		if (metaData.gpu_stats?.pct) {
+			// Adjust for actual utilization (assuming pct is the average utilization)
+			gpu_hours = gpu_hours * (metaData.gpu_stats.pct / 100);
+		}
+
 		gpu_kwh = gpu_hours * (config.ENERGY_GPU_W_PER_BOARD / 1000);
 	}
 
@@ -411,9 +427,9 @@ export function calculateEnergyMetrics(metaData) {
 
 	// ========== EFFICIENCY METRICS ==========
 
-	// Calculate how efficiently resources were used for energy
 	const cpu_efficiency = metaData.cpu_stats?.pct || 0;
 	const runtime_efficiency = metaData.runtime_stats?.pct || 0;
+	const gpu_efficiency = metaData.gpu_stats?.pct || 0;
 
 	// ========== RETURN RESULTS ==========
 
@@ -456,6 +472,7 @@ export function calculateEnergyMetrics(metaData) {
 		efficiency: {
 			cpu_utilization: cpu_efficiency,
 			runtime_utilization: runtime_efficiency,
+			gpu_utilization: gpu_efficiency,
 		},
 
 		// Configuration used
@@ -480,6 +497,7 @@ export function calculateEnergyMetrics(metaData) {
 		resources: {
 			cpu_cores_used: metaData.cpu_stats?.avg_active_cores || 0,
 			cpu_cores_allocated: metaData.cpu_stats?.allocated_cores || 0,
+			gpus_allocated: metaData.gpu_stats?.ngpus || 0,
 			memory_gb_used: metaData.mem_stats?.used_bytes
 				? parseFloat((metaData.mem_stats.used_bytes / 1024 ** 3).toFixed(2))
 				: 0,

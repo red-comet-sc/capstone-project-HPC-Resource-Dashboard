@@ -32,7 +32,7 @@ const ChartTooltip = ({ hoveredPoint, chartWidth, efficiencyThreshold, colorSche
 				position: "absolute",
 				left: tooltipX,
 				top: tooltipY,
-				backgroundColor: "white",
+				backgroundColor: "var(--card-bg)",
 				border: "1px solid #e2e8f0",
 				borderRadius: "8px",
 				padding: "12px 16px",
@@ -48,7 +48,7 @@ const ChartTooltip = ({ hoveredPoint, chartWidth, efficiencyThreshold, colorSche
 				style={{
 					fontWeight: "700",
 					marginBottom: "8px",
-					color: "#0f172a",
+					color: "var(--card-fg)",
 					fontSize: "14px",
 					borderBottom: "1px solid #e2e8f0",
 					paddingBottom: "6px",

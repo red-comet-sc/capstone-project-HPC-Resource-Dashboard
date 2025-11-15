@@ -83,18 +83,17 @@ const JobDataPoints = ({
 						/>
 
 						{/* show x label */}
-						{(index % 3 === 0 || isSelected) && (
-							<text
-								x={x}
-								y={chartHeight - padding.bottom + 20}
-								textAnchor="middle"
-								fontSize="11"
-								fill={isSelected ? "#1e293b" : "#64748b"}
-								fontWeight={isSelected ? "600" : "400"}
-							>
-								{job.jobId}
-							</text>
-						)}
+
+						<text
+							x={x}
+							y={chartHeight - padding.bottom + 20}
+							textAnchor="middle"
+							fontSize="11"
+							fill={isSelected ? "#1e293b" : "#64748b"}
+							fontWeight={isSelected ? "600" : "400"}
+						>
+							{job.jobName}
+						</text>
 					</g>
 				);
 			})}

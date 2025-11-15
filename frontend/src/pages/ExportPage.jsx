@@ -1,365 +1,785 @@
-import React, { useCallback, useMemo, useRef, useState } from "react";
-import { Printer, FileText, Link as LinkIcon, Info, AlertCircle, CheckCircle2 } from "lucide-react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+	Printer,
+	FileText,
+	GitCompare,
+	Link as LinkIcon,
+	Info,
+	AlertCircle,
+	CheckCircle2,
+	RefreshCw,
+	SquareArrowOutUpRight,
+} from "lucide-react";
+import RBreadCrumb from "../components/reusables/RBreadCrumb";
+import { jobsAPI } from "../api/client";
+import "../styles/table.css";
 
 const ROUTES = {
-  "job-explorer": {
-    label: "Job Explorer",
-    buildPath: (params) => {
-      const id = (params?.jobId || "").trim();
-      return id ? `/job-explorer/${encodeURIComponent(id)}` : null;
-    },
-    requiresId: true,
-  },
-  "job-comparison": {
-    label: "Job Comparison",
-    buildPath: () => "/job-comparison",
-    requiresId: false,
-  },
-  heatmaps: {
-    label: "Heatmaps",
-    buildPath: () => "/heatmaps",
-    requiresId: false,
-  },
+	"job-explorer": {
+		label: "Job Explorer",
+		buildPath: (params) => {
+			const id = (params?.jobId || "").trim();
+			return id ? `/job-explorer/${encodeURIComponent(id)}` : null;
+		},
+	},
+	"job-comparison": {
+		label: "Job Comparison",
+		buildPath: (params) => {
+			const a = (params?.jobIdA || "").trim();
+			const b = (params?.jobIdB || "").trim();
+			if (!a || !b) return null;
+			return `/jobs/compare/${encodeURIComponent(a)}/${encodeURIComponent(b)}`;
+		},
+	},
+};
+
+const RECENT_LIMIT = 10;
+
+// Convert the job structure returned by the backend into a single row of a table.
+const normalizeJob = (item) => {
+	if (!item) return null;
+	const id = String(item.id ?? item.job_id ?? "");
+	const info = item.info || item.metadata || {};
+
+	const jobName = info.job_name || "-";
+	const project = info.project || "-";
+
+	let resources = "-";
+	const res = info.resources;
+	if (res) {
+		const parts = [];
+		if (res.ncpus != null) parts.push(`${res.ncpus} CPUs`);
+		if (res.mem_bytes) parts.push(`${res.mem_bytes}`);
+		if (res.walltime_seconds) parts.push(`${res.walltime_seconds}`);
+		if (parts.length) resources = parts.join(" · ");
+	}
+
+	const uploadTime = info.upload_time || info.created_at || "-";
+	const waste_level = info.overall_level || "-";
+
+	return { id, jobName, project, resources, uploadTime, waste_level };
+};
+
+const formatDateTime = (iso) => {
+	if (!iso || iso === "-") return "-";
+	try {
+		const d = new Date(iso);
+		const p = (n) => String(n).padStart(2, "0");
+		return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(
+			d.getMinutes()
+		)}`;
+	} catch {
+		return iso;
+	}
 };
 
 const ExportPage = () => {
-  const [target, setTarget] = useState("job-explorer");
-  const [jobId, setJobId] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const iframeRef = useRef(null);
-  const [iframeKey, setIframeKey] = useState(0);
+	// Target page: Job Explorer / Job Comparison
+	const [target, setTarget] = useState("job-explorer");
 
-  const origin = typeof window !== "undefined" ? window.location.origin : "";
+	// Select mode: Manual input / Recently uploaded list
+	const [mode, setMode] = useState("manual"); // "manual" | "recent"
 
-  const previewUrl = useMemo(() => {
-    const def = ROUTES[target];
-    const path = def.buildPath({ jobId });
-    if (!path) return null;
-    return `${origin}${path}?print=1`;
-  }, [target, jobId, origin]);
+	// manual mode
+	const [jobId, setJobId] = useState("");
+	const [jobIdA, setJobIdA] = useState("");
+	const [jobIdB, setJobIdB] = useState("");
 
-  const handlePrint = useCallback(() => {
-    setError("");
-    const def = ROUTES[target];
-    if (!def) return setError("Unknown target route.");
-    if (def.requiresId && !jobId.trim()) return setError("Please enter a valid Job ID.");
-    if (!previewUrl) return setError("Unable to build the target URL.");
+	// Recently uploaded
+	const [rows, setRows] = useState([]);
+	const [listLoading, setListLoading] = useState(false);
+	const [listErr, setListErr] = useState("");
+	const [selectedRecentId, setSelectedRecentId] = useState("");
+	const [selectedCompareIds, setSelectedCompareIds] = useState([]);
 
-    setBusy(true);
-    setIframeKey((k) => k + 1); // reload
-  }, [target, jobId, previewUrl]);
+	// Print related
+	const [busy, setBusy] = useState(false);
+	const [error, setError] = useState("");
+	const iframeRef = useRef(null);
+	const [iframeKey, setIframeKey] = useState(0);
+	const [printUrl, setPrintUrl] = useState(null);
 
-  /** Inject @media print CSS to remove overflow/height clipping for full-page print */
-  const injectPrintStyles = (doc) => {
-    if (!doc) return;
-    const style = doc.createElement("style");
-    style.setAttribute("data-injected-print", "1");
-    style.textContent = `
+	const origin = typeof window !== "undefined" && window.location ? window.location.origin : "";
+
+	const effectiveIds = useMemo(() => {
+		if (mode === "manual") {
+			return {
+				jobId: jobId.trim(),
+				jobIdA: jobIdA.trim(),
+				jobIdB: jobIdB.trim(),
+			};
+		}
+		// mode === "recent"
+		if (target === "job-explorer") {
+			return {
+				jobId: selectedRecentId.trim(),
+			};
+		}
+
+		const [a = "", b = ""] = selectedCompareIds;
+		return {
+			jobIdA: a.trim(),
+			jobIdB: b.trim(),
+		};
+	}, [mode, target, jobId, jobIdA, jobIdB, selectedRecentId, selectedCompareIds]);
+
+	const previewUrl = useMemo(() => {
+		const def = ROUTES[target];
+		if (!def || !origin) return null;
+
+		const path = def.buildPath(effectiveIds);
+		if (!path) return null;
+
+		const url = new URL(path, origin);
+		url.searchParams.set("print", "1");
+		return url.toString();
+	}, [target, effectiveIds, origin]);
+
+	const resetSelection = () => {
+		setSelectedRecentId("");
+		setSelectedCompareIds([]);
+	};
+
+	const fetchRecent = useCallback(async () => {
+		setListErr("");
+		setListLoading(true);
+		try {
+			const data = await jobsAPI.listRecent(RECENT_LIMIT);
+			const list = Array.isArray(data) ? data : data?.items ?? [];
+			const normalized = list.map(normalizeJob).filter(Boolean);
+			setRows(normalized);
+		} catch (e) {
+			setRows([]);
+			setListErr(e?.message || "Failed to load recent uploads.");
+		} finally {
+			setListLoading(false);
+		}
+	}, []);
+
+	useEffect(() => {
+		if (mode === "recent") {
+			fetchRecent();
+		}
+	}, [mode, fetchRecent]);
+
+	useEffect(() => {
+		setError("");
+	}, [target, mode]);
+
+	const validate = () => {
+		if (target === "job-explorer") {
+			const id = effectiveIds.jobId;
+			if (!id) return "Please enter or select a Job ID.";
+			return null;
+		}
+		if (target === "job-comparison") {
+			const a = effectiveIds.jobIdA;
+			const b = effectiveIds.jobIdB;
+			if (!a || !b) return "Please enter or select two Job IDs for comparison.";
+			if (a === b) return "The two Job IDs for comparison must be different.";
+			return null;
+		}
+		return "Unknown export target.";
+	};
+
+	const handlePrint = useCallback(() => {
+		setError("");
+		const validationError = validate();
+		if (validationError) {
+			setError(validationError);
+			return;
+		}
+		if (!previewUrl) {
+			setError("Unable to build the preview URL.");
+			return;
+		}
+		setBusy(true);
+		setPrintUrl(previewUrl);
+		setIframeKey((k) => k + 1);
+	}, [previewUrl, validate]);
+
+	// Injecting `@media print` into the print mode removes the height limit.
+	const injectPrintStyles = (doc) => {
+		if (!doc) return;
+		const style = doc.createElement("style");
+		style.setAttribute("data-injected-print", "1");
+		style.textContent = `
       @media print {
-        html, body, #root { height: auto !important; overflow: visible !important; }
-        .app, .content { height: auto !important; max-height: none !important; overflow: visible !important; }
-        [class*="h-screen"], [class*="min-h-screen"], [class*="overflow-auto"], [class*="overflow-y-auto"] {
-          height: auto !important; min-height: 0 !important; overflow: visible !important;
+        html, body, #root {
+          height: auto !important;
+          overflow: visible !important;
         }
-        .card, .chart, canvas, svg { break-inside: avoid; page-break-inside: avoid; }
+        .app, .content {
+          height: auto !important;
+          max-height: none !important;
+          overflow: visible !important;
+        }
+        [class*="h-screen"],
+        [class*="min-h-screen"],
+        [class*="overflow-auto"],
+        [class*="overflow-y-auto"] {
+          height: auto !important;
+          min-height: 0 !important;
+          overflow: visible !important;
+        }
+        .card, .chart, canvas, svg {
+          break-inside: avoid;
+          page-break-inside: avoid;
+        }
       }
     `;
-    doc.head.appendChild(style);
-  };
+		doc.head.appendChild(style);
+	};
 
-  /** Expand collapsible sections & warm up rendering without changing animations */
-  const expandAndWarmUp = (win, doc) => {
-    doc.querySelectorAll("details").forEach((d) => (d.open = true));
-    win.scrollTo(0, doc.body.scrollHeight);
-    win.requestAnimationFrame(() => win.scrollTo(0, 0));
-  };
+	// Unfold all collapsible elements to ensure complete information is displayed when printing.
+	const expandAndWarmUp = (win, doc) => {
+		if (!doc) return;
+		const details = doc.querySelectorAll("details");
+		details.forEach((el) => (el.open = true));
 
-  /**
-   * Make canvas printable by snapshotting them to IMG on beforeprint, then restore afterprint.
-   * This preserves the animated final state.
-   */
-  const injectCanvasPrintSnapshots = (win, doc) => {
-    if (!win || !doc) return;
+		// If there is a collapse button, trigger an expand button by clicking it.
+		const toggleButtons = doc.querySelectorAll("[data-toggle]");
+		toggleButtons.forEach((btn) => {
+			if (btn.getAttribute("aria-expanded") === "false") {
+				btn.click();
+			}
+		});
+	};
 
-    const SNAP_ATTR = "data-canvas-snapshot";
-    const ORIGINAL_ATTR = "data-canvas-original-index";
+	const snapshotCanvasesForPrint = async (win, doc) => {
+		if (!win || !doc) return;
 
-    const takeSnapshots = () =>
-      new Promise((resolve) => {
-        const raf = () => win.requestAnimationFrame(() => win.requestAnimationFrame(resolve));
-        raf();
-      }).then(() => {
-        const canvases = Array.from(doc.querySelectorAll("canvas"));
-        canvases.forEach((cv, idx) => {
-          try {
-            const url = cv.toDataURL("image/png");
-            const img = doc.createElement("img");
-            img.src = url;
-            img.style.maxWidth = "100%";
-            img.style.height = "auto";
-            img.setAttribute(SNAP_ATTR, "1");
-            img.setAttribute(ORIGINAL_ATTR, String(idx));
-            const rect = cv.getBoundingClientRect();
-            if (rect.width && rect.height) {
-              img.width = Math.round(rect.width);
-              img.height = Math.round(rect.height);
-            }
-            cv.replaceWith(img);
-          } catch {}
-        });
-      });
+		const canvases = Array.from(doc.querySelectorAll("canvas"));
+		if (!canvases.length) {
+			return; // No need to process if there are no charts
+		}
 
-    const restoreCanvases = () => {
-      const imgs = Array.from(doc.querySelectorAll(`img[${SNAP_ATTR}="1"]`));
-      imgs.forEach((img) => {
-        img.removeAttribute(SNAP_ATTR);
-        img.removeAttribute(ORIGINAL_ATTR);
-      });
-    };
+		// Wait two frames to ensure that Chart.js has finished drawing the graph.
+		await new Promise((resolve) => {
+			const raf = () => win.requestAnimationFrame(() => win.requestAnimationFrame(resolve));
+			raf();
+		});
 
-    const onBeforePrint = async () => {
-      try {
-        await takeSnapshots();
-      } catch {}
-    };
-    const onAfterPrint = () => {
-      try {
-        restoreCanvases();
-      } catch {}
-    };
+		canvases.forEach((cv) => {
+			try {
+				// Some canvases don't have dimensions yet, skip them for now.
+				const rect = cv.getBoundingClientRect();
+				if (!rect.width || !rect.height) {
+					return;
+				}
 
-    win.addEventListener("beforeprint", onBeforePrint);
-    win.addEventListener("afterprint", onAfterPrint);
+				const url = cv.toDataURL("image/png");
+				const img = doc.createElement("img");
+				img.src = url;
+				img.style.maxWidth = "100%";
+				img.style.height = "auto";
 
-    if (win.matchMedia) {
-      const mq = win.matchMedia("print");
-      const mqListener = (e) => {
-        if (e.matches) onBeforePrint();
-        else onAfterPrint();
-      };
-      try {
-        mq.addEventListener ? mq.addEventListener("change", mqListener) : mq.addListener(mqListener);
-      } catch {}
-    }
-  };
+				// Fixed size to prevent deformation during printing
+				img.width = Math.round(rect.width);
+				img.height = Math.round(rect.height);
 
-  /** Wait for the page to “settle” (height stable) before printing */
-  const waitUntilSettledThenPrint = async (win, doc, { minWaitMs = 1600, pollMs = 250, stableTimes = 4 }) => {
-    const start = performance.now();
-    let last = -1;
-    let stableCount = 0;
+				// Replace the original canvas with the generated image.
+				cv.replaceWith(img);
+			} catch (e) {
+				// Skip security errors (cross-domain, etc.) without affecting other canvases.
+				console.warn("Canvas snapshot failed:", e);
+			}
+		});
+	};
 
-    if (doc?.fonts?.ready) {
-      try {
-        await doc.fonts.ready;
-      } catch {}
-    }
-    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-    await sleep(minWaitMs);
+	const waitUntilSettledThenPrint = async (
+		win,
+		doc,
+		{ minWaitMs = 1600, pollMs = 250, stableTimes = 4 }
+	) => {
+		const start = performance.now();
+		let last = -1;
+		let stableCount = 0;
 
-    while (true) {
-      const cur = doc.body.scrollHeight;
-      if (cur === last) stableCount += 1;
-      else {
-        stableCount = 0;
-        last = cur;
-      }
-      if (stableCount >= stableTimes) break;
-      await sleep(pollMs);
-      if (performance.now() - start > 15000) break;
-    }
+		if (doc?.fonts?.ready) {
+			try {
+				await doc.fonts.ready;
+			} catch {}
+		}
+		const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+		await sleep(minWaitMs);
 
-    win.focus();
-    win.print();
-  };
+		while (true) {
+			const cur = doc.body.scrollHeight;
+			if (cur === last) stableCount += 1;
+			else {
+				stableCount = 0;
+				last = cur;
+			}
+			if (stableCount >= stableTimes) break;
+			await sleep(pollMs);
+			if (performance.now() - start > 15000) break;
+		}
 
-  const onIframeLoad = useCallback(async () => {
-    const iframe = iframeRef.current;
-    if (!iframe) return;
-    const win = iframe.contentWindow;
-    const doc = iframe.contentDocument || win.document;
-    if (!win || !doc) {
-      setError("Cannot access iframe document.");
-      setBusy(false);
-      return;
-    }
+		// Before actually printing, convert all canvases to IMG.
+		await snapshotCanvasesForPrint(win, doc);
 
-    try {
-      injectPrintStyles(doc);
-      expandAndWarmUp(win, doc);
-      injectCanvasPrintSnapshots(win, doc);
+		win.focus();
+		win.print();
+		setBusy(false);
+	};
 
-      await waitUntilSettledThenPrint(win, doc, {
-        minWaitMs: 1800,
-        pollMs: 250,
-        stableTimes: 4,
-      });
-    } catch (e) {
-      setError(e?.message || "Failed to prepare print.");
-    } finally {
-      setBusy(false);
-    }
-  }, []);
+	const onIframeLoad = useCallback(async () => {
+		const iframe = iframeRef.current;
+		if (!iframe) return;
+		const win = iframe.contentWindow;
+		const doc = iframe.contentDocument || win.document;
+		if (!win || !doc) {
+			setError("Cannot access iframe document.");
+			setBusy(false);
+			return;
+		}
 
-  return (
-    <>
-      {/* Header */}
-      <div className="header-container">
-        <div className="header-text flex items-center gap-2">
-          <FileText className="w-6 h-6 text-indigo-600" />
-          Export
-        </div>
-        <div className="header-info">
-          <p className="p-info">Download your job data and generate custom reports.</p>
-          <p className="p-info">
-            Export job metrics, analysis, and recommendations in various formats for your records, presentations, or further analysis.
-          </p>
-        </div>
-      </div>
+		try {
+			injectPrintStyles(doc);
+			expandAndWarmUp(win, doc);
 
-      {/* Main card */}
-      <div className="card mt-6 max-w-3xl w-full mx-auto gap-4 text-left">
-        <h3 className="text-xl font-semibold text-gray-900 mb-2">Select a page to print as PDF</h3>
+			await waitUntilSettledThenPrint(win, doc, {
+				minWaitMs: 1800,
+				pollMs: 250,
+				stableTimes: 4,
+			});
+		} catch (e) {
+			setError(e?.message || "Failed to prepare print.");
+			setBusy(false);
+		}
+	}, []);
 
-        {/* Form grid */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-          {/* Target */}
-          <label className="md:col-span-3 text-gray-700 font-medium">Target Page</label>
-          <div className="md:col-span-9 flex items-center gap-3">
-            <select
-              className="border rounded-lg px-3 py-2 outline-none focus:ring w-64"
-              value={target}
-              onChange={(e) => setTarget(e.target.value)}
-              disabled={busy}
-            >
-              {Object.entries(ROUTES).map(([key, def]) => (
-                <option key={key} value={key}>
-                  {def.label}
-                </option>
-              ))}
-            </select>
+	const breadcrumbItems = [
+		{ name: "Home", path: "/" },
+		{ name: "Export", path: "/export" },
+	];
 
-            {ROUTES[target].requiresId && (
-              <span className="text-xs rounded-md px-2 py-1 bg-amber-50 text-amber-700 border border-amber-200">
-                Job ID required
-              </span>
-            )}
-          </div>
+	const handleRecentRowClick = (id) => {
+		if (mode !== "recent") return;
 
-          {/* Job ID */}
-          {ROUTES[target].requiresId && (
-            <>
-              <label className="md:col-span-3 text-gray-700 font-medium">Job ID</label>
-              <div className="md:col-span-9">
-                <input
-                  type="text"
-                  placeholder="Enter Job ID (required)"
-                  className="border rounded-lg px-3 py-2 outline-none focus:ring w-full"
-                  value={jobId}
-                  onChange={(e) => setJobId(e.target.value)}
-                  disabled={busy}
-                />
-              </div>
-            </>
-          )}
+		if (target === "job-explorer") {
+			setSelectedRecentId((prev) => (prev === id ? "" : id));
+			return;
+		}
 
-          {/* Preview URL */}
-          <label className="md:col-span-3 text-gray-700 font-medium">Preview URL</label>
-          <div className="md:col-span-9 flex items-center gap-2">
-            <input
-              type="text"
-              className="border rounded-lg px-3 py-2 outline-none bg-gray-50 text-gray-600 flex-1"
-              value={previewUrl || "—"}
-              readOnly
-            />
-            {!!previewUrl && (
-              <a
-                className="link-text inline-flex items-center gap-1 text-sm"
-                href={previewUrl}
-                target="_blank"
-                rel="noreferrer"
-                title="Open preview in a new tab"
-              >
-                <LinkIcon className="w-4 h-4" />
-                Open
-              </a>
-            )}
-          </div>
-        </div>
+		// Job comparison: only select a maximum of 2.
+		setSelectedCompareIds((prev) => {
+			if (prev.includes(id)) {
+				return prev.filter((x) => x !== id);
+			}
+			if (prev.length >= 2) {
+				setError("You can select at most 2 jobs for comparison.");
+				return prev;
+			}
+			setError("");
+			return [...prev, id];
+		});
+	};
 
-        {/* Actions */}
-        <div className="flex items-center gap-3 mt-2">
-          <button
-            className="btn btn-primary"
-            onClick={handlePrint}
-            disabled={busy}
-            title="Open print dialog and save as PDF"
-          >
-            <Printer className="w-4 h-4" />
-            {busy ? "Preparing..." : "Preview & Print"}
-          </button>
-          <span className="text-gray-500">Your browser's print dialog will open. Choose “Save as PDF”.</span>
-        </div>
+	const isRowSelected = (id) => {
+		if (target === "job-explorer") {
+			return selectedRecentId === id;
+		}
+		return selectedCompareIds.includes(id);
+	};
 
-        {/* Error / Info */}
-        {error ? (
-          <div className="alert alert-danger mt-4" role="alert" aria-live="assertive">
-            <AlertCircle className="w-5 h-5" />
-            <div>
-              <div className="font-semibold">Cannot prepare print</div>
-              <div className="text-sm">{error}</div>
-            </div>
-          </div>
-        ) : (
-          <div className="alert alert-info mt-4">
-            <Info className="w-5 h-5" />
-            <div className="text-sm">
-              <div className="font-semibold mb-0.5">Tip</div>
-              <ul className="list-disc pl-5 space-y-1">
-                {ROUTES[target].requiresId ? (
-                  <li>This goal requires a valid <strong>Job ID</strong> to generate a preview and export.</li>
-                ) : (
-                  <li>This target does not require a Job ID and can be previewed and exported directly.</li>
-                )}
-              </ul>
-            </div>
-          </div>
-        )}
+	return (
+		<div className="flex flex-col gap-6 overflow-auto pb-10">
+			<RBreadCrumb items={breadcrumbItems} />
 
-        {/* Success hint (仅在不忙且无错时展示轻提示） */}
-        {!busy && !error && previewUrl && (
-          <div className="flex items-center gap-2 text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-md px-3 py-2 mt-2">
-            <CheckCircle2 className="w-4 h-4" />
-            <span className="text-sm">Preview is ready. Click “Preview & Print” to save as PDF.</span>
-          </div>
-        )}
-      </div>
+			{/* Header */}
+			<div className="header-container">
+				<h1 className="header-text flex items-center gap-2">PDF Export</h1>
+				<div className="header-info">
+					<p className="p-info">
+						Generate PDF reports for <b>individual job performance</b> or{" "}
+						<b>side-by-side job comparisons</b>.
+					</p>
+					<p className="p-info">
+						<b>Job selection</b>: Enter IDs manually or select from the Recent Uploads
+						table below.
+					</p>
+				</div>
+			</div>
 
-      {/* Hidden iframe for print */}
-      {previewUrl && (
-        <iframe
-          key={iframeKey}
-          ref={iframeRef}
-          src={previewUrl}
-          onLoad={onIframeLoad}
-          style={{
-            width: "1280px",
-            height: "2000px",
-            opacity: 0,
-            border: 0,
-            position: "fixed",
-            left: "-20000px",
-            top: 0,
-            pointerEvents: "none",
-          }}
-          aria-hidden="true"
-          tabIndex={-1}
-          title="print-frame"
-        />
-      )}
-    </>
-  );
+			<div className="main-content">
+				<div className="card max-w-6xl w-full mx-auto text-left gap-4">
+					{/* Switch to target page */}
+					<div className="flex flex-wrap items-center justify-between gap-3">
+						<div className="flex flex-wrap items-center gap-2">
+							<span className="text-sm font-medium text-gray-700">Target view</span>
+							<button
+								type="button"
+								className={`btn btn-sm flex items-center gap-2 ${
+									target === "job-explorer" ? "btn-primary" : "btn-secondary"
+								}`}
+								onClick={() => {
+									setTarget("job-explorer");
+									setError("");
+									resetSelection();
+								}}
+							>
+								<FileText className="w-4 h-4" />
+								Job Details Page
+							</button>
+							<button
+								type="button"
+								className={`btn btn-sm flex items-center gap-2 ${
+									target === "job-comparison" ? "btn-primary" : "btn-secondary"
+								}`}
+								onClick={() => {
+									setTarget("job-comparison");
+									setError("");
+									resetSelection();
+								}}
+							>
+								<GitCompare className="w-4 h-4" />
+								Jobs Comparison Page
+							</button>
+						</div>
+
+						{/* Mode switching: Manual / Recently uploaded */}
+						<div className="flex items-center gap-2 text-sm">
+							<span className="text-gray-600">Mode:</span>
+							<button
+								type="button"
+								className={`btn btn-sm ${
+									mode === "manual" ? "btn-primary" : "btn-secondary"
+								}`}
+								onClick={() => {
+									setMode("manual");
+									setError("");
+								}}
+							>
+								Enter Job ID
+							</button>
+							<button
+								type="button"
+								className={`btn btn-sm ${
+									mode === "recent" ? "btn-primary" : "btn-secondary"
+								}`}
+								onClick={() => {
+									setMode("recent");
+									setError("");
+								}}
+							>
+								Select from Table
+							</button>
+						</div>
+					</div>
+
+					{/* manual mode */}
+					{mode === "manual" && (
+						<div className="mt-4 space-y-4">
+							{target === "job-explorer" && (
+								<div className="flex flex-col gap-2">
+									<label className="block text-sm font-medium text-gray-700">
+										Enter Job ID
+									</label>
+									<input
+										type="text"
+										placeholder="e.g. 150844809.gadi-pbs"
+										className="w-full rounded-md border border-gray-300 bg-gray-50 hover:border-gray-400 outline-none focus:ring focus:ring-indigo-200 text-sm"
+										style={{ padding: "5px 10px" }}
+										value={jobId}
+										onChange={(e) => setJobId(e.target.value)}
+										disabled={busy}
+									/>
+									<p className="text-xs text-gray-500 mt-1">
+										This will print the job details view for the specified job
+										ID.
+									</p>
+								</div>
+							)}
+
+							{target === "job-comparison" && (
+								<div className="flex flex-col gap-2">
+									<label className="block text-sm font-medium text-gray-700 mb-1">
+										Job IDs to compare
+									</label>
+									<div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+										<input
+											type="text"
+											placeholder="Job A ID"
+											className="w-full rounded-md border border-gray-300 bg-gray-50 hover:border-gray-400 outline-none focus:ring focus:ring-indigo-200 text-sm"
+											style={{ padding: "5px 10px" }}
+											value={jobIdA}
+											onChange={(e) => setJobIdA(e.target.value)}
+											disabled={busy}
+										/>
+										<input
+											type="text"
+											placeholder="Job B ID"
+											className="w-full rounded-md border border-gray-300 bg-gray-50 hover:border-gray-400 outline-none focus:ring focus:ring-indigo-200 text-sm"
+											style={{ padding: "5px 10px" }}
+											value={jobIdB}
+											onChange={(e) => setJobIdB(e.target.value)}
+											disabled={busy}
+										/>
+									</div>
+									<p className="text-xs text-gray-500 mt-1">
+										URL format will be{" "}
+										<code>
+											http://localhost:5173/jobs/compare/&lt;JobA&gt;/&lt;JobB&gt;
+										</code>{" "}
+										with <code>?print=1</code> appended.
+									</p>
+								</div>
+							)}
+						</div>
+					)}
+
+					{/* Recent upload mode */}
+					{mode === "recent" && (
+						<div className="mt-4 space-y-3">
+							<div className="flex flex-wrap items-center justify-between gap-3">
+								<div className="text-sm text-gray-700 flex items-center gap-2">
+									<Info className="w-4 h-4 text-indigo-500" />
+									<span>
+										Select {target === "job-explorer" ? "one job" : "two jobs"}{" "}
+										from <strong>Recent uploads</strong>{" "}
+										{target === "job-comparison" && "for comparison"}.
+									</span>
+								</div>
+								<button
+									type="button"
+									onClick={fetchRecent}
+									disabled={listLoading || busy}
+									className="btn btn-sm btn-secondary flex items-center gap-1"
+								>
+									<RefreshCw
+										className={`w-4 h-4 ${listLoading ? "animate-spin" : ""}`}
+									/>
+									<span>{listLoading ? "Refreshing..." : "Refresh Table"}</span>
+								</button>
+							</div>
+
+							<div className="w-full overflow-x-auto">
+								<div className="min-w-[720px]">
+									<table className="recent-uploads-table">
+										<thead>
+											<tr>
+												<th>Select</th>
+												<th>Job ID</th>
+												<th>Name</th>
+												<th>Project</th>
+												<th>Resources</th>
+												<th>Upload Time</th>
+												<th>Waste</th>
+											</tr>
+										</thead>
+										<tbody>
+											{listLoading && rows.length === 0 && (
+												<tr>
+													<td colSpan={7}>
+														<div className="loading-container">
+															<div className="loading-content">
+																<RefreshCw className="loading-icon" />
+																<span className="loading-text">
+																	Loading recent uploads...
+																</span>
+															</div>
+														</div>
+													</td>
+												</tr>
+											)}
+
+											{!listLoading && rows.length === 0 && !listErr && (
+												<tr>
+													<td colSpan={7}>
+														<div className="empty-state">
+															<div className="empty-title">
+																No recent uploads found.
+															</div>
+															<div className="empty-subtitle">
+																Upload a job first, then it will
+																appear here.
+															</div>
+														</div>
+													</td>
+												</tr>
+											)}
+
+											{!listLoading &&
+												rows.length > 0 &&
+												rows.map((row) => {
+													const selected = isRowSelected(row.id);
+													return (
+														<tr
+															key={row.id}
+															className={
+																selected ? "row-selected" : ""
+															}
+															onClick={() =>
+																handleRecentRowClick(row.id)
+															}
+															style={{ cursor: "pointer" }}
+														>
+															<td>
+																{target === "job-explorer" ? (
+																	<input
+																		type="radio"
+																		name="export-selected-job"
+																		checked={selected}
+																		onChange={() =>
+																			handleRecentRowClick(
+																				row.id
+																			)
+																		}
+																		onClick={(e) =>
+																			e.stopPropagation()
+																		}
+																	/>
+																) : (
+																	<input
+																		type="checkbox"
+																		checked={selected}
+																		onChange={() =>
+																			handleRecentRowClick(
+																				row.id
+																			)
+																		}
+																		onClick={(e) =>
+																			e.stopPropagation()
+																		}
+																	/>
+																)}
+															</td>
+															<td>{row.id}</td>
+															<td>{row.jobName}</td>
+															<td>{row.project}</td>
+															<td>{row.resources}</td>
+															<td>
+																{formatDateTime(row.uploadTime)}
+															</td>
+															<td>{row.waste_level}</td>
+														</tr>
+													);
+												})}
+										</tbody>
+									</table>
+								</div>
+							</div>
+
+							{listErr && (
+								<div className="alert alert-danger">
+									<AlertCircle className="w-5 h-5" />
+									<div>
+										<div className="font-semibold">
+											Failed to load recent uploads
+										</div>
+										<div className="text-sm">{listErr}</div>
+									</div>
+								</div>
+							)}
+						</div>
+					)}
+
+					{/* Preview URL + Print button */}
+					<div className="flex flex-wrap items-center gap-3" style={{ marginTop: "5px" }}>
+						<button
+							className="btn btn-primary flex items-center gap-2"
+							onClick={handlePrint}
+							disabled={busy}
+						>
+							<Printer className="w-4 h-4" />
+							{busy ? "Preparing..." : "Preview & Print"}
+						</button>
+						<div className="flex-1 min-w-[220px] flex items-center gap-2">
+							<input
+								type="text"
+								className="border rounded-md outline-none bg-gray-50 text-gray-600 flex-1 text-xs"
+								style={{ padding: "2px 10px" }}
+								readOnly
+								value={
+									previewUrl || "Preview URL will appear here once IDs are valid."
+								}
+							/>
+							{previewUrl && (
+								<a
+									href={previewUrl}
+									target="_blank"
+									rel="noreferrer"
+									className="link-text inline-flex items-center gap-1 text-xs"
+								>
+									<SquareArrowOutUpRight className="w-4 h-4" />
+									Open
+								</a>
+							)}
+						</div>
+					</div>
+
+					{/* Error / Tip */}
+					{error ? (
+						<div className="alert alert-danger mt-4" role="alert">
+							<AlertCircle className="w-5 h-5" />
+							<div>
+								<div className="font-semibold">Cannot prepare print</div>
+								<div className="text-sm">{error}</div>
+							</div>
+						</div>
+					) : (
+						<div className="alert alert-info mt-4">
+							<Info className="w-5 h-5" />
+							<div className="text-sm">
+								<div className="font-semibold mb-0.5">How this works</div>
+								<ul className="list-disc pl-5 space-y-1">
+									<li>
+										Choose a <strong>target view</strong> (Job Details or Jobs
+										Comparison).
+									</li>
+									<li>
+										Use <strong>Enter Job ID</strong> mode for manual input, or{" "}
+										<strong>Select from Table</strong> mode to pick job from the
+										latest jobs.
+									</li>
+									<li>
+										When you click <strong>Preview & Print</strong>, the
+										dashboard view will be opened in a hidden frame and your
+										browser&apos;s print dialog will appear.
+									</li>
+								</ul>
+							</div>
+						</div>
+					)}
+
+					{!busy && previewUrl && !error && (
+						<div className="mt-2 flex items-center gap-2 text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-md px-3 py-2 text-xs">
+							<CheckCircle2 className="w-4 h-4" />
+							<span>
+								Preview URL is ready. You can also open it in a new tab and use{" "}
+								<strong>Print → Save as PDF</strong>.
+							</span>
+						</div>
+					)}
+				</div>
+			</div>
+
+			{/* Hide the iframe for printing */}
+			{printUrl && (
+				<iframe
+					key={iframeKey}
+					ref={iframeRef}
+					src={printUrl}
+					onLoad={onIframeLoad}
+					style={{
+						width: "1280px",
+						height: "2000px",
+						opacity: 0,
+						border: 0,
+						position: "fixed",
+						left: "-20000px",
+						top: 0,
+						pointerEvents: "none",
+					}}
+					aria-hidden="true"
+					tabIndex={-1}
+					title="print-frame"
+				/>
+			)}
+		</div>
+	);
 };
 
 export default ExportPage;

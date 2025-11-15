@@ -17,8 +17,8 @@ body {
 		"Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
-	background-color: var(--color-gray-50);
-	color: var(--color-gray-900);
+	background-color: var(--app-bg);
+	color: var(--app-fg);
 	font-size: 16px;
 	line-height: 1.5;
 }
@@ -33,20 +33,19 @@ body {
    Theme Variables
 ----------------------------------------------------- */
 :root {
-	/* Primary Colors */
+	/* ===== Brand & States (Light) ===== */
 	--color-primary: #4f39f6;
 	--color-primary-dark: #4029d4;
 	--color-primary-light: #6b52f7;
 
-	/* State Colors */
 	--color-success: #10b981;
 	--color-warning: #f59e0b;
 	--color-danger: #ef4444;
 	--color-info: #3b82f6;
 
-	/* Grayscale */
+	/* ===== Grayscale (Light) ===== */
 	--color-gray-50: #f9fafb;
-	--color-gray-100: #f3f4f6;
+	--color-gray-100: #eef2ff;
 	--color-gray-200: #e5e7eb;
 	--color-gray-300: #d1d5db;
 	--color-gray-400: #9ca3af;
@@ -56,7 +55,27 @@ body {
 	--color-gray-800: #1f2937;
 	--color-gray-900: #111827;
 
-	/* Spacing */
+	--color-bg-hover: #cac0e9;
+	--color-bg-light-btn: #eef2ff;
+
+	--color-bg-blue: #c3caf1;
+	--color-text-blue: #1d4ed8;
+	--color-text-light-gray: #9ca3af;
+	--color-text-lighter-gray: #cdd5e3;
+
+	--tip-bg-blue: #eff6ff80; /* bg-blue-50 - light blue background */
+	--tip-bg-blue-hover: #eff6ff; /* bg-purple-50 - hover state */
+	--tip-icon-indigo: #818cf8; /* indigo-400 - icon color */
+	--tip-text-slate: #64748b; /* slate-500 - body text */
+	--tip-title-slate: #334155; /* slate-700 - title text */
+	--tip-formula-bg-white: #ffffff; /* white - formula background */
+	--tip-formula-border-slate: #e2e8f0; /* slate-200 - formula border */
+
+	--tip-bg-emerald: #ecfdf580; /* bg-emerald-50 - light emerald background */
+	--tip-bg-emerald-hover: #ecfdf5; /* bg-emerald-50/80 - hover state with 50% opacity */
+	--tip-icon-emerald: #059669; /* text-emerald-600 - icon color */
+
+	/* ===== Spacing ===== */
 	--spacing-xs: 0.25rem;
 	--spacing-sm: 0.5rem;
 	--spacing-md: 1rem;
@@ -64,21 +83,45 @@ body {
 	--spacing-xl: 2rem;
 	--spacing-2xl: 3rem;
 
-	/* Border Radius */
+	/* ===== Radius ===== */
 	--radius-sm: 0.375rem;
 	--radius-md: 0.5rem;
 	--radius-lg: 0.75rem;
 	--radius-xl: 1rem;
 
-	/* Shadows */
+	/* ===== Shadows ===== */
 	--shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
 	--shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
 	--shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
 
-	/* Transition */
+	/* ===== Transitions ===== */
 	--transition-fast: 150ms ease-in-out;
 	--transition-normal: 250ms ease-in-out;
 	--transition-slow: 350ms ease-in-out;
+
+	/* ===== App & Text (Light) ===== */
+	--app-bg: #fcfcfc;
+	--app-fg: #0f172a;
+	--muted-fg: #6b7280;
+	--muted-fg-2: #4b5563;
+
+	/* ===== Surfaces (Light) ===== */
+	--card-bg: #ffffff;
+	/* --card-border: #e5e7eb; */
+	--surface-soft: #f9fafb;
+	/* ===== Card Shadows (Light) ===== */
+	--card-shadow: 0 0 20px rgb(99 102 241 / 0.12);
+	--card-shadow-hover: 0 0 30px rgb(99 102 241 / 0.18);
+
+	/* ===== Tables & Filters (Light) ===== */
+	--table-row-hover-bg: #eef2ff;
+	--table-row-expanded-bg: #e5e7eb;
+	--table-row-selected-bg: #e5edff;
+
+	--filter-hover-bg: #e5e7eb;
+
+	/* Elevation */
+	--elev-1: 0 10px 15px -3px rgb(0 0 0 / 0.08);
 }
 
 /* Custom scroll bar style */
@@ -98,6 +141,225 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
 	background: var(--color-gray-400);
+}
+
+/* === Dark Theme Variables === */
+:root[data-theme="dark"] {
+	/* ===== Brand & States (Dark) ===== */
+	--color-primary: #8b8bff;
+	--color-primary-dark: #6d6dec;
+	--color-primary-light: #a5a5ff;
+
+	--color-success: #22c55e;
+	--color-warning: #f59e0b;
+	--color-danger: #ef4444;
+	--color-info: #60a5fa;
+
+	/* ===== Grayscale (Dark) ===== */
+	--color-gray-50: #0b0f17;
+	--color-gray-100: #2e2b77;
+	--color-gray-200: #525265;
+	--color-gray-300: #1c2432;
+	--color-gray-400: #2a3547;
+	--color-gray-500: #6b7280;
+	--color-gray-600: #a3aab9;
+	--color-gray-700: #c7cbd6;
+	--color-gray-800: #e4e7ee;
+	--color-gray-900: #f5f7fb;
+
+	--color-bg-hover: #1b1a35;
+	--color-bg-light-btn: #736fdf;
+
+	--color-bg-blue: #1e3a8a;
+	--color-text-blue: #93c5fd;
+	--color-text-light-gray: #9ca3af;
+	--color-text-lighter-gray: #797f89;
+
+	--tip-bg-blue: #181f36; /* blue-950 - dark blue background */
+	--tip-bg-blue-hover: #221d5a; /* deep purple - hover state */
+	--tip-icon-indigo: #a5b4fc; /* indigo-300 - brighter icon for contrast */
+	--tip-text-slate: #cbd5e1; /* slate-300 - body text */
+	--tip-title-slate: #f1f5f9; /* slate-100 - title text */
+	--tip-formula-bg-white: #1e293b; /* slate-800 - formula background */
+	--tip-formula-border-slate: #334155; /* slate-700 - formula border */
+
+	--tip-bg-emerald: #022c2280; /* slate-900 - dark slate background */
+	--tip-bg-emerald-hover: #022c22; /* emerald-950/50 - hover state with 50% opacity */
+	--tip-icon-emerald: #34d399; /* emerald-400 - brighter icon for dark mode */
+
+	/* ===== App & Text (Dark) ===== */
+	--app-bg: #020617;
+	--app-fg: #f3f4f6;
+
+	--muted-fg: #cbd5e1;
+	--muted-fg-2: #aeb7c5;
+
+	/* ===== Surfaces (Dark) ===== */
+	--card-bg: #0f1724;
+	--card-border: #1d293a;
+	--surface-soft: #1e293b;
+	/* ===== Card Shadows (Dark) ===== */
+	--card-shadow: 0 0 20px rgb(139 92 246 / 0.2);
+	--card-shadow-hover: 0 0 30px rgb(139 92 246 / 0.28);
+
+	/* ===== Tables & Filters (Dark) ===== */
+	--table-row-hover-bg: #434674e6;
+	--table-row-expanded-bg: #020617;
+	--table-row-selected-bg: #1f2937;
+
+	--filter-hover-bg: #111827;
+
+	/* Chart Text & Grid */
+	--chart-axis: #9aa4b2;
+	--chart-grid: #283244;
+	--chart-text: #e9edf5;
+
+	/* Elevation */
+	--elev-1: 0 10px 15px -3px rgb(139 92 246 / 0.18);
+}
+
+/* Render the page using variables (this will work for both light and dark rendering). */
+body {
+	background-color: var(--app-bg);
+	color: var(--app-fg);
+}
+
+/* Cards, headers, etc. use variables */
+.card,
+.card-shape,
+.file-upload-section,
+.toggle-div {
+	background: var(--card-bg) !important;
+	color: var(--app-fg);
+	box-shadow: var(--card-shadow);
+	transition: box-shadow var(--transition-fast);
+}
+
+.card:hover,
+.card-shape:hover {
+	box-shadow: var(--card-shadow-hover);
+}
+
+[data-theme="dark"] .card .text-gray-900,
+[data-theme="dark"] .card .text-gray-800,
+[data-theme="dark"] .card .header-text {
+	color: var(--app-fg) !important;
+}
+
+[data-theme="dark"] .card .text-gray-700,
+[data-theme="dark"] .card .text-gray-600,
+[data-theme="dark"] .p-info {
+	color: var(--muted-fg) !important;
+}
+
+/* ===== Upload Step 2: Selected files ===== */
+
+.selected-files-panel {
+	border-radius: 0.75rem;
+	border: none;
+	background: transparent;
+	padding: 0.75rem 0.75rem 0.5rem;
+	box-shadow: none;
+	display: flex;
+	flex-direction: column;
+	gap: 0.4rem;
+}
+
+.selected-files-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+}
+
+.selected-files-title {
+	font-size: 0.875rem;
+	font-weight: 600;
+	letter-spacing: 0.01em;
+	color: var(--muted-fg);
+}
+
+.selected-files-meta {
+	font-size: 0.75rem;
+	color: var(--muted-fg);
+}
+
+.selected-files-list {
+	max-height: 220px;
+	overflow-y: visible;
+	border-radius: 0.5rem;
+	background: var(--card-bg);
+	border: 1px solid var(--card-border);
+	border-radius: 10px;
+	padding: 0.25rem;
+}
+
+.selected-files-empty {
+	padding: 0.75rem 0.9rem;
+	font-size: 0.875rem;
+	color: var(--muted-fg);
+}
+
+.selected-files-item {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	padding: 0.5rem 0.9rem;
+	border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.selected-files-item:last-child {
+	border-bottom: none;
+}
+
+.selected-files-main {
+	min-width: 0;
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+
+.selected-files-name {
+	font-size: 0.875rem;
+	font-weight: 500;
+	color: var(--app-fg);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	text-align: center;
+}
+
+.selected-files-size {
+	font-size: 0.75rem;
+	color: var(--muted-fg);
+	text-align: center;
+}
+
+.selected-files-remove {
+	border: none;
+	background: transparent;
+	padding: 0.2rem;
+	border-radius: 9999px;
+	color: var(--muted-fg);
+	cursor: pointer;
+	flex-shrink: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s;
+}
+
+.selected-files-remove:hover:not(:disabled) {
+	background-color: var(--filter-hover-bg);
+	color: var(--app-fg);
+	transform: scale(1.02);
+}
+
+.selected-files-remove:disabled {
+	opacity: 0.4;
+	cursor: default;
 }
 
 /* -----------------------------------------------------

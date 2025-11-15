@@ -62,7 +62,7 @@ const ChartAxes = ({
 				fill="#475569"
 				fontWeight="600"
 			>
-				Job ID
+				Job Name
 			</text>
 			<text
 				x={30}

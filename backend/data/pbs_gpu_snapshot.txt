@@ -1,0 +1,78 @@
+Job Id: 150845123.gadi-pbs
+    Job_Name = gpu_job.sh
+    Job_Owner = sg7549@gadi-login-04.gadi.nci.org.au
+    resources_used.cpupercent = 1847
+    resources_used.cput = 02:15:43
+    resources_used.gpupercent = 179
+    resources_used.gpumem = 22.17gb
+    resources_used.jobfs = 1245kb
+    resources_used.mem = 124587264kb
+    resources_used.ncpus = 48
+    resources_used.vmem = 126894080kb
+    resources_used.walltime = 01:32:18
+    job_state = R
+    queue = gpuvolta-exec
+    server = gadi-pbs-01.gadi.nci.org.au
+    Checkpoint = u
+    ctime = Fri Sep 26 10:23:41 2025
+    Error_Path = gadi.nci.org.au:/g/data/gb02/sg7549/gpu_jobs/gpu_job.sh.e15084
+	5123
+    exec_host = gadi-gpu-v100-0042/0*48
+    exec_vnode = (gadi-gpu-v100-0042:ncpus=48:mem=192937984kb:ngpus=4:jobfs=10
+	9951162777kb)
+    group_list = fy29
+    Hold_Types = n
+    Join_Path = oe
+    Keep_Files = n
+    Mail_Points = a
+    mtime = Fri Sep 26 10:24:15 2025
+    Output_Path = gadi.nci.org.au:/g/data/gb02/sg7549/gpu_jobs/gpu_job.sh.o150
+	845123
+    Priority = 0
+    qtime = Fri Sep 26 10:23:41 2025
+    Rerunable = False
+    Resource_List.jobfs = 109951162777b
+    Resource_List.mem = 197568495616b
+    Resource_List.gpumem = 128gb
+    Resource_List.ncpus = 48
+    Resource_List.ngpus = 4
+    Resource_List.nodect = 1
+    Resource_List.place = scatter:excl
+    Resource_List.select = 1:ncpus=48:ngpus=4:mem=190gb:jobfs=100gb
+    Resource_List.storage = gdata/jt48+gdata/xp65+gdata/gb02+scratch/fy29
+    Resource_List.walltime = 06:00:00
+    Resource_List.wd = 1
+    stime = Fri Sep 26 10:24:15 2025
+    session_id = 1258741
+    jobdir = /home/561/sg7549
+    substate = 42
+    Variable_List = PBS_O_HOME=/home/561/sg7549,PBS_O_LANG=en_AU.UTF-8,
+	PBS_O_LOGNAME=sg7549,
+	PBS_O_PATH=/gdata/xp65/public/apps/med_conda/envs/analysis3-25.08/bin
+	:/g/data/gb02/public/tools/:/home/561/sg7549/.cargo/bin:/gdata/xp65/pu
+	blic/apps/med_conda/envs/analysis3-25.08/bin:/gdata/gb02/public/tools/
+	:/home/561/sg7549/.local/bin:/home/561/sg7549/bin:/opt/pbs/default/bin:
+	/opt/nci/bin:/opt/bin:/opt/Modules/v4.3.0/bin:/bin:/usr/bin:/usr/local/
+	sbin:/usr/sbin:/opt/pbs/default/bin:/opt/pbs/default/bin,
+	PBS_O_MAIL=/var/spool/mail/sg7549,PBS_O_SHELL=/bin/bash,
+	PBS_O_TZ=:/etc/localtime,PBS_O_INTERACTIVE_AUTH_METHOD=resvport,
+	PBS_O_HOST=gadi-login-04.gadi.nci.org.au,
+	PBS_O_WORKDIR=/g/data/gb02/sg7549/gpu_jobs,PBS_O_SYSTEM=Linux,
+	PROJECT=fy29,PBS_NCI_HT=0,
+	PBS_NCI_STORAGE=gdata/jt48+gdata/xp65+gdata/gb02+scratch/fy29,
+	PBS_NCI_IMAGE=,PBS_NCPUS=48,PBS_NGPUS=4,PBS_NNODES=1,
+	PBS_NCI_NCPUS_PER_NODE=48,PBS_NCI_NUMA_PER_NODE=2,
+	PBS_NCI_NCPUS_PER_NUMA=24,PBS_VMEM=197568495616,PBS_NCI_WD=1,
+	PBS_NCI_JOBFS=100gb,PBS_NCI_LAUNCH_COMPATIBILITY=0,PBS_NCI_FS_GDATA1=0,
+	PBS_NCI_FS_GDATA1A=0,PBS_NCI_FS_GDATA1B=0,PBS_NCI_FS_GDATA2=0,
+	PBS_NCI_FS_GDATA3=0,PBS_NCI_FS_GDATA4=0,PBS_O_QUEUE=gpuvolta,
+	PBS_JOBFS=/jobfs/150845123.gadi-pbs
+    comment = Job run at Fri Sep 26 at 10:24 on (gadi-gpu-v100-0042:ncpus=48:me
+	m=192937984kb:ngpus=4:jobfs=109951162777kb) and exec_vnode (gadi-gpu-v1
+	00-0042:ncpus=48:mem=192937984kb:ngpus=4:jobfs=109951162777kb)
+    etime = Fri Sep 26 10:23:41 2025
+    umask = 22
+    run_count = 1
+    Submit_arguments = gpu_job.sh
+    project = fy29
+    Submit_Host = gadi-login-04.gadi.nci.org.au

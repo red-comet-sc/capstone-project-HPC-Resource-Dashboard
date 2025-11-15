@@ -16,6 +16,26 @@ const RPieChart = ({ data, title, height = 300, showPercentage = true }) => {
 
 	const usagePercentage = getUsagePercentage();
 
+	// Transform data to show "requested but unused" instead of total requested
+	const transformedData = React.useMemo(() => {
+		if (!data || data.length < 2) return data;
+
+		const usedValue = data[0].value;
+		const requestedValue = data[1].value;
+		const unusedValue = Math.max(0, requestedValue - usedValue);
+
+		return [
+			{
+				...data[0], // Keep used data as is
+			},
+			{
+				...data[1],
+				value: unusedValue, // Show only the unused portion
+				// Keep original name from data
+			},
+		];
+	}, [data]);
+
 	const renderCustomLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, index }) => {
 		if (!showPercentage || index !== 0) return null;
 
@@ -40,11 +60,13 @@ const RPieChart = ({ data, title, height = 300, showPercentage = true }) => {
 
 	const DefaultTooltip = ({ active, payload }) => {
 		if (active && payload && payload.length) {
-			const originalData = payload[0].payload;
+			const transformedPayload = payload[0].payload;
+
+			// Show the transformed data (unused value) for both segments
 			return (
 				<div className="bg-white border-8 border-white rounded-lg shadow-lg">
-					<p className="font-semibold text-gray-900 text-sm">{originalData.name}</p>
-					<p className="text-sm text-gray-600">{originalData.displayValue}</p>
+					<p className="font-semibold text-gray-900 text-sm">{transformedPayload.name}</p>
+					<p className="text-sm text-gray-600">{transformedPayload.displayValue}</p>
 				</div>
 			);
 		}
@@ -66,7 +88,7 @@ const RPieChart = ({ data, title, height = 300, showPercentage = true }) => {
 			<ResponsiveContainer width="100%" height={height}>
 				<PieChart>
 					<Pie
-						data={data}
+						data={transformedData}
 						cx="50%"
 						cy="50%"
 						labelLine={true}
@@ -75,11 +97,12 @@ const RPieChart = ({ data, title, height = 300, showPercentage = true }) => {
 						fill="#8884d8"
 						dataKey="value"
 					>
-						{data.map((entry, index) => (
+						{transformedData.map((entry, index) => (
 							<Cell
 								key={`cell-${index}`}
 								fill={
-									entry.color || `hsl(${(index * 360) / data.length}, 70%, 50%)`
+									entry.color ||
+									`hsl(${(index * 360) / transformedData.length}, 70%, 50%)`
 								}
 								stroke={entry.color}
 								strokeWidth={index === 0 ? 2 : 0}

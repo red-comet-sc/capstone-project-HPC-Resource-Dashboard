@@ -93,7 +93,7 @@ export const createAllPieCharts = (stats) => {
 			data: createPieChartData(
 				stats.cpu.used,
 				stats.cpu.used,
-				"Average Used CPU Cores",
+				"Average Utilised CPU Cores",
 				stats.cpu.requested,
 				stats.cpu.requested,
 				"Requested CPU Cores",

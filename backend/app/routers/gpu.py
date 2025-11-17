@@ -31,5 +31,11 @@ def get_gpu_timeseries(job_id: str, db: Session = Depends(get_db)):
     """
     points = crud.get_job_gpu_timeseries(db, job_id)
     sampled = _downsample_uniform(points, max_points=100)
+
+    for p in sampled:
+        value = p.get("gpu_utilization")
+        if value is not None:
+            p["gpu_utilization"] = value * 100
+
     return sampled
 

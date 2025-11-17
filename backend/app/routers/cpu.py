@@ -34,4 +34,10 @@ def get_cpu_timeseries(job_id: str, db: Session = Depends(get_db)):
     """
     points = crud.get_job_cpu_timeseries(db, job_id)
     sampled = _downsample_uniform(points, max_points=100)
+
+    for p in sampled:
+        value = p.get("cpu_pct_sum")
+        if value is not None:
+            p["cpu_pct_sum"] = value * 100
+
     return sampled

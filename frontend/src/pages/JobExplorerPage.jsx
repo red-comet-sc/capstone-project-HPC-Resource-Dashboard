@@ -7,7 +7,7 @@ import RTable from "../components/reusables/RTable";
 const JobExplorerPage = () => {
 	const [recentRefreshKey, setRecentRefreshKey] = useState(0);
 	return (
-		<div className="flex flex-col gap-4 justify-center min-w-3xl w-full overflow">
+		<div className="flex flex-col gap-4 justify-center min-w-xl w-full overflow">
 			{/* breadcrumb */}
 			<RBreadCrumb items={[{ name: "Home", path: "/" }, { name: "Job Explorer" }]} />
 			{/* header text */}

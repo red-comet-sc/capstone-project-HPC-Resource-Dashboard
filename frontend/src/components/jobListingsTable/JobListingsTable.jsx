@@ -139,7 +139,7 @@ const JobListingsTable = () => {
 			</div>
 
 			{/* main table container */}
-			<div className="card gap-6 min-w-[900px]">
+			<div className="card gap-6 min-w-[500px]">
 				{/* table */}
 				<div
 					className={`w-full ${
@@ -155,7 +155,7 @@ const JobListingsTable = () => {
 						error={error}
 						emptyMessage="No jobs found matching your filters"
 						className={
-							!isCompact && isNarrowScreen ? "min-w-[1200px]" : "min-w-[850px]"
+							!isCompact && isNarrowScreen ? "min-w-[1200px]" : "min-w-[500px]"
 						}
 						renderExpandedContent={renderExpandedContent}
 						actions={

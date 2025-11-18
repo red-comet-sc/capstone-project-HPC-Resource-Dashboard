@@ -17,7 +17,7 @@ const UploadStep2 = () => {
 
 	const inputRef = useRef(null);
 
-	const API_BASE = (import.meta.env.VITE_API_BASE_URL || "/api").trim();
+	const API_BASE = "/api";
 
 	const MAX_FILE_MB = Number.isFinite(Number(import.meta.env.VITE_MAX_UPLOAD_MB))
 		? Number(import.meta.env.VITE_MAX_UPLOAD_MB)

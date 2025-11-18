@@ -4,6 +4,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import FileDropzone from "../components/fileUpload/FileDropzone";
 import { AlertCircle, Upload, X, CheckCircle2 } from "lucide-react";
 import FileFormatSection2 from "../components/fileUpload/FileFormatSection2";
+import { jobsAPI } from "../api/client";
 
 const UploadStep2 = () => {
 	const { jobId } = useParams();
@@ -16,8 +17,6 @@ const UploadStep2 = () => {
 	const [results, setResults] = useState([]);
 
 	const inputRef = useRef(null);
-
-	const API_BASE = "/api";
 
 	const MAX_FILE_MB = Number.isFinite(Number(import.meta.env.VITE_MAX_UPLOAD_MB))
 		? Number(import.meta.env.VITE_MAX_UPLOAD_MB)
@@ -63,24 +62,36 @@ const UploadStep2 = () => {
 	};
 
 	const uploadOne = async (file) => {
-		const form = new FormData();
-		form.append("file", file);
-		form.append("job_id", jobId);
-
-		const res = await fetch(`${API_BASE}/jobs/upload-timeseries`, {
-			method: "POST",
-			body: form,
-		});
-		const text = await res.text();
-		let message = text;
 		try {
-			const json = JSON.parse(text);
-			message = typeof json === "string" ? json : JSON.stringify(json);
-		} catch {}
-		if (!res.ok)
-			throw new Error(`Upload failed (${res.status}). ${message || "No server message."}`);
-		return message || "ok";
+			const data = await jobsAPI.uploadTimeseries(jobId, file);
+			const message =
+				typeof data === "string"
+					? data
+					: data?.message || data?.detail || "Upload succeeded.";
+
+			return message;
+		} catch (error) {
+			const status = error?.status;
+			let detail = error?.message || "Upload failed.";
+
+			if (error?.data?.detail) {
+				if (typeof error.data.detail === "string") {
+					detail = error.data.detail;
+				} else if (Array.isArray(error.data.detail)) {
+					detail = error.data.detail
+						.map((e) => e.msg || JSON.stringify(e))
+						.join("; ");
+				}
+			} else if (error?.data?.message) {
+				detail = error.data.message;
+			}
+
+			throw new Error(
+				`Upload failed${status ? ` (${status})` : ""}. ${detail}`
+			);
+		}
 	};
+
 
 	const doUpload = async () => {
 		setErr("");

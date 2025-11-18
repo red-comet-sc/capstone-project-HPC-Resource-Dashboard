@@ -202,7 +202,28 @@ export const jobsAPI = {
   async getOptimizationSuggestions(jobId) {
     const response = await fetch(`${API_BASE_URL}/jobs/${jobId}/optimization-suggestions`);
     return handleResponse(response);
+  },
+    /**
+   * 上传 time-series 日志（绑定已有 job）
+   * POST /jobs/upload-timeseries
+   * @param {string} jobId
+   * @param {File} file
+   * @returns {Promise<any>}
+   */
+  async uploadTimeseries(jobId, file) {
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("job_id", jobId);
+
+    const response = await fetch(`${API_BASE_URL}/jobs/upload-timeseries`, {
+      method: "POST",
+      body: formData,
+      // 不要手动写 Content-Type，让浏览器自动带 multipart/form-data 边界
+    });
+
+    return handleResponse(response);
   }
+
 };
 
 /**

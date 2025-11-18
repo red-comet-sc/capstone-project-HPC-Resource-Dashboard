@@ -96,29 +96,34 @@ const SettingsPage = () => {
   };
 
   // 拉取 Recent Jobs
-  const fetchRows = useCallback(async () => {
-    resetFeedback();
-    setListLoading(true);
-    try {
-      const data = await jobsAPI.listRecent(Math.min(Math.max(limit, 1), 50));
-      const list = Array.isArray(data) ? data : data?.items ?? [];
-      const normalized = list.map(normalize);
-      setRows(normalized);
-      setSelectedJobIdTable((prev) =>
-        normalized.some((r) => r.id === prev) ? prev : ""
-      );
-    } catch (e) {
-      const message = e?.message || "Failed to load recent jobs.";
-      setErr(message);
-      setRows([]);
-      setSelectedJobIdTable("");
-    } finally {
-      setListLoading(false);
-    }
-  }, [limit]);
+  const fetchRows = useCallback(
+	async (clearFeedback = false) => {
+		if (clearFeedback) {
+		resetFeedback();
+		}
+		setListLoading(true);
+		try {
+		const data = await jobsAPI.listRecent(Math.min(Math.max(limit, 1), 50));
+		const list = Array.isArray(data) ? data : data?.items ?? [];
+		const normalized = list.map(normalize);
+		setRows(normalized);
+		setSelectedJobIdTable((prev) =>
+			normalized.some((r) => r.id === prev) ? prev : ""
+		);
+		} catch (e) {
+		const message = e?.message || "Failed to load recent jobs.";
+		setErr(message);
+		setRows([]);
+		setSelectedJobIdTable("");
+		} finally {
+		setListLoading(false);
+		}
+	},
+	[limit]
+  );
 
   useEffect(() => {
-    fetchRows();
+    fetchRows(false);
   }, [fetchRows]);
 
   const handleDelete = async () => {
@@ -289,7 +294,7 @@ const SettingsPage = () => {
 
                 <button
                   type="button"
-                  onClick={fetchRows}
+                  onClick={() => fetchRows(true)}
                   disabled={busy}
                   className="btn btn-secondary flex items-center gap-1 text-sm"
                   title="Refresh recent uploads"

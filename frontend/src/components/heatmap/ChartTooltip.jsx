@@ -78,7 +78,7 @@ const ChartTooltip = ({ hoveredPoint, chartWidth, efficiencyThreshold, colorSche
 				}}
 			>
 				<MetricDisplay
-					label="Allocated"
+					label="Used"
 					value={job.allocated_formatted}
 					color={colorScheme.allocated}
 				/>

@@ -23,7 +23,7 @@ export const useJobMetrics = (jobId, shouldFetch = false) => {
 			setMetrics(transformedMetrics);
 		} catch (err) {
 			setError(err.message || "Failed to load job metrics");
-			console.error("Error fetching job metrics:", err);
+			// console.error("Error fetching job metrics:", err);
 		} finally {
 			setIsLoading(false);
 		}

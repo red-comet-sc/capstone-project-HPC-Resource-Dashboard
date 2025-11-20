@@ -68,7 +68,7 @@ const fetchJobOverallWaste = async (jobId) => {
 			throw new Error(errorMsg);
 		}
 
-		console.log("Fetch job overall waste successfully");
+		// console.log("Fetch job overall waste successfully");
 		return response.json();
 	} catch (error) {
 		// Handle network errors
@@ -284,7 +284,7 @@ const ResultSection = () => {
 			]);
 			setJobData({ job1: data1, job2: data2, job1Waste: data3, job2Waste: data4 });
 		} catch (err) {
-			console.error("Failed to fetch job data:", err);
+			// console.error("Failed to fetch job data:", err);
 			setError(err.message || "Failed to fetch job data");
 		} finally {
 			setIsLoading(false);

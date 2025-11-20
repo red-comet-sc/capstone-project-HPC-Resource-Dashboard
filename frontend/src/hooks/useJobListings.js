@@ -46,7 +46,7 @@ export const useJobs = (initialFilters = {}) => {
 			setPagination(data.pagination);
 		} catch (err) {
 			setError(err.message);
-			console.error("Error fetching jobs:", err);
+			// console.error("Error fetching jobs:", err);
 		} finally {
 			setIsLoading(false);
 		}
@@ -126,7 +126,7 @@ export const useJobMetadata = (jobId, enabled = true) => {
 			setMetadata(data);
 		} catch (err) {
 			setError(err.message);
-			console.error(`Error fetching metadata for job ${jobId}:`, err);
+			// console.error(`Error fetching metadata for job ${jobId}:`, err);
 			setMetadata(null);
 		} finally {
 			setIsLoading(false);

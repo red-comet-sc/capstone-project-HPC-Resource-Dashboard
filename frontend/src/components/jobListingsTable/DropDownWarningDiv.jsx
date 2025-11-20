@@ -25,9 +25,9 @@ const DropDownWarningDiv = ({ errorCode = null }) => {
 		prompt: "Please refresh the page and try again :(",
 	};
 
-	console.log("ErrorCode:", errorCode);
+	// console.log("ErrorCode:", errorCode);
 	const style = errorCode ? MAPPING[errorCode] : OTHER;
-	console.log("Style:", style);
+	// console.log("Style:", style);
 
 	return (
 		<div className={`flex w-full justify-center gap-10 items-center ${style.style}`}>

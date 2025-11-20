@@ -99,7 +99,7 @@ export const uploadMultipleTimeSeriesFiles = async (files, jobId, onProgress = n
 
 export const fetchLogData = async (jobId) => {
 	if (!jobId) {
-		console.error("fetchJobCpuUsage requires a jobId.");
+		// console.error("fetchJobCpuUsage requires a jobId.");
 		return null;
 	}
 
@@ -112,7 +112,7 @@ export const fetchLogData = async (jobId) => {
 		// Check if the response status is OK (200-299)
 		if (!response.ok) {
 			// Log the HTTP error and status code
-			console.error(`HTTP error! Status: ${response.status} for URL: ${url}`);
+			// console.error(`HTTP error! Status: ${response.status} for URL: ${url}`);
 			// Optionally, you can throw a custom error to be caught by the caller
 			throw new Error(`Failed to fetch CPU data. Status: ${response.status}`);
 		}
@@ -122,7 +122,7 @@ export const fetchLogData = async (jobId) => {
 		return data;
 	} catch (error) {
 		// Handle network errors (e.g., DNS failure, connection refusal) or the error thrown above
-		console.error("Error fetching job CPU usage data:", error);
+		// console.error("Error fetching job CPU usage data:", error);
 		return null;
 	}
 };
@@ -148,11 +148,11 @@ export const fetchCpuTimeSeries = async (jobId) => {
 			throw new Error("Invalid data format: expected an array");
 		}
 
-		console.log("Fetched cpu time-series data successfully!");
+		// console.log("Fetched cpu time-series data successfully!");
 		// console.log("cpu timeseries data:", data);
 		return data;
 	} catch (error) {
-		console.error("Error fetching CPU timeseries:", error);
+		// console.error("Error fetching CPU timeseries:", error);
 		throw error;
 	}
 };
@@ -178,11 +178,11 @@ export const fetchGpuTimeSeries = async (jobId) => {
 			throw new Error("Invalid data format: expected an array");
 		}
 
-		console.log("Fetched gpu time-series data successfully!");
+		// console.log("Fetched gpu time-series data successfully!");
 		// console.log("cpu timeseries data:", data);
 		return data;
 	} catch (error) {
-		console.error("Error fetching GPU timeseries:", error);
+		// console.error("Error fetching GPU timeseries:", error);
 		throw error;
 	}
 };

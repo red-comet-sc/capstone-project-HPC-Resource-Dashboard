@@ -219,7 +219,7 @@ export const formatTimestamp = (timestamp) => {
 			hour12: true,
 		});
 	} catch (e) {
-		console.error("Error formatting timestamp:", e);
+		// console.error("Error formatting timestamp:", e);
 		return "Invalid date";
 	}
 };

@@ -55,8 +55,8 @@ export const DropDownMetricsPanel = ({ job, onClose, isCompact, isNarrowScreen }
 	// Determine grid class based on view mode
 	// Compact: always 2 columns
 	// Full: responsive (2 cols on mobile, 3 on tablet, 6 on desktop)
-	console.log("isCompact:", isCompact);
-	console.log("isNarrowScreen:", isNarrowScreen);
+	// console.log("isCompact:", isCompact);
+	// console.log("isNarrowScreen:", isNarrowScreen);
 	const gridClass =
 		isNarrowScreen && !isCompact
 			? "grid grid-cols-6 gap-4 w-full"

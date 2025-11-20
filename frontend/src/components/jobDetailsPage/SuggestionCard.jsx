@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { AlertCircle, AlertTriangle, CheckCircle, Info } from "lucide-react";
 
 const SuggestionCard = ({ suggestionData }) => {
-	console.log("in suggestion card, suggestion data:", suggestionData);
+	// console.log("in suggestion card, suggestion data:", suggestionData);
 	// set display theme
 	const getDisplayType = (level) => {
 		switch (level) {
@@ -81,7 +81,7 @@ const SuggestionCard = ({ suggestionData }) => {
 	};
 
 	if (!suggestionData) {
-		console.log("No suggestion data!");
+		// console.log("No suggestion data!");
 		return null;
 	}
 
@@ -91,7 +91,7 @@ const SuggestionCard = ({ suggestionData }) => {
 	const suggestionList = Array.isArray(suggestionData.details)
 		? suggestionData.details
 		: [suggestionData.details];
-	console.log("list:", suggestionList);
+	// console.log("list:", suggestionList);
 
 	return (
 		<div className="card gap-6 text-left">

@@ -6,7 +6,7 @@
 const API_BASE_URL = "http://localhost:8000";
 
 export const fetchJobMetadata = async (jobId, formatted = false) => {
-	console.log("trying to fetch metadata for jobid:", jobId);
+	// console.log("trying to fetch metadata for jobid:", jobId);
 	try {
 		const response = await fetch(
 			`${API_BASE_URL}/jobs/${jobId}/metadata?formatted=${formatted}`,
@@ -25,10 +25,10 @@ export const fetchJobMetadata = async (jobId, formatted = false) => {
 		}
 
 		const data = await response.json();
-		console.log("fetched successfully:", data);
+		// console.log("fetched successfully:", data);
 		return data;
 	} catch (error) {
-		console.error(`Error fetching metadata for job ${jobId}:`, error);
+		// console.error(`Error fetching metadata for job ${jobId}:`, error);
 		throw error;
 	}
 };

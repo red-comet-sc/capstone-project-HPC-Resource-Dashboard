@@ -1,6 +1,6 @@
 export const createCPURvAData = (RvAData) => {
 	if (!Array.isArray(RvAData)) {
-		console.error("createCPURvAData: RvAData is not an array");
+		// console.error("createCPURvAData: RvAData is not an array");
 		return [];
 	}
 
@@ -16,7 +16,7 @@ export const createCPURvAData = (RvAData) => {
 
 export const createGPURvAData = (RvAData) => {
 	if (!Array.isArray(RvAData)) {
-		console.error("createGPURvAData: RvAData is not an array");
+		// console.error("createGPURvAData: RvAData is not an array");
 		return [];
 	}
 
@@ -32,7 +32,7 @@ export const createGPURvAData = (RvAData) => {
 
 export const createMemoryRvAData = (RvAData) => {
 	if (!Array.isArray(RvAData)) {
-		console.error("createMemoryRvAData: RvAData is not an array");
+		// console.error("createMemoryRvAData: RvAData is not an array");
 		return [];
 	}
 
@@ -48,7 +48,7 @@ export const createMemoryRvAData = (RvAData) => {
 
 export const createWalltimeRvAData = (RvAData) => {
 	if (!Array.isArray(RvAData)) {
-		console.error("createWalltimeRvAData: RvAData is not an array");
+		// console.error("createWalltimeRvAData: RvAData is not an array");
 		return [];
 	}
 
@@ -64,7 +64,7 @@ export const createWalltimeRvAData = (RvAData) => {
 
 export const createStorageRvAData = (RvAData) => {
 	if (!Array.isArray(RvAData)) {
-		console.error("createStorageRvAData: RvAData is not an array");
+		// console.error("createStorageRvAData: RvAData is not an array");
 		return [];
 	}
 

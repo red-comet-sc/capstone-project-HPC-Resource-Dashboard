@@ -13,7 +13,7 @@ export const validateRequiredFile = (file, maxFileSize) => {
 	// Check file extension
 	const fileName = file.name.toLowerCase();
 	if (!fileName.endsWith(".txt")) {
-		console.error("required file extension not right");
+		// console.error("required file extension not right");
 		return {
 			valid: false,
 			error: "File must be in .txt format",
@@ -22,7 +22,7 @@ export const validateRequiredFile = (file, maxFileSize) => {
 
 	// Check file size
 	if (file.size > maxFileSize) {
-		console.error("required file size not right");
+		// console.error("required file size not right");
 		return {
 			valid: false,
 			error: `File size exceeds maximum limit of ${(maxFileSize / 1024 / 1024).toFixed(0)}MB`,

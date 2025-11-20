@@ -17,10 +17,10 @@ export const fetchHeatmapRequestAllocated = async (limit = 50) => {
 		}
 
 		const data = await response.json();
-		console.log("heatmap re/all fetched successfully:", data);
+		// console.log("heatmap re/all fetched successfully:", data);
 		return data;
 	} catch (error) {
-		console.error(`Error fetching heatmap request allocated:`, error);
+		// console.error(`Error fetching heatmap request allocated:`, error);
 		throw error;
 	}
 };
@@ -44,10 +44,10 @@ export const fetchWasteTrend = async (limit = 50) => {
 		}
 
 		const data = await response.json();
-		console.log("Waste trend data fetched successfully:", data);
+		// console.log("Waste trend data fetched successfully:", data);
 		return data;
 	} catch (error) {
-		console.error("Error fetching waste trend:", error);
+		// console.error("Error fetching waste trend:", error);
 		throw error;
 	}
 };
@@ -68,10 +68,10 @@ export const fetchWasteHeatmap = async (limit = 50) => {
 		}
 
 		const data = await response.json();
-		console.log("Waste heatmap data fetched successfully:", data);
+		// console.log("Waste heatmap data fetched successfully:", data);
 		return data;
 	} catch (error) {
-		console.error("Error fetching waste heatmap:", error);
+		// console.error("Error fetching waste heatmap:", error);
 		throw error;
 	}
 };

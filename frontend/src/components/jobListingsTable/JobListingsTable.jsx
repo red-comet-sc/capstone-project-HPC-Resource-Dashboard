@@ -30,7 +30,7 @@ const JobListingsTable = () => {
 	// responsive table hook
 	const { isCompact, toggleView, isNarrowScreen } = useResponsiveTable();
 	if (isNarrowScreen) {
-		console.log("Is Narrow Screen!");
+		// console.log("Is Narrow Screen!");
 	}
 
 	// fetch data hook

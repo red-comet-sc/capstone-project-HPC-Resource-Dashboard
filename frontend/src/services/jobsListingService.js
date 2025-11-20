@@ -65,10 +65,10 @@ export const fetchJobs = async (page = 1, limit = 10, filters = {}) => {
 		}
 
 		const data = await response.json();
-		console.log("Jobs fetched successfully:", data);
+		// console.log("Jobs fetched successfully:", data);
 		return data;
 	} catch (error) {
-		console.error("Error fetching jobs:", error);
+		// console.error("Error fetching jobs:", error);
 		throw error;
 	}
 };
@@ -92,10 +92,10 @@ export const fetchJobById = async (jobId) => {
 		}
 
 		const data = await response.json();
-		console.log(`Job ${jobId} fetched successfully:`, data);
+		// console.log(`Job ${jobId} fetched successfully:`, data);
 		return data;
 	} catch (error) {
-		console.error(`Error fetching job ${jobId}:`, error);
+		// console.error(`Error fetching job ${jobId}:`, error);
 		throw error;
 	}
 };
@@ -126,10 +126,10 @@ export const exportJobs = async (format = "csv", filters = {}) => {
 
 		// Return blob for file download
 		const blob = await response.blob();
-		console.log(`Jobs exported as ${format} successfully`);
+		// console.log(`Jobs exported as ${format} successfully`);
 		return blob;
 	} catch (error) {
-		console.error("Error exporting jobs:", error);
+		// console.error("Error exporting jobs:", error);
 		throw error;
 	}
 };

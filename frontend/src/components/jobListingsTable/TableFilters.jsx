@@ -7,9 +7,9 @@ import { FilterDropdown } from "./FilterDropdown";
 export const JobTableFilters = ({ filters, onFilterChange, onClearFilters, jobs = [] }) => {
 	// Extract dynamic filter options from jobs
 	const filterOptions = useMemo(() => extractFilterOptions(jobs), [jobs]);
-	console.log("filter options extracted:", filterOptions);
+	// console.log("filter options extracted:", filterOptions);
 
-	console.log("curr filters:", filters);
+	// console.log("curr filters:", filters);
 	const hasActiveFilters =
 		filters.status?.length > 0 ||
 		filters.overall_waste_level?.length > 0 ||

@@ -105,7 +105,7 @@ export const useFileUpload = ({
 					});
 				}
 			} else {
-				console.error("[output] file validation fails");
+				// console.error("[output] file validation fails");
 				errorMessages.push(`${file.name}: ${validation.error}`);
 			}
 		});
@@ -264,14 +264,12 @@ export const useFileUpload = ({
 			}, 300);
 
 			// Call backend API to upload Job Script
-			console.log("Uploading Job Script:", jobScriptFile.file.name);
-			console.log("Project Name:", projectNameValue);
-			const jobResult = await jobsAPI.uploadJob(
-				jobScriptFile.file,
-				projectNameValue,
-				{ preferReturnMinimal }
-			);
-			console.log("Job uploaded successfully:", jobResult);
+			// console.log("Uploading Job Script:", jobScriptFile.file.name);
+			// console.log("Project Name:", projectNameValue);
+			const jobResult = await jobsAPI.uploadJob(jobScriptFile.file, projectNameValue, {
+				preferReturnMinimal,
+			});
+			// console.log("Job uploaded successfully:", jobResult);
 
 			clearInterval(progressInterval);
 			setUploadProgress(100);
@@ -298,15 +296,15 @@ export const useFileUpload = ({
 					return;
 				}
 				if (id) {
-					console.log("Navigating to:", `/job-explorer/${id}`);
-					console.log("With state:", { jobResult });
+					// console.log("Navigating to:", `/job-explorer/${id}`);
+					// console.log("With state:", { jobResult });
 					navigate(`/job-explorer/${id}`, {
 						state: {
 							jobResult: jobResult,
 						},
 					});
 				} else {
-					console.error("No job ID returned from API:", jobResult);
+					// console.error("No job ID returned from API:", jobResult);
 					navigate(`/job-explorer`, {
 						state: {
 							jobResult: jobResult,
@@ -316,18 +314,17 @@ export const useFileUpload = ({
 				if (!preferReturnMinimal) {
 					const id = jobResult?.job_id || "";
 					if (id) {
-						console.log("Navigating to:", `/job-explorer/${id}`);
-						console.log("With state:", { jobResult });
+						// console.log("Navigating to:", `/job-explorer/${id}`);
+						// console.log("With state:", { jobResult });
 						navigate(`/job-explorer/${id}`, { state: { jobResult } });
 					} else {
-						console.error("No job ID returned from API:", jobResult);
+						// console.error("No job ID returned from API:", jobResult);
 						navigate(`/job-explorer`, { state: { jobResult } });
 					}
 				}
-
 			}, 500);
 		} catch (error) {
-			console.error("Upload failed:", error);
+			// console.error("Upload failed:", error);
 			setUploading(false);
 			setUploadProgress(0);
 
@@ -341,7 +338,7 @@ export const useFileUpload = ({
 				switch (error.status) {
 					case 400:
 						// Decoding/Parsing Error
-						console.error("400 error", error.data);
+						// console.error("400 error", error.data);
 						errorMessage = "File processing error";
 						errorDetails =
 							error.data?.detail?.message ||
@@ -350,7 +347,7 @@ export const useFileUpload = ({
 
 					case 404:
 						// Not Found
-						console.error("404 error:", error.data);
+						// console.error("404 error:", error.data);
 						errorMessage = "Resource not found";
 						errorDetails =
 							error.data?.detail?.message ||
@@ -359,7 +356,7 @@ export const useFileUpload = ({
 
 					case 415:
 						// Unsupported Media Type -> checked before parser btn, maybe no need [TODO]
-						console.error("415 error:", error.data);
+						// console.error("415 error:", error.data);
 						errorMessage = "Unsupported file type";
 						errorDetails =
 							error.data?.detail?.message ||
@@ -368,7 +365,7 @@ export const useFileUpload = ({
 
 					case 422:
 						// Validation Error/Duplicate Upload
-						console.error("422 error:", error.data);
+						// console.error("422 error:", error.data);
 						const errorData = error.data;
 
 						if (errorData?.detail) {
@@ -377,7 +374,7 @@ export const useFileUpload = ({
 								errorData.detail.message === "Duplicate job" &&
 								errorData.detail.job_id
 							) {
-								console.error("Duplicate file detected:", errorData);
+								// console.error("Duplicate file detected:", errorData);
 								duplicateJobId = errorData.detail.job_id;
 								errorMessage = "You already parsed this job!";
 								errorDetails = "This job has already been uploaded and parsed.";
@@ -403,7 +400,7 @@ export const useFileUpload = ({
 
 					case 500:
 						// Internal Server Error / Catch-all)
-						console.error("500 error:", error.data);
+						// console.error("500 error:", error.data);
 						errorMessage = "Server error";
 						errorDetails =
 							error.data?.detail?.message ||
@@ -420,7 +417,7 @@ export const useFileUpload = ({
 					// 	break;
 
 					default:
-						console.error(`Unhandled error status ${error.status}:`, error.data);
+						// console.error(`Unhandled error status ${error.status}:`, error.data);
 						errorMessage = error.data?.detail?.message || error.message || errorMessage;
 						errorDetails = "An unexpected error occurred.";
 				}
@@ -430,11 +427,11 @@ export const useFileUpload = ({
 					error.message.includes("Failed to fetch") ||
 					error.message.includes("NetworkError")
 				) {
-					console.error("Network error:", error);
+					// console.error("Network error:", error);
 					errorMessage = "Network error";
 					errorDetails = "Cannot connect to server. Please check your connection.";
 				} else {
-					console.error("Other error:", error);
+					// console.error("Other error:", error);
 					errorMessage = error.message;
 				}
 			}
@@ -451,7 +448,7 @@ export const useFileUpload = ({
 				requiredFile: newError,
 			}));
 
-			console.error("curr errors state:", newError);
+			// console.error("curr errors state:", newError);
 
 			if (onUploadError) {
 				onUploadError({

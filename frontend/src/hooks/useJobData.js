@@ -22,7 +22,7 @@ export const useJobData = (jobId) => {
 				throw new Error("No job ID provided");
 			}
 
-			console.log("Fetching data for Job ID:", jobId);
+			// console.log("Fetching data for Job ID:", jobId);
 			const [metaRes, suggestionRes] = await Promise.all([
 				fetch(`http://localhost:8000/jobs/${jobId}/metadata`),
 				fetch(`http://localhost:8000/jobs/${jobId}/optimization-suggestions`),
@@ -55,9 +55,9 @@ export const useJobData = (jobId) => {
 
 			setJobData({ metaData, suggestionData });
 			setError(null);
-			console.log("Job metadata and suggestions fetched successfully");
+			// console.log("Job metadata and suggestions fetched successfully");
 		} catch (e) {
-			console.error("Error fetching job metadata:", e);
+			// console.error("Error fetching job metadata:", e);
 			setError(e.message);
 			setJobData(null);
 		} finally {
@@ -239,12 +239,12 @@ export const useCpuTimeSeries = (jobId, autoFetch = true) => {
 			// Transform data for chart
 			const transformed = transformTimeSeriesData(rawData);
 			setChartData(transformed);
-			console.log("transformed data:", transformed);
+			// console.log("transformed data:", transformed);
 
 			// Calculate statistics
 			const statistics = calculateTimeSeriesStats(rawData);
 			setStats(statistics);
-			console.log("stats data:", statistics);
+			// console.log("stats data:", statistics);
 		} catch (err) {
 			setError(err.message || "Failed to fetch CPU timeseries data");
 			setData([]);
@@ -290,15 +290,15 @@ export const useGpuTimeSeries = (jobId, autoFetch = true) => {
 		try {
 			const rawData = await fetchGpuTimeSeries(jobId);
 			setData(rawData);
-			console.log("raw data:", rawData);
+			// console.log("raw data:", rawData);
 
 			// Transform data for chart
 			const transformed = transformGPUTimeSeriesData(rawData);
 			setChartData(transformed);
-			console.log("transformed gpu data:", transformed);
+			// console.log("transformed gpu data:", transformed);
 
 			// Calculate statistics
-			const statistics = calculateTimeSeriesStats(rawData);
+			// const statistics = calculateTimeSeriesStats(rawData);
 			setStats(statistics);
 			console.log("gpu stats data:", statistics);
 		} catch (err) {

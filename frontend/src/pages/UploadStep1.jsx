@@ -13,7 +13,7 @@ const UploadStep1 = () => {
 			navigate(`/upload/next/${jobId}`);
 		} else {
 			// If you don't receive it, just leave a notification (but don't block it).
-			console.log("Upload payload (inspect shape):", resp);
+			// console.log("Upload payload (inspect shape):", resp);
 			alert("Upload succeeded but no job_id returned. Please check backend response.");
 		}
 	};

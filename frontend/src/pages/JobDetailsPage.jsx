@@ -48,8 +48,8 @@ const JobDetailsPage = () => {
 	const hasTimeLog = !timeLoading && !timeError && timeData && timeData.length > 0;
 	const hasGPUTimeLog = !gpuTimeLoading && !gpuTimeError && gpuTimeData && gpuTimeData.length > 0;
 
-	console.log("hasTimeLog:", hasTimeLog, "timeData length:", timeData?.length);
-	console.log("hasGPUTimeLog:", hasGPUTimeLog, "gpuTimeData length:", gpuTimeData?.length);
+	// console.log("hasTimeLog:", hasTimeLog, "timeData length:", timeData?.length);
+	// console.log("hasGPUTimeLog:", hasGPUTimeLog, "gpuTimeData length:", gpuTimeData?.length);
 
 	let mainContent;
 	let jobName = "404 Not Found";
@@ -118,15 +118,15 @@ const JobDetailsPage = () => {
 		const { metaData, suggestionData } = jobData;
 		jobName = metaData.project_name || "404 Not Found";
 		const stats = getMetaStats(metaData);
-		console.log("metadata:", metaData);
-		console.log("stats:", stats);
+		// console.log("metadata:", metaData);
+		// console.log("stats:", stats);
 
 		// Create pie chart data
 		const charts = createAllPieCharts(stats);
-		console.log("charts:", charts);
+		// console.log("charts:", charts);
 		// Create metric cards
 		const metricCards = createAllMetricCards(stats);
-		console.log("metricCards:", metricCards);
+		// console.log("metricCards:", metricCards);
 
 		mainContent = (
 			<>

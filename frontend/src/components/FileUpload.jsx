@@ -334,10 +334,10 @@ const FileUpload = ({
 			}, 300);
 
 			// Call backend API to upload Job Script
-			console.log("Uploading Job Script:", jobScriptFile.file.name);
-			console.log("Project Name:", projectNameValue);
+			// console.log("Uploading Job Script:", jobScriptFile.file.name);
+			// console.log("Project Name:", projectNameValue);
 			const jobResult = await jobsAPI.uploadJob(jobScriptFile.file, projectNameValue);
-			console.log("Job uploaded successfully:", jobResult);
+			// console.log("Job uploaded successfully:", jobResult);
 
 			clearInterval(progressInterval);
 			setUploadProgress(100);
@@ -377,7 +377,7 @@ const FileUpload = ({
 				}
 			}, 500);
 		} catch (error) {
-			console.error("Upload failed:", error);
+			// console.error("Upload failed:", error);
 			setUploading(false);
 			setUploadProgress(0);
 
@@ -390,13 +390,13 @@ const FileUpload = ({
 				if (error.status === 422) {
 					// Check if it is a duplicate Job ID error
 					const errorData = error.data;
-					console.log("Yes 422 error");
+					// console.log("Yes 422 error");
 					if (errorData?.detail) {
 						if (
 							errorData.detail.message === "Duplicate job" &&
 							errorData.detail.job_id
 						) {
-							console.log("Dup file detected, error:", errorData);
+							// console.log("Dup file detected, error:", errorData);
 							const duplicateJobId = errorData.detail.job_id;
 							errorMessage = "Duplicate Job Parse Request Detected";
 							errorDetails = `This job has already been uploaded and parsed.\n\nYou can view the existing job details at: /job-explorer/${duplicateJobId}`;
@@ -408,28 +408,28 @@ const FileUpload = ({
 						errorMessage = "Validation error";
 						errorDetails = errors;
 					} else {
-						console.log("unknown error:", errorData);
+						// console.log("unknown error:", errorData);
 						errorMessage = "Invalid file format";
 						errorDetails =
 							"Please check that your file is in current format as stated below :)";
 					}
 				} else if (error.status === 409) {
 					// Conflict - duplicate resource
-					console.log("409 error:", errorData);
+					// console.log("409 error:", errorData);
 					errorMessage = "Job already exists";
 					errorDetails = "This job has already been uploaded to the system.";
 				} else if (error.status === 500) {
-					console.log("500 error:", errorData);
+					// console.log("500 error:", errorData);
 					errorMessage = "Server error";
 					errorDetails = "The server encountered an error. Please try again later.";
 				} else if (error.status === 413) {
-					console.log("413 error:", errorData);
+					// console.log("413 error:", errorData);
 					errorMessage = "File too large";
 					errorDetails = `Maximum file size is ${(maxFileSize / 1024 / 1024).toFixed(
 						0
 					)}MB.`;
 				} else {
-					console.log("unknown error:", errorData);
+					// console.log("unknown error:", errorData);
 					errorMessage = error.message || errorMessage;
 				}
 			} else if (error.message) {
@@ -437,11 +437,11 @@ const FileUpload = ({
 					error.message.includes("Failed to fetch") ||
 					error.message.includes("NetworkError")
 				) {
-					console.log("Not API error");
+					// console.log("Not API error");
 					errorMessage = "Network error";
 					errorDetails = "Cannot connect to server. Please check your connection.";
 				} else {
-					console.log("not API error, not fetch error:", error);
+					// console.log("not API error, not fetch error:", error);
 					errorMessage = error.message;
 				}
 			}

@@ -41,8 +41,14 @@ const METRICS_CONFIG = [
 ];
 
 const TabbedCard = ({ metrics = METRICS_CONFIG, data }) => {
-	const [activeTab, setActiveTab] = useState(metrics[0]?.id || "CPU");
+	const [activeTab, setActiveTab] = useState(metrics[0]?.id || "cpu");
 	const activeMetric = metrics.find((metric) => metric.id === activeTab);
+
+	// --- FIXED: Safely get data for active metric, ensuring it's always an array ---
+	const activeData = data?.[activeMetric?.id];
+
+	// Ensure we always pass a valid array (empty array if no data)
+	const chartData = Array.isArray(activeData) ? activeData : [];
 
 	return (
 		<div className="w-full ">
@@ -96,7 +102,7 @@ const TabbedCard = ({ metrics = METRICS_CONFIG, data }) => {
 			>
 				{activeMetric && (
 					<ResourceAllocationChart
-						jobData={data[activeMetric.id]}
+						jobData={chartData}
 						title={activeMetric.title}
 						textY={activeMetric.textY}
 						chartMatric={activeMetric.id}

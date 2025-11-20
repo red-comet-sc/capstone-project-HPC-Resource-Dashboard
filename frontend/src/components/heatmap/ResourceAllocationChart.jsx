@@ -4,7 +4,6 @@ import {
 	calculatePlotDimensions,
 	createYScale,
 	generateYTicksAuto,
-	generateSampleData,
 	DEFAULT_COLOR_SCHEME,
 } from "../../utils/chartUtils";
 import JobDataPoints from "./JobDataPoints";
@@ -43,11 +42,18 @@ const ResourceAllocationChart = ({
 	const { hoveredPoint, handleHover, handleLeave } = useHoverState();
 	const { selectedJobs, setSelectedJobs } = useJobSelection();
 
-	const data = useMemo(() => jobData || generateSampleData(30), [jobData]);
-	// console.log("Inside chart, data is:", data);
+	// --- FIXED: Handle empty/missing data properly instead of generating sample data ---
+	const data = useMemo(() => {
+		// If no data provided, return empty array (will show "no data" state)
+		if (!jobData || !Array.isArray(jobData) || jobData.length === 0) {
+			return [];
+		}
+		return jobData;
+	}, [jobData]);
+
 	const stats = useJobStatistics(data);
 
-	// use reponsive dimensions
+	// use responsive dimensions
 	const chartWidth = dimensions.width;
 	const chartHeight = dimensions.height;
 	const padding = {
@@ -60,13 +66,27 @@ const ResourceAllocationChart = ({
 	const scaleY = createYScale(stats.maxValue, plotHeight);
 	const yTicks = generateYTicksAuto(stats.maxValue, 6, chartMatric);
 
+	// --- FIXED: Show "No data available" when data is empty OR stats are invalid ---
+	if (data.length === 0 || !Number.isFinite(stats.maxValue) || stats.maxValue === 0) {
+		return (
+			<div
+				ref={containerRef}
+				className="w-full flex flex-col justify-center items-center relative"
+			>
+				<div className="text-lg font-semibold mb-4">{title}</div>
+				<div className="flex items-center justify-center h-48 text-slate-500">
+					No data available
+				</div>
+			</div>
+		);
+	}
+
 	return (
 		<div
 			ref={containerRef}
 			className=" w-full flex flex-col justify-center items-center relative"
 		>
 			<div className="text-lg font-semibold">{title}</div>
-			<div>{/* <StatisticsDashboard stats={stats} /> */}</div>
 
 			<div>
 				<svg width={chartWidth} height={chartHeight}>

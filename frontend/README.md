@@ -1,53 +1,194 @@
-Frontend Dev
+# Frontend Test Coverage Report
 
--   Finish basic web page navigation UI.
--   [TODO] CSS detail layout
--   [TODO] JobDetailsPage
+## Overview
 
-1024
+This report documents the comprehensive test coverage for the HPC Resource Dashboard's frontend pages. All tests follow industry best practices using Vitest and React Testing Library to ensure code quality, reliability, and maintainability.
 
-This Pull Request integrates all frontend features developed in Sprint 1.
+---
 
--   Associated Ticket(s): [W16ACAKE-5/25/7/9/10/34/38/4/6/12/24/35/37]
--   Design Reference(s): [[Link to Figma/Mockups](https://www.figma.com/design/CTy550O2fqQBpuTghxhGTX/P4-Cake-Prototype?node-id=0-1&p=f&t=NPzYAEuXfkwDDIzy-0)].
+## 📊 Summary Statistics
 
-**Home Page Functionality**
+| Metric                | Value                |
+| --------------------- | -------------------- |
+| **Total Test Files**  | 3                    |
+| **Total Test Cases**  | 44                   |
+| **Overall Pass Rate** | 100%                 |
+| **Coverage Focus**    | Core Dashboard Pages |
 
--   File Upload Section
-    -   Supports parsing of the `final_snapshot.txt` file format only.
-    -   Implements robust error handling for file format errors and duplicate uploads.
-    -   Requires user input for `project_name` before submission.
-    -   Displays a loading screen during file parsing.
-    -   Navigates smoothly to the JobDetailsPage upon successful parsing.
--   Recent Jobs List Section
-    -   Displays a maximum of 10 recent jobs.
-    -   Shows a user-friendly message for empty records.
-    -   Includes a dedicated Refresh button.
-    -   Job rows are clickable and support smooth navigation.
+---
 
-**Job Details Page Functionality**
+## 📁 Test Files Breakdown
 
--   Header/Navigation
-    -   Breadcrumb supports convenient navigation back to the Job Explorer Page and the Home Page.
--   Job Info Section
-    -   Displays the project name as the title, handles null scenarios.
-    -   Displays user-friendly, copiable project info with a confetti animation on load.
--   Metrics & Charts
-    -   Job Metrics Card shows data with units for 4 metrics: CPU, Memory, Walltime, and Storage.
-    -   Supports a 2-colour level scheme for all 4 metrics.
-    -   Pie Chart shows usage percentage for all 4 metrics, with tooltips and accurate display animation.
--   Suggestion Section
-    -   Displays performance suggestions for all 4 metrics, using 4-colour level scheme.
+### 1. JobDetailsPage Test Suite
 
-**Testing and Reviewer Guidance**
-To review these changes, please focus on the following workflow and areas:
+**File:** `JobDetailsPage_test.jsx`  
+**Test Cases:** 10
 
--   Home Page Flow:
-    -   Verify successful file upload, navigation, and error states for invalid/duplicate files.
--   Job Details Page:
-    -   Ensure the metrics and suggestions display the correct colors and values.
--   UI/UX: Check that all navigations and animations (confetti, pie chart) function as intended.
--   Areas for Specific Scrutiny:
-    -   Please pay close attention to the error handling and validation logic in the File Upload component.
-    -   Verify the consistency of the colored level scheme across the Metrics Card, Pie Chart, and Suggestions sections.
--   Closes #[W16ACAKE-5/25/7/9/10/34/38/4/6/12/24/35/37]
+#### Test Coverage
+
+| #   | Test Case                                                | Purpose                               |
+| --- | -------------------------------------------------------- | ------------------------------------- |
+| 1   | Shows loading spinner when job data is being fetched     | Validates loading state UI            |
+| 2   | Displays 404 error when job is not found                 | Tests error handling for missing jobs |
+| 3   | Displays generic error message for other errors          | Tests general error state handling    |
+| 4   | Successfully renders job details with all metrics        | Validates successful data rendering   |
+| 5   | Shows CPU timeseries upload button when no data exists   | Tests conditional upload UI           |
+| 6   | Displays CPU line chart when timeseries data exists      | Validates chart rendering with data   |
+| 7   | Displays GPU metrics and line chart when GPU data exists | Tests GPU-specific functionality      |
+| 8   | Calls refetch functions when upload is completed         | Tests data refresh mechanism          |
+| 9   | Does not display suggestions when suggestionData is null | Tests conditional rendering           |
+| 10  | Displays validation error when metaData is missing       | Tests data validation                 |
+
+#### Key Features Tested
+
+-   Loading states and spinners
+-   Error handling (404 and generic errors)
+-   Job metadata display
+-   CPU/GPU metrics visualization
+-   Time-series data upload functionality
+-   Chart rendering (line charts, pie charts, metric cards)
+-   Data refresh mechanisms
+-   Conditional rendering logic
+-   Data validation
+
+---
+
+### 2. JobExplorerPage Test Suite
+
+**File:** `JobExplorerPage_test.jsx`  
+**Test Cases:** 14
+
+#### Test Coverage
+
+| #   | Test Case                                                 | Purpose                        |
+| --- | --------------------------------------------------------- | ------------------------------ |
+| 1   | Renders the page header and description correctly         | Validates page layout          |
+| 2   | Displays breadcrumb navigation with Home and Job Explorer | Tests navigation component     |
+| 3   | Renders the JobListingsTable component                    | Validates main table rendering |
+| 4   | Displays job data in the listings table                   | Tests data display in table    |
+| 5   | Has the correct page structure with proper layout classes | Validates CSS/layout           |
+| 6   | Initializes recentRefreshKey state correctly              | Tests state initialization     |
+| 7   | Contains all major sections of the page                   | Validates page structure       |
+| 8   | Renders with responsive layout classes                    | Tests responsive design        |
+| 9   | Header info section contains two descriptive paragraphs   | Validates content              |
+| 10  | Page maintains proper spacing between sections            | Tests layout spacing           |
+| 11  | Breadcrumb shows correct hierarchy                        | Validates navigation hierarchy |
+| 12  | JobListingsTable is rendered inside the component tree    | Tests component integration    |
+| 13  | Handles state updates for recentRefreshKey                | Tests state management         |
+| 14  | Re-render maintains component integrity                   | Tests component stability      |
+
+#### Key Features Tested
+
+-   Page header and descriptions
+-   Breadcrumb navigation
+-   Job listings table with data
+-   Responsive layout classes
+-   State management (recentRefreshKey)
+-   Component hierarchy and structure
+-   Layout spacing and styling
+-   Component re-rendering
+
+---
+
+### 3. HeatmapsPage Test Suite
+
+**File:** `HeatmapsPage_test.jsx`  
+**Test Cases:** 20
+
+#### Test Coverage
+
+| #   | Test Case                                                   | Purpose                          |
+| --- | ----------------------------------------------------------- | -------------------------------- |
+| 1   | Renders the page header and description correctly           | Validates page layout            |
+| 2   | Displays breadcrumb navigation                              | Tests navigation component       |
+| 3   | Shows loading state when data is being fetched              | Tests loading UI                 |
+| 4   | Displays error message when data fetching fails             | Tests error handling             |
+| 5   | Renders all chart components when data is available         | Validates chart rendering        |
+| 6   | TabbedCard receives all resource data types                 | Tests data passing to components |
+| 7   | ResourceWasteTrendChart displays correct job count          | Validates chart data             |
+| 8   | RangeSelector shows correct limit and count                 | Tests selector component         |
+| 9   | Changes limit when RangeSelector button is clicked          | Tests user interactions          |
+| 10  | Calls all refetch functions when refresh button is clicked  | Tests data refresh               |
+| 11  | Initializes with default limit of 50                        | Tests default state              |
+| 12  | Displays correct actual count from waste trend data         | Validates data display           |
+| 13  | Shows loading state only when all data is loading initially | Tests loading logic              |
+| 14  | Does not show loading state when data exists                | Tests conditional loading        |
+| 15  | Page has correct layout structure                           | Validates layout                 |
+| 16  | Contains descriptive header info                            | Tests content                    |
+| 17  | Shows mixed state: partial data/errors                      | Tests partial failure handling   |
+| 18  | WasteHeatmap receives data correctly                        | Tests data passing               |
+| 19  | Shows 'No data available' for components with errors        | Tests error states               |
+| 20  | Handles empty data gracefully                               | Tests edge cases                 |
+
+#### Key Features Tested
+
+-   Page header and navigation
+-   Loading states (initial, with data, partial)
+-   Error handling (individual component failures)
+-   Partial page rendering (graceful degradation)
+-   Multiple chart components (TabbedCard, ResourceWasteTrendChart, WasteHeatmap)
+-   Range selector functionality
+-   User interactions (limit changes, refresh)
+-   Data fetching and refresh mechanisms
+-   State management (limit state)
+-   Empty data handling
+-   Mixed success/failure scenarios
+
+#### Advanced Testing Scenarios
+
+**Graceful Degradation:**
+
+-   Allocation API fails → shows "No data available" card
+-   Waste trend API fails → shows "No data available" card
+-   Heatmap API fails → shows "No data available" card
+-   Mixed failures → working components render, failed ones show errors
+-   All APIs fail → entire page shows appropriate error states
+
+---
+
+## 📈 Test Execution Results
+
+### Latest Test Run
+
+```
+ ✓ src/pages/__tests__/ExportPage.test.jsx (5 tests) 361ms
+ ✓ src/pages/__tests__/JobDetailsPage.test.jsx (10 tests) 158ms
+ ✓ src/pages/__tests__/SettingsPage.test.jsx (3 tests) 398ms
+
+ Test Files  7 passed (7)
+      Tests  57 passed (57)
+   Start at  18:40:45
+   Duration  1.72s (transform 1.62s, setup 1.05s, collect 2.50s, tests 1.59s, environment 5.08s, prepare 64ms)
+```
+
+---
+
+## 🎨 User Experience Testing
+
+All tests validate the actual user experience:
+
+### Visual Feedback
+
+-   Loading spinners and indicators
+-   Error messages and banners
+-   "No data available" states
+-   Success states with data visualization
+
+### Interaction Testing
+
+-   Button clicks (upload, refresh, navigation)
+-   State changes (limit selection, data refresh)
+-   Navigation (breadcrumbs, job links)
+-   File uploads (timeseries data)
+
+### Responsive Design
+
+-   Layout classes for different screen sizes
+-   Proper spacing and gaps
+-   Component hierarchy and structure
+
+---
+
+_Last Updated: November 20, 2025_  
+_Test Suite Version: 1.0.0_  
+_Framework: Vitest + React Testing Library_

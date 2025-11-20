@@ -32,10 +32,11 @@ const WasteHeatmap = ({ data, title = "Resource Waste Heatmap" }) => {
 		return () => resizeObserver.disconnect();
 	}, [isSmallScreen]);
 
+	// --- FIXED: Error state now uses same card styling as main return ---
 	if (!data || !data.jobs || !data.wastes || !data.values) {
 		return (
-			<div className="w-full bg-white rounded-xl shadow-sm p-6 border border-gray-100">
-				<h2 className="text-lg font-semibold text-slate-800 mb-4">{title}</h2>
+			<div className="card w-full">
+				<h2 className="text-lg font-semibold text-[var(--app-fg)] mb-4">{title}</h2>
 				<div className="flex items-center justify-center h-48 text-slate-500">
 					No data available
 				</div>

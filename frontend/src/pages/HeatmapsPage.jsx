@@ -41,14 +41,14 @@ const HeatmapsPage = () => {
 	} = useWasteHeatmapData(limit);
 
 	const loading = allocationLoading || wasteTrendLoading || wasteHeatmapLoading;
-	const error = allocationError || wasteTrendError || wasteHeatmapError;
 
-	if (
-		loading &&
-		!allocationData?.length &&
-		!wasteTrendData?.length &&
-		!wasteHeatmapData?.length
-	) {
+	// --- FIXED: Check for data.length properly ---
+	const hasAllocationData = allocationData?.data?.length > 0;
+	const hasWasteTrendData = wasteTrendData?.data?.length > 0;
+	const hasWasteHeatmapData = wasteHeatmapData?.jobs?.length > 0;
+
+	// Show loading only if ALL data sources are loading and have no data yet
+	if (loading && !hasAllocationData && !hasWasteTrendData && !hasWasteHeatmapData) {
 		return (
 			<div className="flex items-center justify-center h-64">
 				<div className="text-lg text-slate-600">Loading dashboard...</div>
@@ -56,24 +56,20 @@ const HeatmapsPage = () => {
 		);
 	}
 
-	if (error) {
-		return (
-			<div className="p-6 bg-red-50 border border-red-200 rounded-lg">
-				<div className="font-semibold text-red-800 mb-2">Error Loading Data</div>
-				<div className="text-red-600">{error}</div>
-			</div>
-		);
-	}
+	// --- FIXED: Don't show global error, let individual components handle their errors ---
+	// This allows partial page rendering when only some APIs fail
 
-	const ChartData = {
-		cpu: createCPURvAData(allocationData.data),
-		gpu: createGPURvAData(allocationData.data),
-		memory: createMemoryRvAData(allocationData.data),
-		walltime: createWalltimeRvAData(allocationData.data),
-		storage: createStorageRvAData(allocationData.data),
-	};
+	const ChartData = hasAllocationData
+		? {
+				cpu: createCPURvAData(allocationData.data),
+				gpu: createGPURvAData(allocationData.data),
+				memory: createMemoryRvAData(allocationData.data),
+				walltime: createWalltimeRvAData(allocationData.data),
+				storage: createStorageRvAData(allocationData.data),
+		  }
+		: null;
 
-	const recordsCount = wasteTrendData.data?.length || 0;
+	const recordsCount = wasteTrendData?.data?.length || 0;
 
 	const handleRefresh = async () => {
 		await refetchAllocationData();
@@ -106,12 +102,36 @@ const HeatmapsPage = () => {
 						onRefresh={handleRefresh}
 						actualCount={recordsCount}
 					/>
-					{/* card required / allocated */}
-					{/* <ResourceAllocationChart jobData={CPURvAData} /> */}
-					<TabbedCard data={ChartData} />
-					{/* card waste trend */}
-					<ResourceWasteTrendChart jobData={wasteTrendData.data} />
-					{/* card job metrics heatmap */}
+
+					{/* card required / allocated - show card with "No data available" if error or no data */}
+					{ChartData ? (
+						<TabbedCard data={ChartData} />
+					) : (
+						<div className="card w-full">
+							<h2 className="text-lg font-semibold text-[var(--app-fg)] mb-4">
+								Resource Allocation
+							</h2>
+							<div className="flex items-center justify-center h-48 text-slate-500">
+								No data available
+							</div>
+						</div>
+					)}
+
+					{/* card waste trend - show card with "No data available" if error or no data */}
+					{hasWasteTrendData ? (
+						<ResourceWasteTrendChart jobData={wasteTrendData.data} />
+					) : (
+						<div className="card w-full">
+							<h2 className="text-lg font-semibold text-[var(--app-fg)] mb-4">
+								Resource Waste Trend
+							</h2>
+							<div className="flex items-center justify-center h-48 text-slate-500">
+								No data available
+							</div>
+						</div>
+					)}
+
+					{/* card job metrics heatmap - the component handles its own "no data" state */}
 					<WasteHeatmap data={wasteHeatmapData} />
 				</div>
 			</div>

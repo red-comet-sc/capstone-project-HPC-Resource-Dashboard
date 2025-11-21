@@ -298,9 +298,9 @@ export const useGpuTimeSeries = (jobId, autoFetch = true) => {
 			// console.log("transformed gpu data:", transformed);
 
 			// Calculate statistics
-			// const statistics = calculateTimeSeriesStats(rawData);
+			const statistics = calculateTimeSeriesStats(rawData);
 			setStats(statistics);
-			console.log("gpu stats data:", statistics);
+			// console.log("gpu stats data:", statistics);
 		} catch (err) {
 			setError(err.message || "Failed to fetch GPU timeseries data");
 			setData([]);

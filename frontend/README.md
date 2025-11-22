@@ -146,6 +146,117 @@ This report documents the comprehensive test coverage for the HPC Resource Dashb
 
 ---
 
+### 4. UploadStep1 Test Suite
+
+**File:** `UploadStep1.test.jsx`  
+**Test Cases:** 3
+
+#### Test Coverage
+
+| #   | Test Case                                                                 | Purpose                          |
+| --- | ------------------------------------------------------------------------- | -------------------------------- |
+| 1   | Rendering title and description text                                      | Validates page layout            |
+| 2   | If the upload is successful and a jobId is available, redirect to Step 2  | Tests successful upload flow     |
+| 3   | If the upload is successful but no jobId is found, an alert message pops up | Tests error handling for invalid response |
+
+#### Key Features Tested
+
+-   Page header and welcome message
+-   File upload component rendering
+-   Navigation on successful upload
+-   Error handling for missing job ID
+-   Alert message display
+-   React Router navigation integration
+-   FileUploadAll component integration
+
+---
+
+### 5. UploadStep2 Test Suite
+
+**File:** `UploadStep2.test.jsx`  
+**Test Cases:** 3
+
+#### Test Coverage
+
+| #   | Test Case                                                                                  | Purpose                              |
+| --- | ------------------------------------------------------------------------------------------ | ------------------------------------ |
+| 1   | Displays the Job ID and allows you to Skip & View directly to the Job Explorer            | Tests skip functionality             |
+| 2   | After selecting a file via Dropzone, clicking Parse Log will invoke jobsAPI.uploadTimeseries | Tests file upload and API integration |
+| 3   | If the upload fails, display an error message without redirecting                          | Tests error handling                 |
+
+#### Key Features Tested
+
+-   Job ID display and navigation
+-   File dropzone component integration
+-   Time-series log upload functionality
+-   API call to uploadTimeseries
+-   Success and error state handling
+-   Skip functionality for optional upload
+-   Redirect on successful upload
+-   Error message display
+-   Retry mechanism for failed uploads
+
+---
+
+### 6. ExportPage Test Suite
+
+**File:** `ExportPage.test.jsx`  
+**Test Cases:** 5
+
+#### Test Coverage
+
+| #   | Test Case                                                                              | Purpose                              |
+| --- | -------------------------------------------------------------------------------------- | ------------------------------------ |
+| 1   | The default rendering mode is Job Explorer + Enter Job ID                             | Validates initial page state         |
+| 2   | Clicking Preview & Print without entering a Job ID should result in a validation error | Tests input validation               |
+| 3   | After entering the Job ID, a correct preview URL should be generated                   | Tests URL generation                 |
+| 4   | In Job Comparison mode, if two IDs are the same, an error should be reported          | Tests comparison validation          |
+| 5   | When switching to Select from Table mode, jobsAPI.listRecent is called                | Tests data fetching in table mode    |
+
+#### Key Features Tested
+
+-   Page header and export options
+-   Target view switching (Job Explorer vs Job Comparison)
+-   Mode switching (Enter Job ID vs Select from Table)
+-   Input validation for Job IDs
+-   Preview URL generation
+-   Job comparison validation (preventing duplicate IDs)
+-   Recent jobs table integration
+-   API integration with jobsAPI.listRecent
+-   Print functionality preparation
+-   Breadcrumb navigation
+
+---
+
+### 7. SettingsPage Test Suite
+
+**File:** `SettingsPage.test.jsx`  
+**Test Cases:** 3
+
+#### Test Coverage
+
+| #   | Test Case                                                                        | Purpose                              |
+| --- | -------------------------------------------------------------------------------- | ------------------------------------ |
+| 1   | When entering the page, recent jobs are fetched                                  | Tests initial data loading           |
+| 2   | Select from Table mode allows selecting a job, adjusting limit, and deletion     | Tests full workflow in table mode    |
+| 3   | Select from Table mode displays error banner when deletion fails                 | Tests error handling                 |
+
+#### Key Features Tested
+
+-   Page header and danger zone warning
+-   Delete mode switching (Enter Job ID vs Select from Table)
+-   Recent jobs table rendering
+-   Job selection via radio buttons
+-   Limit adjustment with FilterDropdown
+-   Confirmation checkbox before deletion
+-   Job deletion API integration
+-   Success message display
+-   Error message display
+-   Data refresh after deletion
+-   Breadcrumb navigation
+
+---
+
 ## 📈 Test Execution Results
 
 ### Latest Test Run

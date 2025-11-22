@@ -10,8 +10,8 @@ This report documents the comprehensive test coverage for the HPC Resource Dashb
 
 | Metric                | Value                |
 | --------------------- | -------------------- |
-| **Total Test Files**  | 3                    |
-| **Total Test Cases**  | 44                   |
+| **Total Test Files**  | 7                    |
+| **Total Test Cases**  | 58                   |
 | **Overall Pass Rate** | 100%                 |
 | **Coverage Focus**    | Core Dashboard Pages |
 

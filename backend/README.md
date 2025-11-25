@@ -61,14 +61,18 @@ so **no external Postgres or TimescaleDB** is required.
 ------------------------------------------------------------------------
 
 # 2. How to Run Tests
-
+## 2.1 Local test
     cd backend
     pytest
 
 Optional with coverage:
 
     pytest --cov=app --cov-report=term-missing
+## 2.2 Docker test
+    docker compose exec backend pytest
 
+Optional with coverage:
+    docker compose exec backend pytest --cov=app --cov-report=term-missing
 ------------------------------------------------------------------------
 
 # 3. Test Suite Structure & Coverage

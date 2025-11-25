@@ -255,11 +255,15 @@ npm run dev
 
 ### Frontend Tests
 
-TODO
+For frontend setup, development guides, and testing instructions, see:
+
+👉 [Frontend README](frontend/README.md)
 
 ### Backend Tests
 
-TODO
+For backend testing strategy and instructions, see:
+
+👉 [Backend README](backend/README.md)
 
 ## Key Features Explained
 

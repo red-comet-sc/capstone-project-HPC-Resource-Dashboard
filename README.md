@@ -194,8 +194,8 @@ A comprehensive web-based dashboard for monitoring and analyzing High-Performanc
 ### Prerequisites
 
 -   **Docker** and **Docker Compose** installed
--   **Node.js 18+** (for local development)
--   **Python 3.10+** (for local development)
+-   **Node.js 20+** (for local development)
+-   **Python 3.14+** (for local development)
 
 ### Quick Start with Docker
 

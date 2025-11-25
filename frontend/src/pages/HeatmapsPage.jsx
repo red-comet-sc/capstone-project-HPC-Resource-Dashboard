@@ -1,4 +1,4 @@
-import { React, useState } from "react";
+import { useState } from "react";
 import RBreadCrumb from "@/components/reusables/RBreadCrumb";
 import TabbedCard from "../components/heatmap/TabbedCard";
 import ResourceWasteTrendChart from "../components/heatmap/ResourceWasteTrendChart";

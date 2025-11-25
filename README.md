@@ -14,39 +14,85 @@ A comprehensive web-based dashboard for monitoring and analyzing High-Performanc
 
 ```
 main/
-├── backend/                      # FastAPI backend service
-│   ├── app/                      # Core application code
+├── backend/                                # FastAPI backend service
+│   ├── app/                                 # Core application code
 │   │   ├── __init__.py
-│   │   ├── main.py               # FastAPI application entry point
-│   │   ├── database.py           # Database connection and session management
-│   │   ├── models.py             # SQLAlchemy database models
-│   │   ├── schemas.py            # Pydantic validation schemas
-│   │   ├── crud.py               # Database CRUD operations
-│   │   └── routers/              # API route modules
+│   │   ├── main.py                          # FastAPI application entry point
+│   │   ├── database.py                      # Database connection & session management
+│   │   ├── models.py                        # SQLAlchemy ORM models
+│   │   ├── schemas.py                       # Pydantic request/response validation
+│   │   ├── crud.py                          # CRUD operations for database access
+│   │   └── routers/                         # API route modules grouped by domain
 │   │       ├── __init__.py
-│   │       └── jobs.py           # Job-related endpoints
-│   ├── data/                     # Data files and samples
-│   │   └── pbs_final_snapshot.json
-│   ├── scripts/                  # Utility scripts
-│   │   ├── parser.py             # PBS/Slurm log parser
-│   │   └── seed_database.py      # Database seeding script
-│   ├── Dockerfile
-│   ├── requirements.txt
-│   └── .env.example
+│   │       ├── cpu.py                       # CPU usage analytics endpoints
+│   │       ├── gpu.py                       # GPU usage analytics endpoints
+│   │       ├── memory.py                    # Memory usage endpoints
+│   │       ├── heatmap.py                   # Resource heatmap endpoints
+│   │       ├── waste.py                     # Resource waste analysis endpoints
+│   │       ├── job_metadata.py              # Job metadata ingestion/query
+│   │       ├── list_jobs.py                 # Job list & search endpoints
+│   │       ├── list_recent_jobs.py          # Recent jobs for dashboard
+│   │       ├── optimization.py              # Optimization suggestions engine
+│   │       ├── upload.py                    # Snapshot/timeseries upload endpoints
+│   │       ├── delete_job.py                # Delete job endpoints
+│   │       ├── ep_gpu.py                    # GPU endpoints (expanded payload)
+│   │       └── ep_cpu.py                    # CPU endpoints (expanded payload)
+│   │
+│   ├── data/                                # Sample datasets or parsed snapshots
+│   │   ├── pbs_final_snapshot.json
+│   │   ├── pbs_gpu_snapshot.txt
+│   │   ├── psutil_usage.json
+│   │   ├── psutil_usage_gpu.json
+│   │   └── ...                              # Other testing datasets
+│   │
+│   ├── scripts/                             # Utility and developer scripts
+│   │   ├── parser_print.py                  # Parse + pretty-print for debugging
+│   │   └── seed_database.py                 # Initialize DB with sample data
+│   │
+│   ├── tests/                               # Backend unit & integration tests
+│   │   ├── delete_jobs.py
+│   │   ├── get_jobs.py
+│   │   ├── get_metadata.py
+│   │   ├── get_recent_jobs.py
+│   │   ├── test_cpu_gpu_downsample.py
+│   │   ├── test_cpu_gpu_endpoints.py
+│   │   ├── test_memory_usage.py
+│   │   ├── test_optimization_suggestions.py
+│   │   ├── test_resource_waste_analysis.py
+│   │   ├── test_upload_snapshot.py
+│   │   └── test_upload_timeseries.py
+│   │
+│   ├── Dockerfile                           # Backend Dockerfile
+│   ├── requirements.txt                     # Python dependencies
+│   ├── pyproject.toml                       # Build system config (if used)
+│   ├── pytest.ini                           # pytest config
+│   ├── alembic.ini                          # DB migration config (if used)
+│   └── .env.example                         # Backend environment template
 │
-├── frontend/                     # React frontend application
+├── frontend/                                # React frontend application
 │   ├── src/
-│   │   ├── assets/               # Static assets (images, fonts, etc.)
+│   │   ├── api/                             # API integration layer
+│   │   │   ├── client.js                    # Fetch wrapper / Axios instance
+│   │   │   ├── jobListingsApi.js
+│   │   │   ├── mockApi.js                   # Mock API for test/dev
+│   │   │   └── realApi.js                   # Production API
 │   │   │
-│   │   ├── components/           # React components
-│   │   │   ├── fileUpload/       # File upload components
-│   │   │   ├── jobDetailsPage/   # Job details page components
-│   │   │   └── reusables/        # Reusable UI components
-│   │   │   ├── OtherComponents.jsx
+│   │   ├── assets/                          # Static assets (logos, icons)
+│   │   │   └── react.svg
 │   │   │
-│   │   ├── hooks/                # Custom React hooks
+│   │   ├── components/                      # Reusable & page-level components
+│   │   │   ├── fileUpload/                  # Upload workflow components
+│   │   │   ├── heatmap/                     # Heatmap charts & controls
+│   │   │   ├── jobDetailsPage/              # Job details UI
+│   │   │   └── reusables/                   # Shared components (cards, modals)
 │   │   │
-│   │   ├── pages/                # Page components (routes)
+│   │   ├── hooks/                           # Custom React hooks
+│   │   │   ├── useChartHooks.js
+│   │   │   ├── useHeatmapData.js
+│   │   │   ├── useJobData.js
+│   │   │   └── ...
+│   │   │
+│   │   ├── pages/                           # Route-level pages
 │   │   │   ├── ExportPage.jsx
 │   │   │   ├── HeatmapsPage.jsx
 │   │   │   ├── HomePage.jsx
@@ -55,28 +101,42 @@ main/
 │   │   │   ├── JobExplorerPage.jsx
 │   │   │   └── SettingsPage.jsx
 │   │   │
-│   │   ├── styles/               # CSS/styling files
+│   │   ├── services/                        # Query & data transformation services
+│   │   │   ├── heatmapService.js
+│   │   │   ├── jobMetricsService.js
+│   │   │   └── timeSeriesService.js
 │   │   │
-│   │   ├── test/                 # Test configuration
-│   │   │   └── setup.js          # Vitest setup file
+│   │   ├── styles/                          # CSS modules / stylesheets
+│   │   │   └── ...
 │   │   │
-│   │   ├── utils/                # Utility functions
+│   │   ├── test/                            # Frontend test setup
+│   │   │   └── setup.js                     # vitest setup
 │   │   │
-│   │   ├── App.jsx               # Root React component
-│   │   ├── main.jsx              # Application entry point
-│   │   └── index.css             # Global styles
+│   │   ├── utils/                           # Helper functions
+│   │   │   ├── chartUtils.js
+│   │   │   ├── filterUtils.js
+│   │   │   └── dataTransformers.js
+│   │   │
+│   │   ├── App.jsx                          # App root component
+│   │   ├── main.jsx                         # React entry point
+│   │   └── index.css                        # Global styles
 │   │
-│   ├── __tests__/                # Test files
+│   ├── __tests__/                           # Frontend unit/integration tests
+│   │   ├── ExportPage.test.jsx
+│   │   ├── HeatmapsPage.test.jsx
+│   │   ├── JobDetailsPage.test.jsx
+│   │   ├── JobExplorerPage.test.jsx
+│   │   ├── SettingsPage.test.jsx
+│   │   └── UploadStep1.test.jsx
 │   │
-│   ├── public/                   # Public static files
-│   ├── .gitignore
+│   ├── public/                              # Public assets (favicon, HTML template)
 │   ├── package.json
 │   ├── vite.config.js
 │   └── vitest.config.js
 │
-├── compose.yml            # Whole app docker file
+├── compose.yml                              # Multi-container Docker Compose file
 ├── .gitignore
-└── README.md
+└── README.md                                # Project documentation
 ```
 
 ## Tech Stack

@@ -18,8 +18,8 @@ from app.adapters.payloads_ts import parse_gpu_log_lines
 from app.adapters.timeseries_ingest import copy_timeseries_snapshots
 from app.deps import get_db
 from app.models import Job
-from app.parser import parse_pbs_text_to_snapshot
-from app.routers.job import get_job_metadata
+from app.adapters.parser import parse_pbs_text_to_snapshot
+from app.routers.job_metadata import get_job_metadata
 from app.schemas.jobs import JobCreatePayload
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])

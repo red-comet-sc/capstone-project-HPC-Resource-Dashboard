@@ -1,7 +1,7 @@
 import json
 import os
 from typing import Any, Dict
-from app.parser import parse_pbs_text_to_snapshot
+from app.adapters.parser import parse_pbs_text_to_snapshot
 
 def parse_pbs_file_to_snapshot(path: str, encoding: str = "utf-8") -> Dict[str, Any]:
     """Read a PBS txt file and return its parsed snapshot dict."""

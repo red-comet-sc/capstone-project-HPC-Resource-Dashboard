@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session, joinedload
 from app.deps import get_db
 from app import crud
-from app.routers.job import build_gpu_stats, build_gpu_mem_stats
+from app.adapters.job_stats import build_gpu_stats, build_gpu_mem_stats
 from app.routers.waste import (
     cpu_waste_pct,
     memory_waste_pct,

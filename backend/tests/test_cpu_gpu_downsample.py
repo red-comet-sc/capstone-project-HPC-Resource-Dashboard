@@ -1,9 +1,13 @@
 # backend/tests/test_cpu_gpu_downsample.py
 
+import os
+
+os.environ.setdefault("DATABASE_URL", "sqlite:///./test.db")
+
+import pytest
 from app.routers.cpu import _downsample_uniform as cpu_downsample
 from app.routers.gpu import _downsample_uniform as gpu_downsample
 from app.routers.per_gpu import _downsample_uniform as per_gpu_downsample
-import pytest
 
 
 def _make_points(n: int) -> list[dict]:

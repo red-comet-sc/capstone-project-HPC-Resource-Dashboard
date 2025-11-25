@@ -1,13 +1,16 @@
 # backend/tests/test_cpu_gpu_endpoints.py
 
+import os
+
+os.environ.setdefault("DATABASE_URL", "sqlite:///./test.db")
+
 from datetime import datetime, timedelta
 
 import pytest
-from fastapi.testclient import TestClient
-from fastapi import HTTPException
-
-from app.main import app
 from app import crud
+from app.main import app
+from fastapi import HTTPException
+from fastapi.testclient import TestClient
 
 
 @pytest.fixture

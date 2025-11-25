@@ -101,21 +101,13 @@ A comprehensive web-based dashboard for monitoring and analyzing High-Performanc
 │   │   ├── assets
 │   │   │   └── react.svg
 │   │   ├── components
-│   │   │   ├── ChartCard.jsx
-│   │   │   ├── fileUpload
-│   │   │   ├── FileUpload.jsx
-│   │   │   ├── heatmap
-│   │   │   ├── IOCard.jsx
-│   │   │   ├── jobComparePage
-│   │   │   ├── jobDetailsPage
-│   │   │   ├── jobListingsTable
-│   │   │   ├── Modal.jsx
-│   │   │   ├── Navbar.jsx
-│   │   │   ├── RecentUploads.jsx
-│   │   │   ├── ResourceWasteAnalysisCard.jsx
-│   │   │   ├── reusables
-│   │   │   ├── ThemeDropDown.jsx
-│   │   │   └── ThemeToggle.jsx
+│   │   │   ├── fileUpload/
+│   │   │   ├── heatmap/
+│   │   │   ├── jobComparePage/
+│   │   │   ├── jobDetailsPage/
+│   │   │   ├── jobListingsTable/
+│   │   │   ├── reusables/
+│   │   │   └── ...
 │   │   ├── config
 │   │   │   └── apiConfig.js
 │   │   ├── context
@@ -124,19 +116,21 @@ A comprehensive web-based dashboard for monitoring and analyzing High-Performanc
 │   │   │   ├── useChartHooks.js
 │   │   │   ├── useExpandableRows.js
 │   │   │   ├── useFileUpload.js
-│   │   │   ├── useHeatmapData.js
-│   │   │   ├── useJobData.js
-│   │   │   ├── useJobListings.js
-│   │   │   ├── useJobMerics.js
-│   │   │   ├── useMediaQuery.js
-│   │   │   └── useTablePageTransition.js
+│   │   │   ├── ...
 │   │   ├── index.css
 │   │   ├── main.jsx
 │   │   ├── mocks
 │   │   │   └── mockData.js
 │   │   ├── output.css
 │   │   ├── pages
-│   │   │   ├── __tests__
+│   │   │   ├── __tests__/
+│   │   │   │   ├── ExportPage.test.jsx
+│   │   │   │   ├── HeatmapsPage.test.jsx
+│   │   │   │   ├── UploadStep1.test.jsx
+│   │   │   │   ├── UploadStep2.test.jsx
+│   │   │   │   ├── JobComparsionPage.test.jsx
+│   │   │   │   ├── JobDetailsPage.test.jsx
+│   │   │   │   ├── JobExplorerPage.test.jsx
 │   │   │   ├── ExportPage.jsx
 │   │   │   ├── HeatmapsPage.jsx
 │   │   │   ├── HomePage.jsx
@@ -149,27 +143,16 @@ A comprehensive web-based dashboard for monitoring and analyzing High-Performanc
 │   │   ├── services
 │   │   │   ├── dropDownMetricsService.js
 │   │   │   ├── heatmapService.js
-│   │   │   ├── jobMetricsService.js
-│   │   │   ├── jobsListingService.js
-│   │   │   └── timeSeriesService.js
+│   │   │   ├── ...
 │   │   ├── styles
 │   │   │   ├── copyButton.css
-│   │   │   ├── JobDetailsPage.css
-│   │   │   ├── jobExplorerPage.css
-│   │   │   └── table.css
+│   │   │   ├── ...
 │   │   ├── test
 │   │   │   └── setup.js
 │   │   └── utils
 │   │       ├── chartUtils.js
 │   │       ├── classScheme.js
-│   │       ├── fileValidation.js
-│   │       ├── filterUtils.js
-│   │       ├── heatmapDataTransformer.js
-│   │       ├── jobDataTransformers.js
-│   │       ├── scrollUtils.js
-│   │       ├── tableDataFormatters.js
-│   │       ├── theme.js
-│   │       └── valueFormatter.js
+│   │       ├── ...
 │   └── vite.config.js
 └── README.md
 
@@ -183,7 +166,7 @@ A comprehensive web-based dashboard for monitoring and analyzing High-Performanc
 -   **PostgreSQL/TimescaleDB** - Time-series database
 -   **SQLAlchemy** - ORM for database operations
 -   **Pydantic** - Data validation
--   **Python 3.10+**
+-   **Python 3.14+**
 
 ### Frontend
 

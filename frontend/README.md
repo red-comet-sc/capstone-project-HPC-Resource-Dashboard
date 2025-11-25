@@ -4,6 +4,16 @@
 
 This report documents the comprehensive test coverage for the HPC Resource Dashboard's frontend pages. All tests follow industry best practices using Vitest and React Testing Library to ensure code quality, reliability, and maintainability.
 
+All tests files are located in the `src/pages/__tests__/` directory.
+
+Commands to run tests:
+
+```bash
+nvm use node 22
+npm install
+npm run test
+```
+
 ---
 
 ## 📊 Summary Statistics
@@ -262,14 +272,18 @@ This report documents the comprehensive test coverage for the HPC Resource Dashb
 ### Latest Test Run
 
 ```
- ✓ src/pages/__tests__/ExportPage.test.jsx (5 tests) 361ms
- ✓ src/pages/__tests__/JobDetailsPage.test.jsx (10 tests) 158ms
- ✓ src/pages/__tests__/SettingsPage.test.jsx (3 tests) 398ms
+ ✓ src/pages/__tests__/UploadStep1.test.jsx (3 tests) 41ms
+ ✓ src/pages/__tests__/JobExplorerPage.test.jsx (13 tests) 57ms
+ ✓ src/pages/__tests__/UploadStep2.test.jsx (3 tests) 203ms
+ ✓ src/pages/__tests__/HeatmapsPage.test.jsx (20 tests) 225ms
+ ✓ src/pages/__tests__/ExportPage.test.jsx (5 tests) 309ms
+ ✓ src/pages/__tests__/SettingsPage.test.jsx (3 tests) 375ms
+ ✓ src/pages/__tests__/JobDetailsPage.test.jsx (10 tests) 120ms
 
  Test Files  7 passed (7)
       Tests  57 passed (57)
-   Start at  18:40:45
-   Duration  1.72s (transform 1.62s, setup 1.05s, collect 2.50s, tests 1.59s, environment 5.08s, prepare 64ms)
+   Start at  21:55:04
+   Duration  1.55s (transform 1.71s, setup 1.34s, collect 2.53s, tests 1.33s, environment 3.81s, prepare 66ms)
 ```
 
 ---
@@ -300,6 +314,5 @@ All tests validate the actual user experience:
 
 ---
 
-_Last Updated: November 20, 2025_  
-_Test Suite Version: 1.0.0_  
+_Last Updated: November 25, 2025_  
 _Framework: Vitest + React Testing Library_

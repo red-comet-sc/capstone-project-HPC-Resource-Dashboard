@@ -21,7 +21,7 @@ This report documents the comprehensive test coverage for the HPC Resource Dashb
 
 ### 1. JobDetailsPage Test Suite
 
-**File:** `JobDetailsPage_test.jsx`  
+**File:** `src/pages/__tests__/JobDetailsPage_test.jsx`  
 **Test Cases:** 10
 
 #### Test Coverage
@@ -55,7 +55,7 @@ This report documents the comprehensive test coverage for the HPC Resource Dashb
 
 ### 2. JobExplorerPage Test Suite
 
-**File:** `JobExplorerPage_test.jsx`  
+**File:** `src/pages/__tests__/JobExplorerPage_test.jsx`  
 **Test Cases:** 14
 
 #### Test Coverage
@@ -92,7 +92,7 @@ This report documents the comprehensive test coverage for the HPC Resource Dashb
 
 ### 3. HeatmapsPage Test Suite
 
-**File:** `HeatmapsPage_test.jsx`  
+**File:** `src/pages/__tests__/HeatmapsPage_test.jsx`  
 **Test Cases:** 20
 
 #### Test Coverage
@@ -148,15 +148,15 @@ This report documents the comprehensive test coverage for the HPC Resource Dashb
 
 ### 4. UploadStep1 Test Suite
 
-**File:** `UploadStep1.test.jsx`  
+**File:** `src/pages/__tests__/UploadStep1.test.jsx`  
 **Test Cases:** 3
 
 #### Test Coverage
 
-| #   | Test Case                                                                 | Purpose                          |
-| --- | ------------------------------------------------------------------------- | -------------------------------- |
-| 1   | Rendering title and description text                                      | Validates page layout            |
-| 2   | If the upload is successful and a jobId is available, redirect to Step 2  | Tests successful upload flow     |
+| #   | Test Case                                                                   | Purpose                                   |
+| --- | --------------------------------------------------------------------------- | ----------------------------------------- |
+| 1   | Rendering title and description text                                        | Validates page layout                     |
+| 2   | If the upload is successful and a jobId is available, redirect to Step 2    | Tests successful upload flow              |
 | 3   | If the upload is successful but no jobId is found, an alert message pops up | Tests error handling for invalid response |
 
 #### Key Features Tested
@@ -173,16 +173,16 @@ This report documents the comprehensive test coverage for the HPC Resource Dashb
 
 ### 5. UploadStep2 Test Suite
 
-**File:** `UploadStep2.test.jsx`  
+**File:** `src/pages/__tests__/UploadStep2.test.jsx`  
 **Test Cases:** 3
 
 #### Test Coverage
 
-| #   | Test Case                                                                                  | Purpose                              |
-| --- | ------------------------------------------------------------------------------------------ | ------------------------------------ |
-| 1   | Displays the Job ID and allows you to Skip & View directly to the Job Explorer            | Tests skip functionality             |
+| #   | Test Case                                                                                    | Purpose                               |
+| --- | -------------------------------------------------------------------------------------------- | ------------------------------------- |
+| 1   | Displays the Job ID and allows you to Skip & View directly to the Job Explorer               | Tests skip functionality              |
 | 2   | After selecting a file via Dropzone, clicking Parse Log will invoke jobsAPI.uploadTimeseries | Tests file upload and API integration |
-| 3   | If the upload fails, display an error message without redirecting                          | Tests error handling                 |
+| 3   | If the upload fails, display an error message without redirecting                            | Tests error handling                  |
 
 #### Key Features Tested
 
@@ -200,18 +200,18 @@ This report documents the comprehensive test coverage for the HPC Resource Dashb
 
 ### 6. ExportPage Test Suite
 
-**File:** `ExportPage.test.jsx`  
+**File:** `src/pages/__tests__/ExportPage.test.jsx`  
 **Test Cases:** 5
 
 #### Test Coverage
 
-| #   | Test Case                                                                              | Purpose                              |
-| --- | -------------------------------------------------------------------------------------- | ------------------------------------ |
-| 1   | The default rendering mode is Job Explorer + Enter Job ID                             | Validates initial page state         |
-| 2   | Clicking Preview & Print without entering a Job ID should result in a validation error | Tests input validation               |
-| 3   | After entering the Job ID, a correct preview URL should be generated                   | Tests URL generation                 |
-| 4   | In Job Comparison mode, if two IDs are the same, an error should be reported          | Tests comparison validation          |
-| 5   | When switching to Select from Table mode, jobsAPI.listRecent is called                | Tests data fetching in table mode    |
+| #   | Test Case                                                                              | Purpose                           |
+| --- | -------------------------------------------------------------------------------------- | --------------------------------- |
+| 1   | The default rendering mode is Job Explorer + Enter Job ID                              | Validates initial page state      |
+| 2   | Clicking Preview & Print without entering a Job ID should result in a validation error | Tests input validation            |
+| 3   | After entering the Job ID, a correct preview URL should be generated                   | Tests URL generation              |
+| 4   | In Job Comparison mode, if two IDs are the same, an error should be reported           | Tests comparison validation       |
+| 5   | When switching to Select from Table mode, jobsAPI.listRecent is called                 | Tests data fetching in table mode |
 
 #### Key Features Tested
 
@@ -230,16 +230,16 @@ This report documents the comprehensive test coverage for the HPC Resource Dashb
 
 ### 7. SettingsPage Test Suite
 
-**File:** `SettingsPage.test.jsx`  
+**File:** `src/pages/__tests__/SettingsPage.test.jsx`  
 **Test Cases:** 3
 
 #### Test Coverage
 
-| #   | Test Case                                                                        | Purpose                              |
-| --- | -------------------------------------------------------------------------------- | ------------------------------------ |
-| 1   | When entering the page, recent jobs are fetched                                  | Tests initial data loading           |
-| 2   | Select from Table mode allows selecting a job, adjusting limit, and deletion     | Tests full workflow in table mode    |
-| 3   | Select from Table mode displays error banner when deletion fails                 | Tests error handling                 |
+| #   | Test Case                                                                    | Purpose                           |
+| --- | ---------------------------------------------------------------------------- | --------------------------------- |
+| 1   | When entering the page, recent jobs are fetched                              | Tests initial data loading        |
+| 2   | Select from Table mode allows selecting a job, adjusting limit, and deletion | Tests full workflow in table mode |
+| 3   | Select from Table mode displays error banner when deletion fails             | Tests error handling              |
 
 #### Key Features Tested
 
